@@ -1,4 +1,6 @@
-# Exponential-Gap Lower Bounds & 2-Torsion Quotient Reduction for the Unique Multiset-Sum Problem (`arXiv:2607.08366`)
+# Exponential-Gap Lower Bounds & 2-Torsion Quotient Reduction for the Unique Multiset-Sum Problem
+
+*Lean 4–verified partial progress on Conjecture 1 of J. A. R. Fonollosa, [arXiv:2607.08366](https://arxiv.org/abs/2607.08366).*
 
 [![Lean 4 Verification CI](https://github.com/Sun16z/min-modulus-gap/actions/workflows/lean_ci.yml/badge.svg)](https://github.com/Sun16z/min-modulus-gap/actions/workflows/lean_ci.yml)
 
