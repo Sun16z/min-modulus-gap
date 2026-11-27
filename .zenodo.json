@@ -1,13 +1,33 @@
 {
   "title": "Exponential-Gap Lower Bounds & 2-Torsion Quotient Reduction for the Unique Multiset-Sum Problem (Lean 4 formalization)",
   "upload_type": "software",
-  "version": "1.0.1",
-  "creators": [{ "name": "Justin" }],
-  "description": "<p>Lean 4 kernel-verified proofs (no sorry, no custom axioms) of new lower bounds toward Conjecture 1 of J. A. R. Fonollosa, <i>Minimum modulus for the unique multiset-sum problem</i> (arXiv:2607.08366). For every n &ge; 3 and every valid n-subset of Z/NZ: N &ge; 2^(n-1) + 2^(n-1) / (72 (n-1) sqrt((n-1) ln n)); for any finite abelian group with no order-2 differences: |G| &ge; 2^(n-1) + 2(n-1) for n &ge; 4; plus an iterated 2-torsion quotient reduction and new proofs of the conjecture for n = 3 and n = 4. The full conjecture remains open. Developed with an AI-assisted research workflow; soundness is certified by the Lean kernel.</p>",
+  "version": "1.1.0",
+  "creators": [
+    {
+      "name": "Justin"
+    }
+  ],
+  "description": "<p>Lean 4 kernel-verified proofs (no sorry, no custom axioms) of new lower bounds toward Conjecture 1 of J. A. R. Fonollosa, <i>Minimum modulus for the unique multiset-sum problem</i> (arXiv:2607.08366). For every n &ge; 3 and every valid n-subset of Z/NZ: N &ge; 2^(n-1) + 2^(n-1) / (72 (n-1) sqrt((n-1) ln n)); for any finite abelian group with no order-2 differences: |G| &ge; 2^(n-1) + 2(n-1) for n &ge; 4; plus an iterated 2-torsion quotient reduction and proofs of the conjecture for n = 3, n = 4 and (new in v1.1, computer-assisted and checked by the Lean kernel without native_decide) n = 5, where N &ge; 28 is sharp. The full conjecture remains open. Developed with an AI-assisted research workflow; soundness is certified by the Lean kernel.</p>",
   "license": "mit",
-  "keywords": ["additive combinatorics", "unique multiset-sum", "minimum modulus", "Lean 4", "Mathlib", "formal verification", "permanent"],
+  "keywords": [
+    "additive combinatorics",
+    "unique multiset-sum",
+    "minimum modulus",
+    "Lean 4",
+    "Mathlib",
+    "formal verification",
+    "permanent"
+  ],
   "related_identifiers": [
-    { "identifier": "arXiv:2607.08366", "relation": "references", "scheme": "arxiv" },
-    { "identifier": "https://github.com/Sun16z/min-modulus-gap", "relation": "isSupplementTo", "scheme": "url" }
+    {
+      "identifier": "arXiv:2607.08366",
+      "relation": "references",
+      "scheme": "arxiv"
+    },
+    {
+      "identifier": "https://github.com/Sun16z/min-modulus-gap",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
   ]
 }

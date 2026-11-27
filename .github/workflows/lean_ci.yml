@@ -22,7 +22,7 @@ jobs:
         run: lake exe cache get
 
       - name: Build MinModulusGap (strict zero-error check)
-        run: lake build MinModulusGap
+        run: lake build MinModulusGap MinModulusGapN5
 
       - name: Verify #print axioms (standard axioms only, zero sorryAx)
         run: |
@@ -34,4 +34,4 @@ jobs:
           fi
           COUNT=$(echo "$OUT" | grep -c "depends on axioms: \[propext, Classical.choice, Quot.sound\]")
           echo "Verified standard-axiom theorems/lemmas: $COUNT"
-          test "$COUNT" -eq 17
+          test "$COUNT" -eq 19

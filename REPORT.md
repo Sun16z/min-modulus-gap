@@ -124,3 +124,23 @@ For $\psi \in \widehat{G} = \operatorname{AddChar} G \,\mathbb{C}$ and $X \subse
 
 - **Lean 4 Kernel Verification**: Verified on `Lean 4.37.0-rc1` (`0b77e12952ad39077d80d8bd6b66d601f225c321`) + `mathlib4` (`8ec7bd8e5f837ab7e335374928e18341c4e9f385`). Exit code 0, 0 errors, 0 warnings, 0 `sorry`/`admit`/`sorryAx`. All 17 audited theorems depend strictly on `[propext, Classical.choice, Quot.sound]` (see [`VERIFICATION.txt`](VERIFICATION.txt)).
 - **Literature Originality Audit (2026-11-27)**: Checked against `arXiv:2607.08366`, `OSF 10.17605/OSF.IO/C58Q9`, `jarfo/min-modulus` (commit `e7c78dd6`), and `google-deepmind/formal-conjectures` PRs. No prior paper, preprint, or PR establishes any super-constant gap above $2^{n-1}$ for cyclic or odd-order abelian groups or the iterated 2-torsion quotient reduction.
+
+---
+
+## Addendum (v1.1): Conjecture 1 at $n = 5$
+
+**Theorem (`cyclic_min_modulus_five`, `MinModulusGapN5.lean`).** If $N > 0$ and $A \subseteq \mathbb{Z}/N\mathbb{Z}$ is a valid 5-subset, then $N \ge 28$. Fonollosa's Main Theorem shows $\{0, 1, 3, 7, 15\}$ is valid mod $28$, so the bound is sharp.
+
+**Proof.**
+
+1. *Reduction to four moduli.* By `non_elem2_abelian_gap` with $n = 5$, either $N = 16$ and $2x = 0$ for every $x \in \mathbb{Z}/16\mathbb{Z}$, which fails at $x = 1$, or $N \ge \min(3 \cdot 2^3,\, 2^4 + 8) = 24$. It remains to rule out $N \in \{24, 25, 26, 27\}$.
+
+2. *Normal form.* A valid 5-subset gives an injective valid tuple $g : \mathrm{Fin}\,5 \to \mathbb{Z}/N\mathbb{Z}$ (`isValidMod_to_validTuple`). Validity does not depend on the order of the entries (`validTuple_comp_perm`), so sort the entries by `ZMod.val`: $v_0 < v_1 < \dots < v_4 < N$. Put $b_i = v_i - v_0$, so $0 < b_1 < b_2 < b_3 < b_4 < N$.
+
+3. *Witness.* Suppose $k_1, \dots, k_4 \ge 0$ satisfy $\sum k_i \le 5$, $(k_1, \dots, k_4) \ne (1, 1, 1, 1)$ and $\sum k_i b_i \equiv \sum b_i \pmod N$. Put $k_0 = 5 - \sum k_i$. Then $K = (k_0, k_1, \dots, k_4)$ has $\sum K_i = 5$ and
+   $$\sum_i K_i g_i = 5 g_0 + \sum_{i \ge 1} k_i b_i = 5 g_0 + \sum_{i \ge 1} b_i = \sum_i g_i,$$
+   but $K$ is not all ones. That contradicts validity (`not_isValidMod_five`).
+
+4. *Exhaustive check.* The Boolean function `check N` loops over all sorted $(b_1, \dots, b_4)$ and searches the 125 candidate patterns $(k_1, \dots, k_4)$. The lemmas `allLT_eq_true`, `exLT_eq_true`, `check_spec` and `good_spec` turn `check N = true` into the hypothesis of step 3 for every sorted tuple. The facts `check 24 = true`, …, `check 27 = true` (8,855 + 10,626 + 12,650 + 14,950 = 47,081 tuples) are proved by `decide +kernel`: the Lean kernel evaluates the checker itself. No `native_decide` is used, so `#print axioms` reports only `propext`, `Classical.choice` and `Quot.sound`. $\blacksquare$
+
+The whole file elaborates in about one minute on a laptop.

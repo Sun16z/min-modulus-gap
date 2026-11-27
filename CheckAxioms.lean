@@ -1,9 +1,10 @@
 import MinModulusGap
+import MinModulusGapN5
 
 /-!
 # Transitive Axiom Audit for `MinModulusGap`
 
-Run `lake build MinModulusGap && lake env lean CheckAxioms.lean` to verify that
+Run `lake build MinModulusGap MinModulusGapN5 && lake env lean CheckAxioms.lean` to verify that
 every headline theorem and key lemma depends strictly on the three standard
 Lean axioms `[propext, Classical.choice, Quot.sound]`, with zero `sorryAx` or
 custom axioms.
@@ -26,3 +27,5 @@ custom axioms.
 #print axioms MinModulusGap.non_elem2_abelian_gap
 #print axioms MinModulusGap.cyclic_min_modulus_three
 #print axioms MinModulusGap.cyclic_min_modulus_four
+#print axioms MinModulusGap.N5.not_isValidMod_five
+#print axioms MinModulusGap.cyclic_min_modulus_five

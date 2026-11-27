@@ -15,11 +15,11 @@ A subset $A \subseteq \mathbb{Z}/N\mathbb{Z}$ of size $|A| = n$ is **valid mod $
 - **Fonollosa (`arXiv:2607.08366`)** proved that $\{2^k - 1 : 0 \le k \le n-1\}$ is valid modulo $N_{\min}(n) = 2^n - 2^{\lfloor \log_2 n \rfloor}$ and conjectured (**Conjecture 1**) that no valid $n$-subset exists in $\mathbb{Z}/N\mathbb{Z}$ for any $0 < N < N_{\min}(n)$ (computationally verified for $n \le 7$).
 - **Inal (`OSF 10.17605/OSF.IO/C58Q9`, July 2026; `jarfo/min-modulus`)** proved $|G| \ge 2^{n-1}$ for all finite abelian groups $G$, with equality iff $G \cong (\mathbb{Z}/2\mathbb{Z})^{n-1}$. For cyclic groups $\mathbb{Z}/N\mathbb{Z}$ ($n \ge 3$) and odd-order abelian groups, the only previously proved lower bound was $N \ge 2^{n-1} + 1$.
 
-> **Honest Scope Statement:** This work proves the first **exponential additive gap** above $2^{n-1}$ for cyclic and odd-order abelian groups, along with a general iterated 2-torsion quotient reduction theorem and exact conceptual proofs for $n = 3, 4$. It does **not** resolve the full Conjecture 1 ($N \ge 2^n - 2^{\lfloor \log_2 n \rfloor}$), which remains open.
+> **Honest Scope Statement:** This work proves the first **exponential additive gap** above $2^{n-1}$ for cyclic and odd-order abelian groups, along with a general iterated 2-torsion quotient reduction theorem, exact conceptual proofs for $n = 3, 4$, and a kernel-checked computer-assisted proof for $n = 5$. It does **not** resolve the full Conjecture 1 ($N \ge 2^n - 2^{\lfloor \log_2 n \rfloor}$), which remains open.
 
 ---
 
-## Main Theorems (All Lean 4 Verified in `MinModulusGap.lean`)
+## Main Theorems (All Lean 4 Verified in `MinModulusGap.lean` and `MinModulusGapN5.lean`)
 
 1. **Sharpened Chernoff–MGF Exponential-Gap Bounds (`cyclic_min_modulus_mgf_gap`, `odd_order_abelian_mgf_gap`)**:
    For every $n \ge 3$ and every valid $n$-subset $A \subseteq \mathbb{Z}/N\mathbb{Z}$ ($N > 0$), or every valid $n$-tuple in an odd-order finite abelian group $G$:
@@ -38,6 +38,11 @@ A subset $A \subseteq \mathbb{Z}/N\mathbb{Z}$ of size $|A| = n$ is **valid mod $
    For every finite abelian group $G$ and every valid $n$-tuple ($n \ge 1$), there exist $1 \le t \le n$, a subgroup $V \le G$ of order $2^{n-t}$, and a valid $t$-tuple in $G/V$ with no order-2 differences. Consequently, for every finite abelian group $G$ and $n \ge 3$:
    $$\bigl(|G| = 2^{n-1} \;\land\; \forall x \in G,\; 2x = 0\bigr) \;\;\lor\;\; |G| \ge \min\!\bigl(3 \cdot 2^{n-2},\; 2^{n-1} + 2(n-1)\bigr).$$
    Immediate 3-line corollaries give purely conceptual, zero-casework proofs of Conjecture 1 at $n = 3$ (**`cyclic_min_modulus_three`**: $N \ge 6$) and $n = 4$ (**`cyclic_min_modulus_four`**: $N \ge 12$).
+
+4. **Conjecture 1 at $n = 5$ (`cyclic_min_modulus_five`, in `MinModulusGapN5.lean`)** *(new in v1.1)*:
+   For every $N > 0$ and every valid 5-subset $A \subseteq \mathbb{Z}/N\mathbb{Z}$: $N \ge 28 = 2^5 - 2^{\lfloor \log_2 5 \rfloor}$, which is sharp by Fonollosa's Main Theorem.
+
+   *Method*: `non_elem2_abelian_gap` already gives $N \ge 24$. For $N = 24, 25, 26, 27$, a Boolean checker `check N` walks all sorted difference tuples $0 < b_1 < b_2 < b_3 < b_4 < N$ (47,081 cases in total) and finds, for each one, a size-5 multiset other than the all-ones one with the same sum. The soundness theorem `not_isValidMod_five` shows that `check N = true` rules out every valid 5-subset of $\mathbb{Z}/N\mathbb{Z}$. The four checks are evaluated by the Lean kernel with `decide +kernel` (no `native_decide`, so no extra axioms).
 
 ---
 
@@ -61,11 +66,11 @@ Requires [`elan`](https://github.com/leanprover/elan). Toolchain: `leanprover/le
 git clone https://github.com/Sun16z/min-modulus-gap.git
 cd min-modulus-gap
 lake exe cache get
-lake build MinModulusGap
+lake build MinModulusGap MinModulusGapN5
 lake env lean CheckAxioms.lean
 ```
 
-All 17 audited theorems and key lemmas depend strictly on the standard Lean axioms `[propext, Classical.choice, Quot.sound]`, with 0 errors, 0 warnings, and 0 `sorry`/`admit`/`sorryAx`. See [`REPORT.md`](REPORT.md) for the complete human-readable mathematical proofs and [`VERIFICATION.txt`](VERIFICATION.txt) for the archived verification log.
+All 19 audited theorems and key lemmas depend strictly on the standard Lean axioms `[propext, Classical.choice, Quot.sound]`, with 0 errors, 0 warnings, and 0 `sorry`/`admit`/`sorryAx`. See [`REPORT.md`](REPORT.md) for the complete human-readable mathematical proofs and [`VERIFICATION.txt`](VERIFICATION.txt) for the archived verification log.
 
 ---
 
