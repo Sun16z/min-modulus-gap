@@ -1,0 +1,45 @@
+=== Lean 4 Kernel Verification Report for MinModulusGap.lean ===
+Timestamp (UTC): 2026-11-27T10:04:44Z
+elan version: elan 4.4.0 (3cc76985a 2026-11-18)
+lean version: Lean (version 4.37.0-rc1, arm64-apple-darwin24.6.0, commit 0b77e12952ad39077d80d8bd6b66d601f225c321, Release)
+mathlib4 commit: 8ec7bd8e5f837ab7e335374928e18341c4e9f385
+formal-conjectures commit: ea8e3e198ded6fc73efb7f5653b74b28ac4ae1a8
+File: MinModulusGap.lean
+Lines: 2990
+SHA256: 2efe19f9f3285202dfbe5acdf86a5389bdd734a2247f9940e8767011ae1db317
+
+--- 1. Clean compile check: lake build MinModulusGap ---
+Exit code: 0
+Compiler output: (empty — 0 errors, 0 warnings)
+
+--- 2. Forbidden-token scan (non-comment code lines) ---
+sorry / admit / axiom / sorryAx: NONE
+
+--- 3. Verbatim IsValidMod definition comparison ---
+[FormalConjectures/Arxiv/2607.08366/MinModulus.lean lines 47-49]
+def IsValidMod (A : Finset (ZMod N)) : Prop :=
+  ∀ m : ZMod N → ℕ, ∑ a ∈ A, m a = #A → ∑ a ∈ A, (m a : ZMod N) * a = ∑ a ∈ A, a →
+    ∀ a ∈ A, m a = 1
+[MinModulusGap.lean lines 46-48]
+def IsValidMod {N : ℕ} (A : Finset (ZMod N)) : Prop :=
+  ∀ m : ZMod N → ℕ, ∑ a ∈ A, m a = #A → ∑ a ∈ A, (m a : ZMod N) * a = ∑ a ∈ A, a →
+    ∀ a ∈ A, m a = 1
+
+--- 4. #print axioms (full transitive dependency audit via CheckAxioms.lean) ---
+'MinModulusGap.level_drop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.layer_exit_sum_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.erdos_moser_d_to_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.abelian_fourier_gap_raw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.abelian_quadratic_gap_of_badChars_le_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.cyclic_min_modulus_quadratic_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.odd_order_abelian_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.abelian_mgf_gap_of_badChars_le_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.cyclic_min_modulus_mgf_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.odd_order_abelian_mgf_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.no_two_torsion_diff_two_ge_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.no_two_torsion_diff_three_ge_seven' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.no_two_torsion_diff_linear_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.iterated_two_torsion_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.non_elem2_abelian_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.cyclic_min_modulus_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.cyclic_min_modulus_four' depends on axioms: [propext, Classical.choice, Quot.sound]

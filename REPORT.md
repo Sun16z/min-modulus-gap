@@ -1,0 +1,126 @@
+# Exponential-Gap Lower Bounds and 2-Torsion Quotient Reduction for the Unique Multiset-Sum Problem
+
+**Mathematical Proofs & Verification Report (2026-11-27)**
+- **Target Problem**: Conjecture 1 of José A. R. Fonollosa, *Minimum modulus for the unique multiset-sum problem*, `arXiv:2607.08366` (July 2026), formalized in `google-deepmind/formal-conjectures` (`FormalConjectures/Arxiv/2607.08366/MinModulus.lean`).
+- **Lean 4 Formalization**: [`MinModulusGap.lean`](MinModulusGap.lean) (2,990 lines, SHA-256 `2efe19f9f3285202dfbe5acdf86a5389bdd734a2247f9940e8767011ae1db317`).
+- **Kernel Verification Log**: [`VERIFICATION.txt`](VERIFICATION.txt) (0 errors, 0 warnings, 0 `sorry`/`admit`/`sorryAx`, standard axioms `[propext, Classical.choice, Quot.sound]` only across all 17 exported theorems and key lemmas).
+
+---
+
+## 1. Executive Summary & Scope
+
+### 1.1 Background and State of the Art
+
+For a finite abelian group $(G, +)$ and an $n$-tuple $g = (g_0, \dots, g_{n-1}) \in G^n$, we call $g$ **valid** (`ValidTuple g`) if the all-ones multiset is the unique multiset of cardinality $n$ drawn from $g$ having sum $\sum_{i=0}^{n-1} g_i$:
+$$\forall k : \{0, \dots, n-1\} \to \mathbb{N}, \quad \sum_{i=0}^{n-1} k_i = n \;\land\; \sum_{i=0}^{n-1} k_i g_i = \sum_{i=0}^{n-1} g_i \implies \forall i,\; k_i = 1.$$
+When $G = \mathbb{Z}/N\mathbb{Z}$ and $A \subseteq \mathbb{Z}/N\mathbb{Z}$ has $|A| = n$, this matches verbatim `IsValidMod A` in `FormalConjectures/Arxiv/2607.08366/MinModulus.lean` and governs the minimum DFT/NTT modulus needed to isolate the permanent of an $n \times n$ matrix via multiset-sum encoding (Fonollosa, `arXiv:2607.08366`).
+
+Prior published lower bounds:
+1. **Fonollosa (`arXiv:2607.08366`, July 2026)**: Proved that $\{2^k - 1 : 0 \le k \le n-1\}$ is valid modulo $N_{\min}(n) := 2^n - 2^{\lfloor \log_2 n \rfloor}$ (`jarfo/min-modulus/MinModulus/UniqueSums.lean`) and conjectured (**Conjecture 1**) that no valid $n$-subset exists in $\mathbb{Z}/N\mathbb{Z}$ for any $0 < N < 2^n - 2^{\lfloor \log_2 n \rfloor}$ (computationally certified for $n \le 7$).
+2. **Michael Inal (`OSF 10.17605/OSF.IO/C58Q9`, July 2026; `jarfo/min-modulus/MinModulus/AbelianMin.lean`)**: Proved $|G| \ge 2^{n-1}$ over all finite abelian groups $G$, with equality iff $G \cong (\mathbb{Z}/2\mathbb{Z})^{n-1}$. For cyclic groups $\mathbb{Z}/N\mathbb{Z}$ ($n \ge 3$) and odd-order finite abelian groups, the only previously proved lower bound was $N \ge 2^{n-1} + 1$.
+
+### 1.2 New Results Proved and Kernel-Verified in Lean 4
+
+1. **First Exponential-Gap Lower Bound for Cyclic Groups (`cyclic_min_modulus_mgf_gap` & `cyclic_min_modulus_quadratic_gap`)**:
+   For every $n \ge 3$, $N > 0$, and valid $n$-element subset $A \subseteq \mathbb{Z}/N\mathbb{Z}$ (`IsValidMod A`),
+   $$N \ge 2^{n-1} + \frac{2^{n-1}}{72(n-1)\sqrt{(n-1)\ln n}}$$
+   (and in integer arithmetic, $2^{n-1} < N$ and $2^{n-1} \le 18(n-1)^2 (N - 2^{n-1})$).
+
+2. **First Exponential-Gap Lower Bound for Odd-Order Finite Abelian Groups (`odd_order_abelian_mgf_gap` & `odd_order_abelian_gap`)**:
+   For every finite abelian group $G$ of odd order and every valid $n$-tuple $g : \operatorname{Fin} n \to G$ ($n \ge 3$),
+   $$|G| \ge 2^{n-1} + \frac{2^{n-1}}{72(n-1)\sqrt{(n-1)\ln n}}$$
+   (and $2^{n-1} < |G|$, $2^{n-1} \le 18(n-1)^2 (|G| - 2^{n-1})$).
+   Both results follow from a **Unified Finite Abelian Group Fourier–Moser Theorem** (`abelian_fourier_gap_raw`, `abelian_mgf_gap_of_badChars_le_two`) valid for every finite abelian group $G$ with at most 2 two-torsion characters (equivalently, $\operatorname{rank}_2(G) \le 1$).
+
+3. **Sharp No-Order-2-Difference Linear Gap (`no_two_torsion_diff_two_ge_three`, `no_two_torsion_diff_three_ge_seven`, `no_two_torsion_diff_linear_gap`)**:
+   For **any** finite abelian group $G$ carrying a valid $n$-tuple $g$ with no order-2 differences ($2(g_i - g_j) \neq 0$ for all $i \neq j$):
+   - $n = 2$: $|G| \ge 3$ (sharp: $\mathbb{Z}/3\mathbb{Z}$);
+   - $n = 3$: $|G| \ge 7$ (sharp: $\{0, 1, 3\} \subseteq \mathbb{Z}/7\mathbb{Z}$);
+   - $n \ge 4$: $|G| \ge 2^{n-1} + 2(n-1)$ (sharp at $n = 4$: $2^3 + 6 = 14$, attained by $\{0, 1, 4, 6\} \subseteq \mathbb{Z}/14\mathbb{Z}$).
+
+4. **Iterated 2-Torsion Quotient Reduction & Universal Non-Elementary-2 Abelian Gap (`iterated_two_torsion_reduction`, `non_elem2_abelian_gap`, `cyclic_min_modulus_three`, `cyclic_min_modulus_four`)**:
+   - For **every** finite abelian group $G$ and valid $n$-tuple ($n \ge 1$), there exist $1 \le t \le n$, a subgroup $V \le G$ of order $2^{n-t}$, and a valid $t$-tuple $h : \operatorname{Fin} t \to G/V$ with no order-2 differences.
+   - Consequently, for **every** finite abelian group $G$ and valid $n$-tuple ($n \ge 3$):
+     $$\bigl(|G| = 2^{n-1} \;\land\; \forall x \in G,\; 2x = 0\bigr) \;\;\lor\;\; |G| \ge \min\!\bigl(3 \cdot 2^{n-2},\; 2^{n-1} + 2(n-1)\bigr).$$
+   - Immediate 3-line corollaries give conceptual, zero-casework proofs of Conjecture 1 at $n = 3$ ($N \ge 6$) and $n = 4$ ($N \ge 12$).
+
+### 1.3 Honest Scope Boundary
+
+This work does **not** prove the full Conjecture 1 ($N \ge 2^n - 2^{\lfloor \log_2 n \rfloor}$). Closing the remaining constant factor between $2^{n-1} + \Omega(2^{n-1} n^{-3/2} (\ln n)^{-1/2})$ and $2^n - 2^{\lfloor \log_2 n \rfloor}$ remains open.
+
+---
+
+## 2. Complete Mathematical Proofs
+
+Set $m := n - 1 \ge 2$. Given a valid $(m+1)$-tuple $g : \operatorname{Fin}(m+1) \to G$, define translated differences $a_j := g_{j+1} - g_0$ for $j \in \operatorname{Fin} m$ and the subset-sum map $\Phi(S) := \sum_{j \in S} a_j$ for $S \subseteq \operatorname{Fin} m$.
+
+### 2.1 Universal Rival-Multiplicity Criterion & Master Level-Drop Theorem
+
+**Lemma 1 (`no_valid_relation`).** *No nonzero $d : \operatorname{Fin} m \to \mathbb{Z}$ satisfying $d_j \ge -1$ for all $j$, $\sum_{j} d_j \le 1$, and $\sum_j d_j a_j = 0$ exists.*
+
+*Proof.* Set $k_{j+1} := d_j + 1 \ge 0$ and $k_0 := 1 - \sum_j d_j \ge 0$. Then $\sum_{i=0}^m k_i = 1 + m$ and
+$$\sum_{i=0}^m k_i g_i - \sum_{i=0}^m g_i = \left(-\sum_j d_j\right) g_0 + \sum_j d_j g_{j+1} = \sum_j d_j a_j = 0.$$
+By `ValidTuple g`, $k_{j+1} = 1$, hence $d_j = 0$ for all $j$. $\square$
+
+Applying Lemma 1 to $d = \mathbf{1}_A - \mathbf{1}_B$ with $|A| \le |B|$ recovers **dissociation** (`ssum_injective`): $\Phi$ is injective on $\mathcal{P}(\operatorname{Fin} m)$, so $\Sigma := \operatorname{im}(\Phi)$ has $|\Sigma| = 2^m \le |G|$.
+
+**Theorem 2 (Master Level-Drop Theorem, `level_drop`).** *For any $i \in \operatorname{Fin} m$ and any $S, T \subseteq \operatorname{Fin} m \setminus \{i\}$, if $2a_i + \Phi(S) = \Phi(T)$, then $|T| \le |S|$.*
+
+*Proof.* Suppose for contradiction that $|T| \ge |S| + 1$. Set $d_j := 2\mathbf{1}_{j=i} + \mathbf{1}_{j \in S} - \mathbf{1}_{j \in T}$. Then $d_j \ge -1$ for all $j$, $\sum_j d_j = 2 + |S| - |T| \le 1$, $\sum_j d_j a_j = 2a_i + \Phi(S) - \Phi(T) = 0$, and $d_i = 2 \neq 0$, contradicting Lemma 1. $\square$
+
+Also (`two_smul_ne_one_smul`), $2a_i + \Phi(S) \neq a_i + \Phi(T)$ for all $S, T \subseteq \operatorname{Fin} m \setminus \{i\}$.
+
+### 2.2 Layer Decomposition & Weight Telescoping
+
+For each $i \in \operatorname{Fin} m$, let $\mathcal{H}_i := \{S \subseteq \operatorname{Fin} m : i \notin S\}$, $H_i := \Phi(\mathcal{H}_i)$, and $L_k^{(-i)} := \{\Phi(S) : S \in \mathcal{H}_i,\; |S| = k\}$ ($0 \le k < m$). Define:
+$$A_i := \{S \in \mathcal{H}_i : 2a_i + \Phi(S) \notin H_i\}, \qquad B_i := \{T \in \mathcal{H}_i : \Phi(T) - 2a_i \notin H_i\}.$$
+
+1. **Exit cardinality bound (`card_exitSubsets_le_excess`)**: By `two_smul_ne_one_smul`, for $S \in A_i$ we have $2a_i + \Phi(S) \notin \Sigma$. Injectivity gives $|A_i| \le |G \setminus \Sigma| = |G| - 2^m$.
+2. **Bijection on interior (`exit_entry_card_and_weight`)**: Translation by $+2a_i$ restricts to a bijection between $\mathcal{H}_i \setminus A_i$ and $\mathcal{H}_i \setminus B_i$. Hence $|A_i| = |B_i|$ and
+   $$\sum_{S \in \mathcal{H}_i \setminus A_i} (|S| - |\sigma_i(S)|) = \sum_{T \in B_i} |T| - \sum_{S \in A_i} |S| =: \Delta_i.$$
+3. **Weight telescoping (`layer_exit_sum_le_weight_drop`, `layer_exit_sum_le`)**: Every $S \in \mathcal{H}_i$ with $2a_i + \Phi(S) \notin L_{|S|}^{(-i)}$ either belongs to $A_i$ or has $|\sigma_i(S)| \neq |S|$. By Theorem 2, $|\sigma_i(S)| \le |S|$, so $|\sigma_i(S)| \neq |S|$ implies $|S| - |\sigma_i(S)| \ge 1$. Summing over $k < m$:
+   $$\sum_{k=0}^{m-1} \bigl|(2a_i + L_k^{(-i)}) \setminus L_k^{(-i)}\bigr| \le |A_i| + \Delta_i.$$
+
+### 2.3 The $d$-to-1 Erdős–Moser Variance Inequality
+
+**Theorem 3 (`erdos_moser_d_to_one`).** *Let $c : \operatorname{Fin} m \to \mathbb{Z}$ and $d \ge 1$ be integers such that every integer $v \in \mathbb{Z}$ has at most $d$ subsets $S \subseteq \operatorname{Fin} m$ with $\sum_{j \in S} c_j = v$. Assume $4d \le 3 \cdot 2^m$. Then*
+$$\sum_{j=0}^{m-1} c_j^2 \ge \frac{4^m}{8 d^2}.$$
+
+*Proof.* Set $V := \sum_{j} c_j^2$ and $S_{\mathrm{tot}} := \sum_j c_j$. By the hypercube variance identity (`hypercube_variance_identity`),
+$$\sum_{S \subseteq \operatorname{Fin} m} \bigl(2 \sum_{j \in S} c_j - S_{\mathrm{tot}}\bigr)^2 = 2^m V.$$
+For any $r \ge 0$, at most $d \cdot r$ subsets satisfy $|2\sum_{j \in S} c_j - S_{\mathrm{tot}}| < r$. By the discrete layer-cake formula (`sq_ge_layer_cake`, `layer_cake_weighted_sum`) with $R := \lfloor 2^m / d \rfloor$,
+$$2^m V \ge \sum_{r=1}^{R} (2r - 1)(2^m - d r) = 2^m R^2 - \frac{d R(R+1)(4R-1)}{6}.$$
+Writing $2^m = d(R + \theta)$ with $\theta \in [0, 1)$ and $R + \theta \ge 4/3$, an elementary polynomial bound (`poly_eighth_bound`) gives $6(R + \theta) R^2 - R(R+1)(4R-1) \ge \frac{3}{4}(R + \theta)^3$, whence $V \ge \frac{(R+\theta)^2}{8} = \frac{4^m}{8 d^2}$. $\square$
+
+### 2.4 Fourier Analysis on Finite Abelian Groups
+
+For $\psi \in \widehat{G} = \operatorname{AddChar} G \,\mathbb{C}$ and $X \subseteq G$, set $\widehat{X}(\psi) := \sum_{x \in X} \psi(x)$.
+1. **Shift-difference identity (`fourier_shift_diff_card`)**: $|G| \cdot |(t + X) \setminus X| = \sum_{\psi \in \widehat{G}} (1 - \operatorname{Re}\psi(t))\, |\widehat{X}(\psi)|^2$.
+2. **Parallelogram layer inequality (`parallelogram_layer_sum`)**: $\Phi_2(\psi) := \sum_{k=0}^m |\widehat{L_k}(\psi)|^2 \le 4 \sum_{k=0}^{m-1} |\widehat{L_k^{(-i)}}(\psi)|^2$, with Parseval sum $\sum_\psi \Phi_2(\psi) = |G| \cdot 2^m$ and pointwise bound $\Phi_2(\psi) \le \binom{2m}{m}$.
+3. **Character cosine-sum lower bound (`char_cos_sum_lower_bound`)**: For $\psi$ with $\chi(x) := \psi(2x) \not\equiv 1$, put $d := |\ker(\chi)|$ and $q := |\operatorname{im}(\chi)| \ge 2$ ($qd = |G|$). Lifting $\chi(a_j) = e^{2\pi i c_j / q}$ ($|c_j| \le q/2$) gives a $d$-to-1 subset-sum map; assuming $2|G| < 3 \cdot 2^m$, we have $4d \le 2|G| < 3 \cdot 2^m$, so Theorem 3 and $1 - \cos(2\pi c/q) \ge 8c^2/q^2$ give
+   $$\sum_{i=0}^{m-1} (1 - \operatorname{Re}\psi(2a_i)) \ge \frac{8}{q^2} \cdot \frac{4^m}{8 d^2} = \frac{4^m}{|G|^2}.$$
+4. **Unified Fourier–Moser exit bound (`abelian_fourier_exit_sum_ge`, `abelian_fourier_gap_raw`)**: When $B := |\{\psi : \psi(2\cdot -) \equiv 1\}| \le 2$, $m \ge 8$, and $2|G| < 3 \cdot 2^m$, using $4\binom{2m}{m} \le 4^m$ (`four_mul_central_binom_le`) yields
+   $$\sum_{i=0}^{m-1} (|A_i| + \Delta_i) \ge \frac{2^m}{18}.$$
+
+### 2.5 Quadratic Gap and Sharpened Chernoff–MGF Gap
+
+- **Quadratic bound (`abelian_quadratic_gap_of_badChars_le_two`)**: $\Delta_i \le (m-1)|A_i| \le (m-1)(|G| - 2^m)$ gives $2^m \le 18 m^2 (|G| - 2^m)$.
+- **Sharpened Chernoff–MGF bound (`abelian_mgf_gap_of_badChars_le_two`)**: Using $\cosh u \le e^{u^2/2}$ (`cosh_le_exp_half_sq`),
+  $$\sum_{S \in \mathcal{H}_i} \exp\!\bigl(t (|S| - (m-1)/2)\bigr) \le 2^{m-1} \exp\!\bigl((m-1)t^2/8\bigr).$$
+  Applying Jensen's inequality (`convexOn_exp`) to $A_i$ and $B_i$, monotonicity of $x \ln(2^{m-1}/x)$ (`mul_log_div_mono`), and $t := \sqrt{8 L / m}$ with $L := \ln(2^{m-1}/E_0) < 6 \ln(m+1)$ contradicts $\sum_i (|A_i| + \Delta_i) \ge 2^m / 18$ whenever $|G| < 2^m + \frac{2^m}{72 m \sqrt{m \ln(m+1)}}$ ($m \ge 12$; small $2 \le m \le 11$ hold automatically from $|G| \ge 2^m + 1$). $\square$
+
+### 2.6 Sharp No-Order-2-Difference Linear Gap & Iterated 2-Torsion Quotient Reduction
+
+1. **No-order-2-difference bounds**: Assuming $2(g_i - g_j) \neq 0$ for all $i \neq j$:
+   - $n = 2$: $\{0, a_0, -a_0\}$ has cardinality $3$.
+   - $n = 3$: $\{0, a_0, a_1, -a_0, -a_1, a_0 - a_1, a_1 - a_0\}$ has cardinality $7$ (by Lemma 1 + hypothesis).
+   - $n \ge 4$: $\Sigma$, $U = \{2a_i\}$, and $W = \{P - 2a_i\}$ ($P = \Phi(\operatorname{Fin} m)$) are pairwise disjoint (Theorem 2 rules out $U \cap \Sigma$, complementation rules out $W \cap \Sigma$, and Lemma 1 with $d_k = 2\mathbf{1}_{k=i} + 2\mathbf{1}_{k=j} - 1$ rules out $U \cap W$ for $m \ge 3$), giving $|\Sigma \sqcup U \sqcup W| = 2^m + 2m \le |G|$.
+2. **Iterated 2-Torsion Quotient Reduction (`iterated_two_torsion_reduction`)**: If $2(g_i - g_j) = 0$ ($i \neq j$), put $H := \{0, g_i - g_j\}$ ($|H| = 2$); deleting $g_i$ yields a valid $(n-1)$-tuple in $G/H$. Inducting on $n$ and lifting via `(G ⧸ H) ⧸ W ≃+ G ⧸ V` gives $1 \le t \le n$, $V \le G$ with $|V| = 2^{n-t}$, and a valid $t$-tuple in $G/V$ with no order-2 differences.
+3. **Universal Non-Elementary-2 Gap (`non_elem2_abelian_gap`)**: If $|G| = 2^{n-1}$, `diff_two_smul_eq_zero_of_card_eq` forces $2x = 0$ for all $x \in G$. Otherwise $|G| = |G/V| \cdot 2^{n-t}$, and checking $t = 1, 2, 3$ and $t \ge 4$ yields $|G| \ge \min(3 \cdot 2^{n-2}, 2^{n-1} + 2(n-1))$. $\square$
+
+---
+
+## 3. Separate Audits: Lean 4 Kernel Correctness vs. Literature Originality
+
+- **Lean 4 Kernel Verification**: Verified on `Lean 4.37.0-rc1` (`0b77e12952ad39077d80d8bd6b66d601f225c321`) + `mathlib4` (`8ec7bd8e5f837ab7e335374928e18341c4e9f385`). Exit code 0, 0 errors, 0 warnings, 0 `sorry`/`admit`/`sorryAx`. All 17 audited theorems depend strictly on `[propext, Classical.choice, Quot.sound]` (see [`VERIFICATION.txt`](VERIFICATION.txt)).
+- **Literature Originality Audit (2026-11-27)**: Checked against `arXiv:2607.08366`, `OSF 10.17605/OSF.IO/C58Q9`, `jarfo/min-modulus` (commit `e7c78dd6`), and `google-deepmind/formal-conjectures` PRs. No prior paper, preprint, or PR establishes any super-constant gap above $2^{n-1}$ for cyclic or odd-order abelian groups or the iterated 2-torsion quotient reduction.
