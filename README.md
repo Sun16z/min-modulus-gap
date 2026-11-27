@@ -15,11 +15,11 @@ A subset $A \subseteq \mathbb{Z}/N\mathbb{Z}$ of size $|A| = n$ is **valid mod $
 - **Fonollosa (`arXiv:2607.08366`)** proved that $\{2^k - 1 : 0 \le k \le n-1\}$ is valid modulo $N_{\min}(n) = 2^n - 2^{\lfloor \log_2 n \rfloor}$ and conjectured (**Conjecture 1**) that no valid $n$-subset exists in $\mathbb{Z}/N\mathbb{Z}$ for any $0 < N < N_{\min}(n)$ (computationally verified for $n \le 7$).
 - **Inal (`OSF 10.17605/OSF.IO/C58Q9`, July 2026; `jarfo/min-modulus`)** proved $|G| \ge 2^{n-1}$ for all finite abelian groups $G$, with equality iff $G \cong (\mathbb{Z}/2\mathbb{Z})^{n-1}$. For cyclic groups $\mathbb{Z}/N\mathbb{Z}$ ($n \ge 3$) and odd-order abelian groups, the only previously proved lower bound was $N \ge 2^{n-1} + 1$.
 
-> **Honest Scope Statement:** This work proves the first **exponential additive gap** above $2^{n-1}$ for cyclic and odd-order abelian groups, along with a general iterated 2-torsion quotient reduction theorem, exact conceptual proofs for $n = 3, 4$, and a kernel-checked computer-assisted proof for $n = 5$. It does **not** resolve the full Conjecture 1 ($N \ge 2^n - 2^{\lfloor \log_2 n \rfloor}$), which remains open.
+> **Honest Scope Statement:** This work proves the first **exponential additive gap** above $2^{n-1}$ for cyclic and odd-order abelian groups, along with a general iterated 2-torsion quotient reduction theorem, exact conceptual proofs for $n = 3, 4$, a kernel-checked computer-assisted proof for $n = 5$, and a computer-assisted proof for $n = 6$ that relies on `native_decide`. It does **not** resolve the full Conjecture 1 ($N \ge 2^n - 2^{\lfloor \log_2 n \rfloor}$), which remains open.
 
 ---
 
-## Main Theorems (All Lean 4 Verified in `MinModulusGap.lean` and `MinModulusGapN5.lean`)
+## Main Theorems (All Lean 4 Verified in `MinModulusGap.lean`, `MinModulusGapN5.lean` and `MinModulusGapN6.lean`)
 
 1. **Sharpened Chernoff–MGF Exponential-Gap Bounds (`cyclic_min_modulus_mgf_gap`, `odd_order_abelian_mgf_gap`)**:
    For every $n \ge 3$ and every valid $n$-subset $A \subseteq \mathbb{Z}/N\mathbb{Z}$ ($N > 0$), or every valid $n$-tuple in an odd-order finite abelian group $G$:
@@ -44,6 +44,13 @@ A subset $A \subseteq \mathbb{Z}/N\mathbb{Z}$ of size $|A| = n$ is **valid mod $
 
    *Method*: `non_elem2_abelian_gap` already gives $N \ge 24$. For $N = 24, 25, 26, 27$, a Boolean checker `check N` walks all sorted difference tuples $0 < b_1 < b_2 < b_3 < b_4 < N$ (47,081 cases in total) and finds, for each one, a size-5 multiset other than the all-ones one with the same sum. The soundness theorem `not_isValidMod_five` shows that `check N = true` rules out every valid 5-subset of $\mathbb{Z}/N\mathbb{Z}$. The four checks are evaluated by the Lean kernel with `decide +kernel` (no `native_decide`, so no extra axioms).
 
+5. **Conjecture 1 at $n = 6$ (`cyclic_min_modulus_six`, in `MinModulusGapN6.lean`)** *(new in v1.2)*:
+   For every $N > 0$ and every valid 6-subset $A \subseteq \mathbb{Z}/N\mathbb{Z}$: $N \ge 60 = 2^6 - 2^{\lfloor \log_2 6 \rfloor}$, which is sharp by Fonollosa's Main Theorem.
+
+   *Method*: `non_elem2_abelian_gap` gives $N \ge 42$. For $N = 42, \dots, 59$, a pruned search builds the sorted differences $0 < b_1 < \dots < b_5 < N$ one entry at a time. It drops a prefix as soon as that prefix is already invalid in its own size, which is sound because a witness can be padded with one copy of each later entry (`Inv.cons`). About 7.2 million nodes remain. The soundness theorem `not_isValidMod_six` uses only the standard axioms.
+
+   > **Trust level.** The 18 facts `check N = true` are proved with **`native_decide`**: the checker is compiled and run instead of being evaluated by the kernel. `#print axioms MinModulusGap.cyclic_min_modulus_six` therefore lists one extra `…native_decide.ax_…` axiom per modulus, so this result trusts the Lean compiler as well as the kernel. Kernel-only evaluation (as for $n = 5$) was tried and is impractical at this size.
+
 ---
 
 ## Verbatim Statement Alignment
@@ -66,11 +73,11 @@ Requires [`elan`](https://github.com/leanprover/elan). Toolchain: `leanprover/le
 git clone https://github.com/Sun16z/min-modulus-gap.git
 cd min-modulus-gap
 lake exe cache get
-lake build MinModulusGap MinModulusGapN5
+lake build MinModulusGap MinModulusGapN5 MinModulusGapN6
 lake env lean CheckAxioms.lean
 ```
 
-All 19 audited theorems and key lemmas depend strictly on the standard Lean axioms `[propext, Classical.choice, Quot.sound]`, with 0 errors, 0 warnings, and 0 `sorry`/`admit`/`sorryAx`. See [`REPORT.md`](REPORT.md) for the complete human-readable mathematical proofs and [`VERIFICATION.txt`](VERIFICATION.txt) for the archived verification log.
+All 20 audited theorems and key lemmas except `cyclic_min_modulus_six` depend strictly on the standard Lean axioms `[propext, Classical.choice, Quot.sound]`. `cyclic_min_modulus_six` additionally uses the `native_decide` axioms described above, with 0 errors, 0 warnings, and 0 `sorry`/`admit`/`sorryAx`. See [`REPORT.md`](REPORT.md) for the complete human-readable mathematical proofs and [`VERIFICATION.txt`](VERIFICATION.txt) for the archived verification log.
 
 ---
 

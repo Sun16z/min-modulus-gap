@@ -144,3 +144,18 @@ For $\psi \in \widehat{G} = \operatorname{AddChar} G \,\mathbb{C}$ and $X \subse
 4. *Exhaustive check.* The Boolean function `check N` loops over all sorted $(b_1, \dots, b_4)$ and searches the 125 candidate patterns $(k_1, \dots, k_4)$. The lemmas `allLT_eq_true`, `exLT_eq_true`, `check_spec` and `good_spec` turn `check N = true` into the hypothesis of step 3 for every sorted tuple. The facts `check 24 = true`, …, `check 27 = true` (8,855 + 10,626 + 12,650 + 14,950 = 47,081 tuples) are proved by `decide +kernel`: the Lean kernel evaluates the checker itself. No `native_decide` is used, so `#print axioms` reports only `propext`, `Classical.choice` and `Quot.sound`. $\blacksquare$
 
 The whole file elaborates in about one minute on a laptop.
+
+---
+
+## Addendum (v1.2): Conjecture 1 at $n = 6$
+
+**Theorem (`cyclic_min_modulus_six`, `MinModulusGapN6.lean`).** If $N > 0$ and $A \subseteq \mathbb{Z}/N\mathbb{Z}$ is a valid 6-subset, then $N \ge 60$. This is sharp, since $\{0, 1, 3, 7, 15, 31\}$ is valid mod $60$.
+
+**Proof.**
+
+1. *Reduction.* `non_elem2_abelian_gap` with $n = 6$ gives $N \ge \min(48, 42) = 42$ (the elementary-2 branch $N = 32$ fails at $x = 1$). It remains to rule out $N = 42, \dots, 59$.
+2. *Normal form.* As for $n = 5$: sort, translate, and write the differences $0 < b_1 < \dots < b_5 < N$.
+3. *Hereditary invalidity.* Call a list $l$ of $m$ differences invalid in its own size (`Inv`) if some multiplicities $k$ with $\sum k \le m + 1$, not all $1$, satisfy $\sum k_i b_i \equiv \sum b_i$. If $l$ is invalid, then so is $y :: l$: use multiplicity $1$ for $y$ (`Inv.cons`). For the full list ($m = 5$), a witness gives a size-6 multiset other than the all-ones one with the same sum, which contradicts validity (`not_isValidMod_six`).
+4. *Pruned search.* `search` adds $b_1, b_2, \dots$ in increasing order and stops extending a prefix once `inv` finds it invalid. `inv` only tries multiplicity $\ne 1$ for the newest entry, since $k = 1$ would already have pruned the parent. By `search_zero`, `search_succ` and `check_spec`, `check N = true` implies that every sorted 5-tuple is invalid. About 7.2 million nodes are visited over the 18 moduli.
+5. *Evaluation.* The 18 facts `check N = true` are proved by `native_decide`. **This is the only step that goes beyond the standard axioms.** It trusts the Lean compiler, and `#print axioms` lists the corresponding `native_decide` axioms. Kernel evaluation with `decide +kernel` did not finish even $N = 42$ within the default limits, and used about 19 GB of memory. $\blacksquare$
+

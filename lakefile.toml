@@ -1,7 +1,7 @@
 name = "min_modulus_gap"
 version = "0.1.0"
 keywords = ["math", "lean4", "additive-combinatorics", "fourier-analysis"]
-defaultTargets = ["MinModulusGap", "MinModulusGapN5"]
+defaultTargets = ["MinModulusGap", "MinModulusGapN5", "MinModulusGapN6"]
 
 [leanOptions]
 pp.unicode.fun = true
@@ -18,3 +18,6 @@ name = "MinModulusGap"
 
 [[lean_lib]]
 name = "MinModulusGapN5"
+
+[[lean_lib]]
+name = "MinModulusGapN6"
