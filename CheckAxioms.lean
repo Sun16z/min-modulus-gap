@@ -1,14 +1,18 @@
 import MinModulusGap
+import MinModulusGapDoubleCount
+import MinModulusGapBollobas
+import MinModulusGapHighMult
 import MinModulusGapN5
 import MinModulusGapN6
+import MinModulusGapUpper
 
 /-!
 # Transitive Axiom Audit for `MinModulusGap`
 
-Run `lake build MinModulusGap MinModulusGapN5 MinModulusGapN6 && lake env lean CheckAxioms.lean` to verify that
+Run `lake build && lake env lean CheckAxioms.lean` to verify that
 every headline theorem and key lemma depends strictly on the three standard
-Lean axioms `[propext, Classical.choice, Quot.sound]`, with zero `sorryAx` or
-custom axioms.
+Lean axioms `[propext, Classical.choice, Quot.sound]`, with zero `sorryAx`,
+zero `Lean.ofReduceBool` (`native_decide`), and zero custom axioms.
 -/
 
 #print axioms MinModulusGap.level_drop
@@ -26,11 +30,50 @@ custom axioms.
 #print axioms MinModulusGap.no_two_torsion_diff_linear_gap
 #print axioms MinModulusGap.iterated_two_torsion_reduction
 #print axioms MinModulusGap.non_elem2_abelian_gap
+#print axioms MinModulusGap.no_two_torsion_diff_double_count_gap
+#print axioms MinModulusGap.non_elem2_abelian_double_count_gap
+#print axioms MinModulusGap.cyclic_min_modulus_double_count_gap
+#print axioms MinModulusGap.cyclic_min_modulus_double_count_ceil
+#print axioms MinModulusGap.odd_order_abelian_double_count_gap
+#print axioms MinModulusGap.bollobas_two_families
+#print axioms MinModulusGap.card_sameLayer_le_quarter_pow
+#print axioms MinModulusGap.layer_exit_sum_ge_quarter_pow
+#print axioms MinModulusGap.non_elem2_abelian_bollobas_mgf_gap
+#print axioms MinModulusGap.cyclic_min_modulus_bollobas_mgf_gap
+#print axioms MinModulusGap.odd_order_abelian_bollobas_mgf_gap
+#print axioms MinModulusGap.non_elem2_abelian_bollobas_sqrt_gap
+#print axioms MinModulusGap.cyclic_min_modulus_bollobas_sqrt_gap
+#print axioms MinModulusGap.odd_order_abelian_bollobas_sqrt_gap
+#print axioms MinModulusGap.non_elem2_abelian_bollobas_hoeffding_gap
+#print axioms MinModulusGap.cyclic_min_modulus_bollobas_hoeffding_gap
+#print axioms MinModulusGap.odd_order_abelian_bollobas_hoeffding_gap
+#print axioms MinModulusGap.highMult_disjoint_upperLayer
+#print axioms MinModulusGap.doubleShiftUnion_subset_highMult
+#print axioms MinModulusGap.card_upperLayer_add_highMult_le
+#print axioms MinModulusGap.card_upperLayer_add_doubleShiftUnion_le
+#print axioms MinModulusGap.half_pow_add_doubleShiftUnion_le_card
+#print axioms MinModulusGap.doubleDiffs_add_lowerLayer_subset_highMult
+#print axioms MinModulusGap.card_upperLayer_add_sumset_le
+#print axioms MinModulusGap.half_pow_add_sumset_le_card
+#print axioms MinModulusGap.doubleShift_overlap_no_case11
+#print axioms MinModulusGap.doubleShift_overlap_case10_level_drop
+#print axioms MinModulusGap.kFold_doubleSums_add_lowerLayer_subset_highMult
+#print axioms MinModulusGap.card_upperLayer_add_kFold_sumset_le
+#print axioms MinModulusGap.half_pow_add_kFold_sumset_le_card
+#print axioms MinModulusGap.card_doubleSubsetSums_odd_order
+#print axioms MinModulusGap.two_torsion_reduced_three_halves_gap
+#print axioms MinModulusGap.sharp_three_halves_non_elem2
 #print axioms MinModulusGap.cyclic_min_modulus_three
 #print axioms MinModulusGap.cyclic_min_modulus_four
 #print axioms MinModulusGap.N5.not_isValidMod_five
 #print axioms MinModulusGap.cyclic_min_modulus_five
-#print axioms MinModulusGap.N6.not_isValidMod_six
--- Uses `native_decide` for the 18 facts `check N = true` (N = 42..59): besides the standard
--- axioms it lists one `check_N._native.native_decide.ax_…` axiom per call.
+#print axioms MinModulusGap.N6Core.not_isValidMod_six_of_cert
 #print axioms MinModulusGap.cyclic_min_modulus_six
+#print axioms MinModulusGap.fonollosa_upper_bound_three
+#print axioms MinModulusGap.fonollosa_upper_bound_sub_four
+#print axioms MinModulusGap.fonollosa_upper_bound_sub_eight
+#print axioms MinModulusGap.exact_min_modulus_three
+#print axioms MinModulusGap.exact_min_modulus_four
+#print axioms MinModulusGap.exact_min_modulus_five
+#print axioms MinModulusGap.exact_min_modulus_six
+#print axioms MinModulusGap.exact_non_elem2_min_order_le_five

@@ -21,17 +21,29 @@ jobs:
       - name: Fetch Mathlib prebuilt cache
         run: lake exe cache get
 
-      - name: Build MinModulusGap (strict zero-error check)
-        run: lake build MinModulusGap MinModulusGapN5 MinModulusGapN6
+      - name: Build all Lean targets (strict zero-error check)
+        run: lake build
 
-      - name: Verify #print axioms (standard axioms only, zero sorryAx)
+      - name: Verify #print axioms (standard axioms only, zero sorryAx, zero native_decide)
         run: |
           OUT=$(lake env lean CheckAxioms.lean 2>&1)
           echo "$OUT"
-          if echo "$OUT" | grep -q "sorryAx"; then
-            echo "ERROR: sorryAx detected!"
-            exit 1
-          fi
-          COUNT=$(echo "$OUT" | grep -c "depends on axioms: \[propext, Classical.choice, Quot.sound\]")
-          echo "Verified standard-axiom theorems/lemmas: $COUNT"
-          test "$COUNT" -eq 20
+          python3 - <<'PY' "$OUT"
+          import re, sys
+          text = sys.argv[1]
+          for forbidden in ("sorryAx", "Lean.ofReduceBool", "Lean.trustCompiler"):
+              if forbidden in text:
+                  print(f"ERROR: forbidden axiom {forbidden} detected!")
+                  sys.exit(1)
+          matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]+)\]", text, re.S)
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          for name, ax_str in matches:
+              axs = {a.strip() for a in ax_str.split(",") if a.strip()}
+              if not axs.issubset(allowed):
+                  print(f"ERROR: {name} uses non-standard axioms: {axs}")
+                  sys.exit(1)
+          print(f"Verified standard-axiom theorems/lemmas: {len(matches)}")
+          if len(matches) != 62:
+              print(f"ERROR: expected 62 verified theorems/lemmas, got {len(matches)}")
+              sys.exit(1)
+          PY
