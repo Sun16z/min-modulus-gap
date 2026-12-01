@@ -29,7 +29,7 @@
 \newcommand{\C}{\mathbb{C}}
 \newcommand{\pop}{\operatorname{pop}_2}
 
-\title{Exponential-Gap Lower Bounds, Exact Small-Order Values, and Structural Barriers for the Unique Multiset-Sum Problem}
+\title{Unconditional Constant-Factor Lower Bounds ($\frac{5}{4}\cdot 2^{n-1}$), Exact Small-Order Values, and Structural Barriers for the Unique Multiset-Sum Problem}
 
 \author{Chi Hsien Hsieh\thanks{Independent Researcher. Email: \texttt{bigchisan@gmail.com}. Lean~4 formalization and verification artifacts: \url{https://github.com/Sun16z/min-modulus-gap}.}}
 \date{December 1, 2026}
@@ -38,9 +38,13 @@
 \maketitle
 
 \begin{abstract}
-We present new lower bounds, matching upper bounds, exact small-order determinations, and structural barrier analyses for the unique multiset-sum problem in finite abelian groups, advancing Conjecture~1 of J.~A.~R.~Fonollosa (\texttt{arXiv:2607.08366}). Every theorem and lemma in this paper (72 audited declarations in total) has been formally verified inside the Lean~4.37.0-rc1 kernel with zero \texttt{sorry}, zero \texttt{native\_decide}, and strictly standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}).
+We prove the first unconditional constant-factor exponential-gap lower bound for the unique multiset-sum problem in finite abelian groups, advancing Conjecture~1 of J.~A.~R.~Fonollosa (\texttt{arXiv:2607.08366}). Every theorem and lemma in this paper (89 audited declarations across 16 Lean library modules) has been formally verified inside the Lean~4.37.0-rc1 kernel with zero \texttt{sorry}, zero \texttt{native\_decide}, and strictly standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}).
 
-First, combining a self-contained Bollob\'as two-families rigidity argument with clamped linear potential telescoping and Hoeffding's tail bound, we prove that every finite abelian group $G$ carrying a valid $n$-tuple ($n \ge 3$) is either elementary abelian of order $2^{n-1}$ or satisfies $|G| \ge 2^{n-1} + 2^{n-1}/(16\sqrt{n-1})$, improving prior $O(2^{n-1}/n)$ cyclic lower bounds asymptotically by a factor of $\sqrt{n}$ across all finite abelian groups. Second, we show that $\frac{3}{2}\cdot 2^{n-1}$ is the exact algebraic ceiling for general non-elementary-2 finite abelian groups via an explicit family in $\Z/3\Z \times (\Z/2\Z)^{n-2}$, and prove that this exact $\frac{3}{2}\cdot 2^{n-1}$ bound holds for all $n \ge 2$ whenever the iterated $2$-torsion quotient reduction has length $1 \le t \le 6$, establishing the exact minimum non-elementary-2 group orders $3, 6, 12, 24, 48$ for $n = 2, 3, 4, 5, 6$. Third, we establish matching cyclic upper bounds $N_{\min}(n) \le 2^n - 4$ ($n \ge 4$) and $N_{\min}(n) \le 2^n - 8$ ($n \ge 8$) via a binary carry-weight invariant, and prove exact cyclic equalities $N_{\min}(n) = 6, 12, 28, 60$ for $n = 3, 4, 5, 6$ using pure-kernel refutation certificates. Finally, we prove a unified all-$m$ Fourier anti-correlation reduction showing that any uniform spectral bound $\eta \le 1 - \delta$ immediately yields a constant-factor exponential gap $(1 + \delta/8)\cdot 2^{n-1} \le |G|$, document four strict no-go barriers against black-box elimination of $1/\sqrt{n-1}$, and formulate two open conjectures.
+First, breaking the $1 + o(1)$ asymptotic barrier, we introduce a multi-step level-drop inequality and a global orbit potential $W_1 : G \to \Z$ along a single shift $+a_i$. Exact telescoping cancels the exit count $|A_i|$ and yields a one-page proof of $|G| \ge \frac{9}{8}\cdot 2^{n-1}$. Refining this potential over a five-way partition of the half-cube, pairing it with disjoint $+2a_i$/$+3a_i$ hole images, cross-layer symmetric Bollob\'as two-families bounds, complementary subcube forcing $Q_{00} \subseteq A_{\ge 2}$, iterated $2$-torsion quotient reduction, and a kernel-verified no-$4$-clique lemma for $(2,2)$ relations on $\operatorname{Fin} 6$, we double the constant excess to
+\[
+|G| \ge \frac{5}{4}\cdot 2^{n-1}
+\]
+for every non-elementary-$2$ finite abelian group ($n \ge 2$) and every cyclic group $\Z/N\Z$ ($n \ge 3$), capturing half of the gap to the exact general-abelian ceiling $\frac{3}{2}\cdot 2^{n-1}$; moreover, whenever an order-$4$ difference exists, we attain the exact ceiling $|G| \ge \frac{3}{2}\cdot 2^{n-1}$. Second, we prove that $\frac{3}{2}\cdot 2^{n-1}$ is sharp via $\Z/3\Z \times (\Z/2\Z)^{n-2}$ and holds for all $n \ge 2$ with $2$-torsion quotient length $1 \le t \le 6$, establishing exact non-elementary-$2$ minimum orders $3, 6, 12, 24, 48$ ($n = 2..6$). Third, we establish matching cyclic upper bounds $N_{\min}(n) \le 2^n - 4$ ($n \ge 4$) and $N_{\min}(n) \le 2^n - 8$ ($n \ge 8$) and exact pure-kernel cyclic values $N_{\min}(n) = 6, 12, 28, 60$ ($n = 3..6$). Finally, we present an all-$m$ Fourier anti-correlation reduction, analyze remaining structural barriers past $\frac{5}{4}$ toward $\frac{3}{2}$ and $2$, and formulate two open conjectures.
 \end{abstract}
 
 \section{Introduction and Main Results}
@@ -57,17 +61,22 @@ Fonollosa~\cite{fonollosa2026} showed that this validity condition is precisely 
 For every $n \ge 2$ and every $0 < N < 2^n - 2^{\lfloor \log_2 n \rfloor}$, no $n$-element subset of $\Z/N\Z$ is valid modulo $N$.
 \end{conjecture}
 
-Inal~\cite{inal2026} proved the general abelian lower bound $|G| \ge 2^{n-1}$ for all finite abelian groups carrying a valid $n$-tuple, with equality if and only if $G \cong (\Z/2\Z)^{n-1}$. Sitjar~\cite{sitjar2026} subsequently proved the cyclic lower bound $N \ge 2^{n-1} + \max\bigl(2n - 2,\, \lceil (2^{n-1}-1)/(n-1) \rceil\bigr)$ for $n \ge 5$ and verified Conjecture~1 for $n = 8, 9$ ($N_{\min}(8) = 248$, $N_{\min}(9) = 504$) via computer-assisted exhaustive search.
+Inal~\cite{inal2026} proved the general abelian lower bound $|G| \ge 2^{n-1}$ for all finite abelian groups carrying a valid $n$-tuple, with equality if and only if $G \cong (\Z/2\Z)^{n-1}$. Sitjar~\cite{sitjar2026} subsequently proved the cyclic lower bound $N \ge 2^{n-1} + \max\bigl(2n - 2,\, \lceil (2^{n-1}-1)/(n-1) \rceil\bigr)$ for $n \ge 5$ and verified Conjecture~1 for $n = 8, 9$ ($N_{\min}(8) = 248$, $N_{\min}(9) = 504$) via unverified computer-assisted exhaustive search. All prior lower bounds in the literature—including our earlier Bollob\'as--Hoeffding bound $|G| \ge 2^{n-1} + 2^{n-1}/(16\sqrt{n-1})$—remained asymptotically of the form $(1 + o(1))\cdot 2^{n-1}$ as $n \to \infty$.
 
 \paragraph{Scope and contributions.}
-While Fonollosa's full cyclic Conjecture~1 remains open in general (exhaustively searched without formal verification through $n \le 9$, and formally verified inside the Lean~4 kernel through $n \le 6$ by the present work), this paper makes six kernel-verified advances across both cyclic and general finite abelian groups:
+While Fonollosa's full cyclic Conjecture~1 ($N_{\min}(n) = 2^n - 2^{\lfloor \log_2 n \rfloor}$) remains open for $n \ge 7$ (formally verified in Lean~4 through $n \le 6$ by the present work), we break the $1 + o(1)$ threshold across all cyclic and non-elementary-$2$ finite abelian groups:
 
-\begin{theorem}[Universal Bollob\'as--Hoeffding Lower Bound]\label{thm:bollobas}
-For every finite abelian group $G$, every $n \ge 3$, and every valid $n$-tuple $g : \operatorname{Fin} n \to G$, either $|G| = 2^{n-1}$ with $2x = 0$ for all $x \in G$, or
+\begin{theorem}[Unconditional Constant-Factor $\frac{5}{4}\cdot 2^{n-1}$ Lower Bound]\label{thm:fivefourths}
+For every finite abelian group $G$, every $n \ge 2$, and every valid $n$-tuple $g : \operatorname{Fin} n \to G$, either $|G| = 2^{n-1}$ with $2x = 0$ for all $x \in G$, or
 \[
-|G| \ge 2^{n-1} + \frac{2^{n-1}}{16\sqrt{n-1}}.
+5 \cdot 2^{n-1} \le 4 |G| \qquad\Bigl(\text{i.e., } |G| \ge \frac{5}{4}\cdot 2^{n-1}\Bigr).
 \]
-In particular, every valid $n$-element subset $A \subseteq \Z/N\Z$ ($n \ge 3$, $N > 0$) satisfies $N \ge 2^{n-1} + 2^{n-1}/(16\sqrt{n-1})$.
+In particular:
+\begin{enumerate}[label=(\alph*),nosep]
+  \item Every valid $n$-element subset $A \subseteq \Z/N\Z$ ($n \ge 3$, $N > 0$) satisfies $N \ge \frac{5}{4}\cdot 2^{n-1}$.
+  \item Every odd-order finite abelian group $G$ carrying a valid $n$-tuple ($n \ge 2$) satisfies $|G| \ge \frac{5}{4}\cdot 2^{n-1}$.
+  \item \textup{(Order-$4$ Sharp Ceiling Bonus)} If there exists a direction $i$ with $2a_i \neq 0$ and $4a_i = 0$ (where $a_i = g_{i+1} - g_0$), then $3\cdot 2^{n-1} \le 2|G|$, attaining the exact general-abelian ceiling $|G| \ge \frac{3}{2}\cdot 2^{n-1}$.
+\end{enumerate}
 \end{theorem}
 
 \begin{theorem}[Exact $\frac{3}{2}\cdot 2^{n-1}$ Ceiling and $t \le 6$ Infinite Family]\label{thm:threehalves}
@@ -110,8 +119,10 @@ Table~\ref{tab:map} summarizes the correspondence between our main results and t
 \toprule
 Result & Lean~4 Declaration & Module \\
 \midrule
-Theorem~\ref{thm:bollobas} ($\Omega(2^{n-1}/\sqrt{n-1})$) & \texttt{non\_elem2\_abelian\_bollobas\_hoeffding\_gap} & \texttt{MinModulusGapBollobas.lean} \\
-General abelian double-counting & \texttt{non\_elem2\_abelian\_double\_count\_gap} & \texttt{MinModulusGapDoubleCount.lean} \\
+Theorem~\ref{thm:fivefourths} ($\frac{5}{4}\cdot 2^{n-1}$ abelian \& cyclic) & \texttt{non\_elem2\_abelian\_five\_fourths\_gap}, \texttt{cyclic\_min\_modulus\_five\_fourths\_gap} & \texttt{MinModulusGapFiveFourths.lean} \\
+Theorem~\ref{thm:fivefourths}(c) (order-$4$ $\frac{3}{2}\cdot 2^{n-1}$) & \texttt{four\_smul\_eq\_zero\_three\_halves\_gap} & \texttt{MinModulusGapFiveFourths.lean} \\
+Intermediate $\frac{9}{8}\cdot 2^{n-1}$ orbit-potential bound & \texttt{non\_elem2\_abelian\_nine\_eighths\_gap}, \texttt{cyclic\_min\_modulus\_nine\_eighths\_gap} & \texttt{MinModulusGapConst.lean} \\
+Bollob\'as--Hoeffding $\Omega(2^{n-1}/\sqrt{n-1})$ & \texttt{non\_elem2\_abelian\_bollobas\_hoeffding\_gap} & \texttt{MinModulusGapBollobas.lean} \\
 Theorem~\ref{thm:threehalves}(a) (exact ceiling) & \texttt{sharp\_three\_halves\_non\_elem2} & \texttt{MinModulusGapHighMult.lean} \\
 Theorem~\ref{thm:threehalves}(b) ($t \le 6$ family) & \texttt{two\_torsion\_reduced\_three\_halves\_gap\_le\_six} & \texttt{MinModulusGapT6.lean} \\
 Theorem~\ref{thm:threehalves}(c) ($n \le 6$ abelian) & \texttt{exact\_non\_elem2\_min\_order\_le\_five}, \texttt{\_six} & \texttt{MinModulusGapUpper/T6.lean} \\
@@ -121,33 +132,63 @@ Theorem~\ref{thm:fourier} (all-$m$ Fourier) & \texttt{fourier\_anticorrelation\_
 \bottomrule
 \end{tabular}%
 }
-\caption{Selected headline theorems and their kernel-verified Lean~4 declarations (72 audited declarations total).}
+\caption{Selected headline theorems and their kernel-verified Lean~4 declarations (89 audited declarations across 16 library modules).}
 \label{tab:map}
 \end{table}
 
-\section{Bollob\'as Rigidity and the Universal $\Omega(2^{n-1}/\sqrt{n-1})$ Bound}
+\section{Global Orbit Potential ($\frac{9}{8}$) and Refinement to $\frac{5}{4}\cdot 2^{n-1}$}
 
-Let $m = n - 1$, $a_j = g_{j+1} - g_0$ for $j \in \operatorname{Fin} m$, and $\Phi(S) = \sum_{j \in S} a_j$ for $S \subseteq \operatorname{Fin} m$. Translating \texttt{ValidTuple} into signed differences $d_j = k_j - 1$ gives the universal rival-multiplicity criterion (\texttt{no\_valid\_relation}): no nonzero $d : \operatorname{Fin} m \to \Z$ with $d_j \ge -1$ for all $j$ and $\sum_j d_j \le 1$ satisfies $\sum_j d_j a_j = 0$. Two immediate consequences follow:
+Let $m = n - 1$, $a_j = g_{j+1} - g_0$ for $j \in \operatorname{Fin} m$, and $\Phi(S) = \sum_{j \in S} a_j$ for $S \subseteq \operatorname{Fin} m$. Translating \texttt{ValidTuple} into signed differences $d_j = k_j - 1$ gives the universal rival-multiplicity criterion (\texttt{no\_valid\_relation}): no nonzero $d : \operatorname{Fin} m \to \Z$ with $d_j \ge -1$ for all $j$ and $\sum_j d_j \le 1$ satisfies $\sum_j d_j a_j = 0$. Two immediate consequences are \emph{dissociation} (\texttt{ssum\_injective}: $\Sigma = \operatorname{Im}(\Phi)$ has size $2^m$) and the \emph{Master Level-Drop Theorem} (\texttt{level\_drop}: $2a_i + \Phi(S) = \Phi(T)$ for $i \notin S, T$ implies $|T| \le |S|$). Let $E = G \setminus \Sigma$ ($|E| = |G| - 2^m$) and $\mathcal{H}_i = \{S \subseteq \operatorname{Fin} m : i \notin S\}$ ($|\mathcal{H}_i| = 2^{m-1}$).
+
+\subsection{Breaking the $1/\sqrt{n}$ Barrier: One-Page Proof of $\frac{9}{8}\cdot 2^{n-1}$}
+
+The key observation that shatters the single-direction $1/\sqrt{m}$ barrier is that \texttt{no\_valid\_relation} controls weight increases across arbitrarily long runs of consecutive holes in $E$ along $+a_i$:
+
+\begin{lemma}[Multi-Step Level-Drop, \texttt{multi\_step\_level\_drop}]\label{lem:multistep}
+For every $i \in \operatorname{Fin} m$, every $L \ge 1$, and any $S, T \subseteq \operatorname{Fin} m$, if $\Phi(S) + (L + 1)a_i = \Phi(T)$, then $|T| \le |S| + L - 1$.
+\end{lemma}
+
+\begin{proof}
+If $|T| \ge |S| + L$, set $d_j = (L+1)\mathbf{1}_{j=i} + \mathbf{1}_{j \in S} - \mathbf{1}_{j \in T}$. Then $d_j \ge -1$, $\sum_j d_j = L + 1 + |S| - |T| \le 1$, $\sum_j d_j a_j = 0$, and $d_i \ge L \ge 1$, contradicting \texttt{no\_valid\_relation}.
+\end{proof}
+
+Fix a direction $i$ with $2a_i \neq 0$, and define the \emph{global orbit potential} $W_1 : G \to \Z$ (\texttt{orbitPot}) by $W_1(\Phi(S)) = |S|$ on $\Sigma$, and on $E$ by $W_1(z) = W_1(z - k a_i) + (k - 1)$ where $k \ge 1$ is minimal with $z - k a_i \in \Sigma$ (or $W_1(z) = 0$ on orbits disjoint from $\Sigma$). Since $z \mapsto z + a_i$ is a bijection on $G$,
+\[
+0 = \sum_{z \in G} \bigl(W_1(z + a_i) - W_1(z)\bigr).
+\]
+Splitting $G = H_0 \sqcup H_1 \sqcup E$ (where $H_0 = \Phi(\mathcal{H}_i)$ and $H_1 = a_i + H_0$) and partitioning $\mathcal{H}_i = A_i \sqcup C_i \sqcup D_i$ into exits ($2a_i + \Phi(S) \in E$), same-layer hits ($|T| = |S|$), and strict drops ($|T| < |S|$):
+\begin{itemize}[nosep]
+  \item Every $z \in H_0$ contributes $+1$, totaling $+2^{m-1} = |A_i| + |C_i| + |D_i|$.
+  \item On $H_1$, elements of $A_i, C_i, D_i$ contribute $0$, $-1$, and $\le -2$, so $H_0 \sqcup H_1$ contributes $\le |A_i| - |D_i|$.
+  \item On $E = E_{\mathrm{stay}} \sqcup E_{\mathrm{ret}}$, each $z \in E_{\mathrm{stay}}$ ($z + a_i \in E$) contributes $\le +1$ with $|E_{\mathrm{stay}}| = |E| - |A_i|$, while each $z \in E_{\mathrm{ret}}$ ($z + a_i \in \Sigma$) contributes $\le 0$ by Lemma~\ref{lem:multistep}.
+\end{itemize}
+Summing gives $0 \le (|A_i| - |D_i|) + (|E| - |A_i|) = |E| - |D_i|$, so $|A_i|$ cancels identically and $|D_i| \le |E|$ (\texttt{card\_strictDropSubsets\_le\_excess}). Combining with $|A_i| \le |E|$ and the Bollob\'as same-layer bound $|C_i| \le 2^{m-2}$ (\texttt{card\_sameLayer\_le\_quarter\_pow}) yields $2^{m-1} = |A_i| + |C_i| + |D_i| \le 2^{m-2} + 2|E|$, i.e., $|G| \ge \frac{9}{8}\cdot 2^{n-1}$ (\texttt{MinModulusGapConst.lean}). (If $2a_i = 0$ for all $i$ while $|G| > 2^m$, then $\Sigma$ is a proper subgroup of $G$, so Lagrange's theorem gives $|G| \ge 2\cdot 2^m$.)
+
+\subsection{Refinement to $\frac{5}{4}\cdot 2^{n-1}$ (\texttt{MinModulusGapFiveFourths.lean})}
+
+To double the constant excess from $\frac{1}{8}$ to $\frac{1}{4}$ (Theorem~\ref{thm:fivefourths}), we apply four structural upgrades:
+
 \begin{enumerate}[nosep]
-  \item \textbf{Dissociation} (\texttt{ssum\_injective}): all $2^m$ subset sums $\Phi(S)$ are distinct, giving $|G| \ge 2^m$.
-  \item \textbf{Master Level-Drop Theorem} (\texttt{level\_drop}): for every $i \in \operatorname{Fin} m$ and $S, T \subseteq \operatorname{Fin} m \setminus \{i\}$, if $2a_i + \Phi(S) = \Phi(T)$, then $|T| \le |S|$.
+  \item \textbf{Iterated $2$-torsion reduction.} Using \texttt{iterated\_two\_torsion\_reduction}, we reduce (preserving $|G|/2^{n-1}$ exactly) to a valid tuple with \emph{no order-$2$ differences}: $2(g_r - g_s) \neq 0$ for all $r \neq s$. Cases $n = 2, 3, 4$ already satisfy $|G| \ge \frac{3}{2}\cdot 2^{n-1}$ via \texttt{MinModulusGap.lean}, leaving $m \ge 4$.
+  \item \textbf{Five-way partition and Master Inequalities A \& B.} Partition $\mathcal{H}_i$ into five disjoint classes:
+  $CD_1 = C_i \sqcup D_1$ (drops $\in \{0, 1\}$), $D_2$ (drops $\ge 2$), $A_1^+$ ($2a_i + \Phi(S) \in E$, $3a_i + \Phi(S) = \Phi(T) \in H_0$, $|T| = |S| + 1$), $A_1^{\le 0}$ (same with $|T| \le |S|$), and $A_{\ge 2}$ (both $2a_i + \Phi(S), 3a_i + \Phi(S) \in E$).
+  Refining $W_1$ gives $-3$ on $D_2$ and $-1$ on $A_1^{\le 0}$, yielding $|D_1| + 2|D_2| + |A_1^{\le 0}| \le |E|$ (\texttt{weighted\_orbit\_pot\_le\_excess}). Meanwhile, the hole images $\{2a_i + \Phi(S) : S \in A_i\}$ and $\{3a_i + \Phi(S) : S \in A_{\ge 2}\}$ are disjoint subsets of $E$ by injectivity of $\Phi$, giving $|A_1^+| + |A_1^{\le 0}| + 2|A_{\ge 2}| \le |E|$ (\texttt{disjoint\_holes\_le\_excess}). Combining both inequalities with $|\mathcal{H}_i| = 2^{m-1}$ produces two integer master inequalities:
+  \[
+  2^m \le 2|CD_1| + |A_1^+| + 2|E| \quad (\text{Master A}),
+  \qquad
+  2^m + 2|A_{\ge 2}| \le 2|CD_1| + 3|E| \quad (\text{Master B}).
+  \]
+  \item \textbf{Order-$4$ sharp ceiling bonus.} If $4a_i = 0$ (with $2a_i \neq 0$), applying \texttt{level\_drop} twice forces $D_1 = D_2 = \emptyset$, and $(3a_i + \Phi(S)) + a_i = \Phi(S) \in H_0$ forces $A_i = A_{\ge 2}$; hence $|E| \ge 2|A_i| = 2(2^{m-1} - |C_i|) \ge 2^{m-1}$, giving $|G| \ge \frac{3}{2}\cdot 2^m$ (Theorem~\ref{thm:fivefourths}(c)).
+  \item \textbf{Cross-layer symmetric Bollob\'as, $Q_{00} \subseteq A_{\ge 2}$ forcing, and no-$4$-clique $(2,2)$ lemma.}
+  Assume $4a_i \neq 0$. Cancelling $S \cap T$ associates each $S \in CD_1$ to a disjoint pair $(A, B)$ in $\operatorname{Fin} m \setminus \{i\}$ with $2a_i + \Phi(A) = \Phi(B)$, $|A| \ge 1$, and $|A| - |B| \in \{0, 1\}$ (\texttt{CD1Pairs}); similarly $S \in A_1^+$ maps to $(A, B)$ with $3a_i + \Phi(A) = \Phi(B)$ and $|B| = |A| + 1$ (\texttt{A1pPairs}). Since the height-difference gap between any two pairs in the same family is at most $1$, both \texttt{CD1Pairs} and \texttt{A1pPairs} satisfy Bollob\'as's symmetric cross-intersection condition $A_1 \cap B_2 \neq \emptyset$ (\texttt{shiftPairs\_cross\_nonempty}). Moreover, every pair $(A, B)$ in either family with $A \neq \emptyset$ forces the entire complementary subcube $Q_{00}(A, B) = \{S \in \mathcal{H}_i : S \cap (A \cup B) = \emptyset\}$ of size $2^{m - 1 - (|A| + |B|)}$ into $A_{\ge 2}$ via \texttt{no\_valid\_relation}.
+  \begin{itemize}[nosep]
+    \item If \texttt{CD1Pairs} contains a pair with $|A| + |B| \le 2$ (types $(1,0)$ or $(1,1)$), then $|A_{\ge 2}| \ge 2^{m-3}$, so $|E| \ge 2|A_{\ge 2}| \ge 2^{m-2}$ directly.
+    \item Otherwise every pair in \texttt{CD1Pairs} has $|A| + |B| \ge 3$, so $8\binom{N}{k} \le 3\cdot 2^N$ ($N \ge 3$) and Bollob\'as give $|CD_1| \le \frac{3}{8}\cdot 2^{m-1}$.
+    \item If \texttt{A1pPairs} contains a $(0,1)$ pair ($3a_i = a_u$), every $S \in \mathcal{H}_i$ avoiding $u$ exits into $E$, giving $|E| \ge 2^{m-2}$.
+    \item If \texttt{CD1Pairs} contains a $(2,1)$ pair or \texttt{A1pPairs} contains a $(1,2)$ pair, then $|A_{\ge 2}| \ge 2^{m-4}$; substituting $|CD_1| \le \frac{3}{8}\cdot 2^{m-1}$ and $|A_{\ge 2}| \ge \frac{1}{8}\cdot 2^{m-1}$ into Master~B gives $3|E| \ge \frac{3}{2}\cdot 2^{m-1}$, i.e., $|E| \ge 2^{m-2}$.
+    \item In the final remaining case, every pair in \texttt{A1pPairs} has $|A| + |B| \ge 5$, so $16\binom{N}{k} \le 5\cdot 2^N$ ($N \ge 5$) gives $|A_1^+| \le \frac{5}{16}\cdot 2^{m-1}$. Every pair in \texttt{CD1Pairs} has $|A| + |B| \ge 4$, with $|A| + |B| = 4$ occurring only for type $(2, 2)$. Using $4a_i \neq 0$ and no order-$2$ differences, we prove that any four distinct $(2,2)$ pairs in \texttt{CD1Pairs} have union of size at most $6$ (\texttt{cd1Pairs22\_four\_subset\_union}), and a kernel-verified finite check on $\operatorname{Fin} 6$ (\texttt{fin6\_four\_clique\_has\_viol}) produces a balanced sign pattern $(s_0, s_1, s_2, s_3) \in \{\pm 1\}^4$ ($\sum s_r = 0$) whose induced linear combination violates \texttt{no\_valid\_relation}. Thus at most $3$ pairs of type $(2, 2)$ exist (\texttt{card\_cd1Pairs22\_le\_three}). Since each $(2,2)$ pair exceeds the $\frac{5}{16}$ Bollob\'as ratio by $\frac{1}{16} - \frac{5}{16}\cdot\frac{1}{6} = \frac{1}{96}$, we obtain $|CD_1| \le (\frac{5}{16} + \frac{3}{96})\cdot 2^{m-1} = \frac{11}{32}\cdot 2^{m-1}$. Substituting $|CD_1| \le \frac{11}{32}\cdot 2^{m-1}$ and $|A_1^+| \le \frac{5}{16}\cdot 2^{m-1}$ into Master~A gives $2|E| \ge 2^m - (\frac{11}{16} + \frac{5}{16})2^{m-1} = 2^{m-1}$, proving $|G| \ge \frac{5}{4}\cdot 2^m$. $\square$
+  \end{itemize}
 \end{enumerate}
-
-Let $E = |G| - 2^m$ be the excess over the $2^m$ subset-sum cube $\Sigma = \operatorname{Im}(\Phi)$. If $G$ is not elementary-$2$, then some coordinate $i$ satisfies $2a_i \neq 0$. Consider the half-cube $\mathcal{H}_i = \{S \subseteq \operatorname{Fin} m : i \notin S\}$ of size $2^{m-1}$, and the stay-on-same-layer family
-\[
-\mathcal{C}_i = \{S \in \mathcal{H}_i : \exists T \in \mathcal{H}_i,\, |T| = |S| \text{ and } 2a_i + \Phi(S) = \Phi(T)\}.
-\]
-For every same-layer hit $2a_i + \Phi(P) = \Phi(Q)$ with $P, Q \in \mathcal{H}_i$ and $|P| = |Q|$, cancelling $Z = P \cap Q$ yields a disjoint nonempty equal-sized pair $(X, Y) = (P \setminus Q, Q \setminus P)$ in $\operatorname{Fin} m \setminus \{i\}$ satisfying $2a_i + \Phi(X) = \Phi(Y)$, together with a free subset $Z \subseteq (\operatorname{Fin} m \setminus \{i\}) \setminus (X \cup Y)$. Let $\mathcal{R}(i)$ denote the family of all such minimal balanced pairs $(X, Y)$. For any two distinct $(X_1, Y_1), (X_2, Y_2) \in \mathcal{R}(i)$, subtracting their relations shows via \texttt{no\_valid\_relation} that $X_1 \cap Y_2 \neq \emptyset$. Applying the Bollob\'as two-families theorem (\texttt{bollobas\_two\_families}, proved self-contained by induction on $|U|$) to $\mathcal{R}(i)$ gives
-\[
-\sum_{(X, Y) \in \mathcal{R}(i)} \binom{2|X|}{|X|}^{-1} \le 1.
-\]
-Combining this with the elementary inequality $2\binom{2s}{s} \le 4^s$ for all $s \ge 1$ yields the single-direction rigidity bound $|\mathcal{C}_i| = \sum_{(X, Y) \in \mathcal{R}(i)} 2^{m - 1 - 2|X|} \le 2^{m-2}$ (\texttt{card\_sameLayer\_le\_quarter\_pow}), hence at least $2^{m-2}$ elements of $\mathcal{H}_i$ must either drop strictly in cardinality under $+2a_i$ or exit $\Sigma$ into $G \setminus \Sigma$ (\texttt{layer\_exit\_sum\_ge\_quarter\_pow}).
-
-To convert these $2^{m-2}$ drops into a lower bound on $E = |G| - 2^m$ without any $\log n$ loss, we introduce a clamped linear potential $\psi_L(k) = \min(\max(k, a), b)$ around the median weight $(m-1)/2$ of width $L = O(\sqrt{m})$ (\texttt{clamped\_potential\_exit\_and\_tail}). Telescoping $\psi_L(|S|) - \psi_L(|T|)$ over all staying edges shows that the number of strict level drops inside the central window $[a, b]$ is bounded by $L \cdot E$ plus the tail weight outside $[a, b]$. Bounding the binomial tail via Hoeffding's exponential moment bound (\texttt{half\_cube\_mgf\_le}) and optimizing the window width $L$ eliminates all $\log n$ factors and yields
-\[
-E \ge \frac{2^m}{16\sqrt{m}} = \frac{2^{n-1}}{16\sqrt{n-1}},
-\]
-proving Theorem~\ref{thm:bollobas}. Note that this argument requires no Fourier analysis and no restriction on the $2$-rank of $G$. We also formalize a general abelian extension of Sitjar's double-counting bound $|G| \ge 2^{n-1} + \lceil(2^{n-1}-1)/(n-1)\rceil$ in \texttt{MinModulusGapDoubleCount.lean}.
 
 \section{Exact $\frac{3}{2}\cdot 2^{n-1}$ Algebraic Ceiling and the $t \le 6$ Infinite Family}
 
@@ -172,57 +213,44 @@ prove that $w_n$ is subadditive ($w_n(a + b) \le w_n(a) + w_n(b)$) with $w_n(2^i
 
 For exact cyclic lower bounds, $n = 3$ ($N \ge 6$) and $n = 4$ ($N \ge 12$) follow conceptually from our iterated $2$-torsion reduction (\texttt{cyclic\_min\_modulus\_three}, \texttt{cyclic\_min\_modulus\_four}). For $n = 5$ ($N \ge 28$) and $n = 6$ ($N \ge 60$), we use translation invariance ($a_0 = 0$), unit-scaling symmetry reduction ($a_1 \mid N$), and pure-kernel refutation certificates (\texttt{MinModulusGapN5.lean}, \texttt{MinModulusGapN6Core.lean}, \texttt{MinModulusGapN6CertA/B/C.lean}) verified by \texttt{decide +kernel} with zero \texttt{native\_decide}. Combining these lower and upper bounds yields exact \texttt{IsLeast} equalities $N_{\min}(3) = 6$, $N_{\min}(4) = 12$, $N_{\min}(5) = 28$, and $N_{\min}(6) = 60$ (Theorem~\ref{thm:exact}(b)).
 
-\section{High-Multiplicity Packing, Fourier Reduction, and Four No-Go Barriers}
+\section{High-Multiplicity Packing, Fourier Reduction, and Barriers Past $\frac{5}{4}$}
 
-To attack the remaining $1/\sqrt{n-1}$ gap between Theorem~\ref{thm:bollobas} and a constant-factor bound $(1+c)\cdot 2^{n-1}$, we formalize in \texttt{MinModulusGapHighMult.lean} the high-multiplicity disjointness theorem (\texttt{highMult\_disjoint\_upperLayer}): for every threshold $r$, the upper layer $P_{\ge r} = \{\Phi(S) : |S| \ge r\}$ and the high-multiplicity sumset
+To explore routes beyond the single-direction saturation ceiling $\frac{81}{64} \approx 1.2656$ (where all $|A| + |B| \ge 5$ pairs saturate Master~A at $|CD_1|, |A_1^+| \le \frac{5}{16}\cdot 2^{m-1}$) toward $\frac{3}{2}$ or $2$, we formalize in \texttt{MinModulusGapHighMult.lean} the high-multiplicity disjointness theorem (\texttt{highMult\_disjoint\_upperLayer}): for every threshold $r$, the upper layer $P_{\ge r} = \{\Phi(S) : |S| \ge r\}$ and the high-multiplicity sumset
 \[
 M_r = \Bigl\{\sum_{j=0}^{m-1} k_j a_j : \sum_{j=0}^{m-1} k_j \le r + 1,\; \exists j,\, k_j \ge 2\Bigr\}
 \]
-are strictly disjoint, giving $|P_{\ge r}| + |M_r| \le |G|$. In particular, letting $A_2 = \{2a_0, \dots, 2a_{m-1}\}$ and $Q_k = \{2\Phi(T) : |T| = k\}$, we have $A_2 + P_{< r} \subseteq M_r$ and $Q_k + P_{\le b} \subseteq M_r$ whenever $2k + b \le r + 1$.
+are strictly disjoint, giving $|P_{\ge r}| + |M_r| \le |G|$. Applying Cauchy--Schwarz and Parseval's identity to the convolution $\mu * \mathbf{1}_{P_{< r}}$ supported inside $A_2 + P_{< r} \subseteq M_r$ (\texttt{card\_doubleDiffs\_add\_ge\_of\_fourier\_bound}) yields Theorem~\ref{thm:fourier} for all $m \ge 1$.
 
-Applying Cauchy--Schwarz and Parseval's identity to the convolution $\mu * \mathbf{1}_{P_{< r}}$ supported inside $A_2 + P_{< r}$ (\texttt{card\_doubleDiffs\_add\_ge\_of\_fourier\_bound}) yields
-\[
-|G|\cdot |P_{< r}| \le |A_2 + P_{< r}| \cdot \bigl(|P_{< r}| + \eta(|G| - |P_{< r}|)\bigr),
-\]
-where $\eta$ is the weighted non-trivial Fourier energy ratio of Theorem~\ref{thm:fourier}. Combining this with $|P_{\ge r}| + |A_2 + P_{< r}| \le |G|$ and the central binomial bound $(2k+1)\binom{2k}{k}^2 \le 16^k$ (for even $m = 2k$) or exact complement symmetry $|P_{< r}| = |P_{\ge r}| = 2^{m-1}$ (for odd $m$) proves Theorem~\ref{thm:fourier} for all $m \ge 1$.
-
-\paragraph{Four strict no-go barriers.}
-Systematic theoretical and computational probes (archived in \texttt{RESEARCH\_NOTES.md} and \texttt{experiments/}) rule out four natural black-box strategies for eliminating $1/\sqrt{m}$:
+\paragraph{Remaining structural barriers.}
+While Lemma~\ref{lem:multistep} and the global orbit potential $W_1$ completely broke the single-direction $1/\sqrt{m}$ barrier, three black-box obstructions remain relevant when seeking multi-direction proofs toward $\frac{3}{2}\cdot 2^{n-1}$ or $2^n - O(1)$ (archived in \texttt{RESEARCH\_NOTES.md} and \texttt{experiments/}):
 \begin{enumerate}[nosep]
-  \item \textbf{Single-direction shift / Bollob\'as}: any single-direction shift $2a_i + \mathcal{H}_i$ forces overflow at most $\Theta(\binom{m-1}{\lfloor(m-1)/2\rfloor}) = \Theta(2^m/\sqrt{m})$.
-  \item \textbf{Generic sumset bounds on $Q_k + P_{\le m/2 + 1 - 2k}$}: even with trivial stabilizer, $|Q_k| \le \binom{m}{\lfloor m/4 \rfloor} = o(2^m)$, and the dissociated set $a_j = 2^j$ in $\Z/p\Z$ ($p > 2^{m+2}$) satisfies $|Q_1 + P_{\le m/2 - 1}| \le (\frac{1}{2} + O(1/\sqrt{m}))2^m$ and $|Q_k + P_{\le m/2 + 1 - 2k}| < 2^{m-1}$ for all $k \ge 2$.
-  \item \textbf{Non-commutative multi-direction level-drop DAGs}: summing escape edges across all $m$ directions gives at least $m\binom{m-1}{\lfloor(m-1)/2\rfloor}$ edges into $G \setminus \Sigma$, but dividing by maximum in-degree $m$ cancels $m$, and an explicit abstract multi-direction level-drop DAG attains $|G \setminus \Sigma| = \binom{m-1}{\lfloor(m-1)/2\rfloor}$ tightly.
-  \item \textbf{Pure dissociated-set Fourier bound}: for the non-valid but strictly dissociated set $a_j = 2^j$ in $\Z/(2^m+1)\Z$, the shift $2(a_i - a_j) = a_{i+1} - a_{j+1}$ preserves Hamming weight, forcing $\eta = 1 - \Theta(1/\sqrt{m}) \to 1$ (numerically $\eta = 0.2811, 0.3444, 0.3965, 0.4388$ for $m = 7, 9, 11, 13$, matching $1 - 2/\sqrt{m}$). By contrast, valid Fonollosa sets remain flat at $\eta \approx 0.24$ to $0.31$.
+  \item \textbf{Single-direction saturation ($\frac{81}{64}$)}: eliminating all small pairs up to $|A| + |B| \le 4$ leaves Master~A saturated at $\frac{81}{64}\cdot 2^{n-1}$ for $|A| + |B| \ge 5$; reaching $\frac{3}{2}$ or $2$ requires coupling multiple directions simultaneously.
+  \item \textbf{Generic sumset and non-commutative DAG barriers}: $a_j = 2^j$ in $\Z/p\Z$ ($p > 2^{m+2}$) blocks generic Kneser/Cauchy--Davenport bounds on $Q_k + P_{\le m/2 + 1 - 2k}$, and non-commutative level-drop DAGs allow $|E| = \binom{m-1}{\lfloor(m-1)/2\rfloor}$.
+  \item \textbf{Pure dissociated-set Fourier barrier}: for the non-valid dissociated set $a_j = 2^j$ in $\Z/(2^m+1)\Z$, $\eta = 1 - \Theta(1/\sqrt{m}) \to 1$, whereas valid Fonollosa sets remain flat at $\eta \approx 0.24$ to $0.31$.
 \end{enumerate}
 
 \section{Open Conjectures}
 
-Our kernel-verified reductions and empirical probes isolate two sharp open conjectures:
-
-\begin{conjecture}[Fourier Anti-Correlation Uniformity for Valid Tuples]\label{conj:fourier}
-There exists an absolute constant $\delta > 0$ such that for every finite abelian group $G$, every $m \ge 2$, and every valid $(m+1)$-tuple $g : \operatorname{Fin}(m+1) \to G$ with no order-$2$ differences (or every cyclic valid tuple), the weighted Fourier energy ratio satisfies
-\[
-\sum_{\psi \neq 0} |\widehat{\mu}(\psi)|^2 \, |\widehat{P_{< r}}(\psi)|^2
-\;\le\;
-(1 - \delta) m^2 \sum_{\psi \neq 0} |\widehat{P_{< r}}(\psi)|^2,
-\qquad r = \lfloor(m+1)/2\rfloor.
-\]
-\end{conjecture}
-
-By Theorem~\ref{thm:fourier} (\texttt{fourier\_anticorrelation\_delta\_gap}), a proof of Conjecture~\ref{conj:fourier} would immediately yield a constant-factor exponential gap $|G| \ge (1 + \delta/8)\cdot 2^{n-1}$ for all sufficiently large $n$.
+Our kernel-verified results and empirical probes isolate two sharp open conjectures above Theorem~\ref{thm:fivefourths}:
 
 \begin{conjecture}[Exact $\frac{3}{2}\cdot 2^{n-1}$ Minimum Order for Non-Elementary-2 Groups]\label{conj:threehalves}
 For every $n \ge 2$, the exact minimum order of a non-elementary-2 finite abelian group carrying a valid $n$-tuple is $3 \cdot 2^{n-2} = \frac{3}{2}\cdot 2^{n-1}$ (attained by $\Z/3\Z \times (\Z/2\Z)^{n-2}$).
 \end{conjecture}
 
-Theorem~\ref{thm:threehalves} verifies Conjecture~\ref{conj:threehalves} for all $2 \le n \le 6$ and for every $n \ge 2$ whose $2$-torsion quotient reduction satisfies $1 \le t \le 6$.
+Theorem~\ref{thm:fivefourths} establishes $|G| \ge \frac{5}{4}\cdot 2^{n-1}$ unconditionally (and $\frac{3}{2}\cdot 2^{n-1}$ whenever an order-$4$ difference exists), while Theorem~\ref{thm:threehalves} verifies Conjecture~\ref{conj:threehalves} for all $2 \le n \le 6$ and all $n \ge 2$ with $2$-torsion quotient length $1 \le t \le 6$.
+
+\begin{conjecture}[Strong Fourier Anti-Correlation for Cyclic Valid Tuples]\label{conj:fourier}
+For valid cyclic $n$-tuples $A \subseteq \Z/N\Z$ ($n \ge 3$), the weighted Fourier energy ratio of Theorem~\ref{thm:fourier} satisfies $\eta \le \eta_0$ for an absolute constant $\eta_0 < \frac{4}{9}$ (empirical Fonollosa values lie in $[0.24, 0.31]$).
+\end{conjecture}
+
+By Theorem~\ref{thm:fourier}, any proof of $\eta \le \frac{1}{4}$ for cyclic valid tuples would immediately yield $|G| \ge \frac{3}{2}\cdot 2^{n-1}$ (and $\eta < \frac{1}{4}$ would surpass the general-abelian ceiling $\frac{3}{2}\cdot 2^{n-1}$ for cyclic groups).
 
 \section{Machine Verification and Reproducibility}
 
-All proofs are formalized in Lean~4 (\texttt{leanprover/lean4:v4.37.0-rc1}, Mathlib4 commit \texttt{8ec7bd8e5f837ab7e335374928e18341c4e9f385}) across 15 Lean modules in \url{https://github.com/Sun16z/min-modulus-gap}. Running \texttt{lake build} and \texttt{lake env lean CheckAxioms.lean} (also enforced automatically in GitHub Actions CI) confirms that all 72 audited theorems and lemmas depend strictly on the three standard axioms \texttt{[propext, Classical.choice, Quot.sound]}, with zero \texttt{sorryAx}, zero \texttt{Lean.ofReduceBool} (\texttt{native\_decide}), and zero custom axioms.
+All proofs are formalized in Lean~4 (\texttt{leanprover/lean4:v4.37.0-rc1}, Mathlib4 commit \texttt{8ec7bd8e5f837ab7e335374928e18341c4e9f385}) across 16 Lean library modules (plus \texttt{CheckAxioms.lean}) in \url{https://github.com/Sun16z/min-modulus-gap}. Running \texttt{lake build} and \texttt{lake env lean CheckAxioms.lean} (also enforced automatically in GitHub Actions CI) confirms that all 89 audited theorems and lemmas depend strictly on the three standard axioms \texttt{[propext, Classical.choice, Quot.sound]}, with zero \texttt{sorryAx}, zero \texttt{Lean.ofReduceBool} (\texttt{native\_decide}), and zero custom axioms.
 
 \paragraph{Transparency statement.}
-The mathematical exploration, proof engineering, and Lean~4 formalization were developed using an AI-assisted research workflow directed and reviewed by the author; complete logical soundness is independently guaranteed by the Lean~4 kernel.
+The mathematical exploration, proof engineering, and Lean~4 formalization were developed using an AI-assisted, multi-model adversarial research workflow directed and reviewed by the author (incorporating cross-model strategic feedback and dedicated counterexample hunting prior to formalization); complete logical soundness is independently guaranteed by the Lean~4 kernel.
 
 \begin{thebibliography}{9}
 

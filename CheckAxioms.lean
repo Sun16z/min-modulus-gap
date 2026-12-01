@@ -1,6 +1,8 @@
 import MinModulusGap
 import MinModulusGapDoubleCount
 import MinModulusGapBollobas
+import MinModulusGapConst
+import MinModulusGapFiveFourths
 import MinModulusGapHighMult
 import MinModulusGapN5
 import MinModulusGapN6
@@ -88,3 +90,20 @@ zero `Lean.ofReduceBool` (`native_decide`), and zero custom axioms.
 #print axioms MinModulusGap.no_two_torsion_diff_six_ge_48
 #print axioms MinModulusGap.two_torsion_reduced_three_halves_gap_le_six
 #print axioms MinModulusGap.exact_non_elem2_min_order_six
+#print axioms MinModulusGap.multi_step_level_drop
+#print axioms MinModulusGap.card_strictDropSubsets_le_excess
+#print axioms MinModulusGap.non_elem2_abelian_nine_eighths_gap
+#print axioms MinModulusGap.cyclic_min_modulus_nine_eighths_gap
+#print axioms MinModulusGap.cyclic_min_modulus_const_factor_real
+#print axioms MinModulusGap.odd_order_abelian_nine_eighths_gap
+#print axioms MinModulusGap.five_way_partition_card
+#print axioms MinModulusGap.weighted_orbit_pot_le_excess
+#print axioms MinModulusGap.disjoint_holes_le_excess
+#print axioms MinModulusGap.master_ineq_A
+#print axioms MinModulusGap.master_ineq_B
+#print axioms MinModulusGap.four_smul_eq_zero_three_halves_gap
+#print axioms MinModulusGap.no_two_torsion_diff_five_fourths_gap
+#print axioms MinModulusGap.non_elem2_abelian_five_fourths_gap
+#print axioms MinModulusGap.cyclic_min_modulus_five_fourths_gap
+#print axioms MinModulusGap.cyclic_min_modulus_five_fourths_real
+#print axioms MinModulusGap.odd_order_abelian_five_fourths_gap

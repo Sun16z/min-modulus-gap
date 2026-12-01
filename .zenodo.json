@@ -1,14 +1,14 @@
 {
-  "title": "Exponential-Gap Lower Bounds, Exact Small-Order Values, and Structural Barriers for the Unique Multiset-Sum Problem (Lean 4 Formalization)",
+  "title": "Constant-Factor Exponential-Gap Lower Bounds (5/4 · 2^(n-1)), Exact Small-Order Values, and Structural Barriers for the Unique Multiset-Sum Problem (Lean 4 Formalization)",
   "upload_type": "software",
-  "version": "2.1.0",
+  "version": "3.0.0",
   "creators": [
     {
       "name": "Hsieh, Chi Hsien",
       "affiliation": "Independent Researcher"
     }
   ],
-  "description": "<p>Lean 4.37.0-rc1 kernel-verified proofs (72 audited declarations, zero sorry, zero native_decide, strictly [propext, Classical.choice, Quot.sound]) advancing Conjecture 1 of J. A. R. Fonollosa, <i>Minimum modulus for the unique multiset-sum problem</i> (arXiv:2607.08366). Includes: (1) universal Bollobas-Hoeffding lower bound |G| &ge; 2^(n-1) + 2^(n-1)/(16 sqrt(n-1)) for all non-elementary-2 finite abelian groups (n &ge; 3); (2) exact cyclic minimum moduli N_min(n) = 6, 12, 28, 60 for n = 3, 4, 5, 6 via pure-kernel refutation certificates and universal upper bounds 2^n - 4 (n &ge; 4) and 2^n - 8 (n &ge; 8); (3) exact (3/2)*2^(n-1) algebraic ceiling for non-elementary-2 abelian groups, exact orders 3, 6, 12, 24, 48 (n = 2..6), and an infinite-family (3/2)*2^(n-1) lower bound for all 2-torsion quotient lengths 1 &le; t &le; 6; and (4) an all-m Fourier anti-correlation reduction, preprint LaTeX paper (paper/min_modulus_gap.tex), and alignment guide. Developed with an AI-assisted research workflow; complete logical soundness is independently certified by the Lean 4 kernel.</p>",
+  "description": "<p>Lean 4.37.0-rc1 kernel-verified proofs (89 audited declarations across 16 library modules + CheckAxioms.lean, zero sorry, zero native_decide, strictly [propext, Classical.choice, Quot.sound]) advancing Conjecture 1 of J. A. R. Fonollosa, <i>Minimum modulus for the unique multiset-sum problem</i> (arXiv:2607.08366). Includes: (1) the first unconditional constant-factor exponential-gap lower bound |G| &ge; (5/4)*2^(n-1) for all non-elementary-2 finite abelian groups (n &ge; 2) and all cyclic groups Z/NZ (n &ge; 3), doubling the intermediate (9/8)*2^(n-1) global orbit-potential bound and capturing half the gap to the exact abelian ceiling (3/2)*2^(n-1), together with a sharp (3/2)*2^(n-1) bound whenever an order-4 difference exists; (2) exact cyclic minimum moduli N_min(n) = 6, 12, 28, 60 for n = 3, 4, 5, 6 via pure-kernel refutation certificates and universal upper bounds 2^n - 4 (n &ge; 4) and 2^n - 8 (n &ge; 8); (3) exact (3/2)*2^(n-1) algebraic ceiling for non-elementary-2 abelian groups via Z/3Z x (Z/2Z)^(n-2), exact orders 3, 6, 12, 24, 48 (n = 2..6), and an infinite-family (3/2)*2^(n-1) bound for all 2-torsion quotient lengths 1 &le; t &le; 6; and (4) an all-m Fourier anti-correlation reduction, preprint LaTeX paper (paper/min_modulus_gap.tex), and alignment guide. Developed with an AI-assisted multi-model adversarial research workflow; complete logical soundness is independently certified by the Lean 4 kernel.</p>",
   "license": "mit",
   "keywords": [
     "additive combinatorics",

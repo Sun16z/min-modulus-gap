@@ -1,7 +1,7 @@
 name = "min-modulus-gap"
 version = "0.1.0"
 keywords = ["math", "lean4", "additive-combinatorics", "fourier-analysis"]
-defaultTargets = ["MinModulusGap", "MinModulusGapDoubleCount", "MinModulusGapBollobas", "MinModulusGapHighMult", "MinModulusGapN5", "MinModulusGapN6", "MinModulusGapUpper", "MinModulusGapT6"]
+defaultTargets = ["MinModulusGap", "MinModulusGapDoubleCount", "MinModulusGapBollobas", "MinModulusGapConst", "MinModulusGapFiveFourths", "MinModulusGapHighMult", "MinModulusGapN5", "MinModulusGapN6", "MinModulusGapUpper", "MinModulusGapT6"]
 
 [leanOptions]
 pp.unicode.fun = true
@@ -21,6 +21,12 @@ name = "MinModulusGapDoubleCount"
 
 [[lean_lib]]
 name = "MinModulusGapBollobas"
+
+[[lean_lib]]
+name = "MinModulusGapConst"
+
+[[lean_lib]]
+name = "MinModulusGapFiveFourths"
 
 [[lean_lib]]
 name = "MinModulusGapHighMult"
