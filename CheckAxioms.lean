@@ -67,6 +67,8 @@ zero `Lean.ofReduceBool` (`native_decide`), and zero custom axioms.
 #print axioms MinModulusGap.card_doubleDiffs_add_ge_of_fourier_bound
 #print axioms MinModulusGap.fourier_anticorrelation_exact_gap_odd
 #print axioms MinModulusGap.fourier_anticorrelation_delta_gap_odd
+#print axioms MinModulusGap.fourier_anticorrelation_exact_gap
+#print axioms MinModulusGap.fourier_anticorrelation_delta_gap
 #print axioms MinModulusGap.cyclic_min_modulus_three
 #print axioms MinModulusGap.cyclic_min_modulus_four
 #print axioms MinModulusGap.N5.not_isValidMod_five

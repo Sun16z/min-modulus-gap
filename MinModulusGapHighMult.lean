@@ -1104,6 +1104,197 @@ theorem fourier_anticorrelation_delta_gap_odd (hm : Odd m)
   have hcoef : 1 + δ / 4 ≤ (1 + 1 / Real.sqrt η) / 2 := by linarith
   exact le_trans (mul_le_mul_of_nonneg_right hcoef (by positivity)) hexact
 
+omit [Fintype G] in
+/-- For even `m = 2 * k` (`k ≥ 1`), `LowerLayer g k` and `UpperLayer g k` satisfy
+`|LowerLayer| + |UpperLayer| = 2^(2k)` and `|UpperLayer| - |LowerLayer| = Nat.choose (2k) k`. -/
+private lemma card_lowerLayer_upperLayer_even {k : ℕ} (hk : 1 ≤ k)
+    (g : Fin (2 * k + 1) → G) (hg : ValidTuple g) :
+    (LowerLayer g k).card + (UpperLayer g k).card = 2 ^ (2 * k) ∧
+    (UpperLayer g k).card = (LowerLayer g k).card + Nat.choose (2 * k) k := by
+  classical
+  let A := (Finset.univ : Finset (Finset (Fin (2 * k)))).filter (fun S => S.card + 1 ≤ k)
+  let B := (Finset.univ : Finset (Finset (Fin (2 * k)))).filter (fun S => k ≤ S.card)
+  let M := (Finset.univ : Finset (Finset (Fin (2 * k)))).filter (fun S => S.card = k)
+  let Bgt := (Finset.univ : Finset (Finset (Fin (2 * k)))).filter (fun S => k + 1 ≤ S.card)
+  have hA : (LowerLayer g k).card = A.card := by
+    rw [LowerLayer, Finset.card_image_of_injective _ (ssum_injective g hg)]
+  have hB : (UpperLayer g k).card = B.card := by
+    rw [UpperLayer, Finset.card_image_of_injective _ (ssum_injective g hg)]
+  have hsum : A.card + B.card = 2 ^ (2 * k) := by
+    have h1 := Finset.sum_filter_add_sum_filter_not
+      (Finset.univ : Finset (Finset (Fin (2 * k)))) (fun S => S.card + 1 ≤ k) (fun _ => (1 : ℕ))
+    have hnot : (Finset.univ : Finset (Finset (Fin (2 * k)))).filter
+        (fun S => ¬ (S.card + 1 ≤ k)) = B := by
+      ext S; simp [B]
+    rw [hnot] at h1
+    simpa [A, Fintype.card_finset, Fintype.card_fin] using h1
+  have hABgt : A.card = Bgt.card := by
+    refine Finset.card_bij (fun S _ => Sᶜ) ?_ ?_ ?_
+    · intro S hS
+      have hSc : S.card + 1 ≤ k := (Finset.mem_filter.mp hS).2
+      refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
+      have hcc : Sᶜ.card = 2 * k - S.card := by
+        simpa [Fintype.card_fin] using Finset.card_compl S
+      omega
+    · intro S₁ _ S₂ _ h; exact compl_injective h
+    · intro T hT
+      have hTc : k + 1 ≤ T.card := (Finset.mem_filter.mp hT).2
+      refine ⟨Tᶜ, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩, compl_compl T⟩
+      have hcc : Tᶜ.card = 2 * k - T.card := by
+        simpa [Fintype.card_fin] using Finset.card_compl T
+      omega
+  have hBsplit : B.card = Bgt.card + M.card := by
+    have hdisj : Disjoint Bgt M := by
+      rw [Finset.disjoint_left]
+      intro S h1 h2
+      have := (Finset.mem_filter.mp h1).2
+      have := (Finset.mem_filter.mp h2).2
+      omega
+    have hunion : B = Bgt ∪ M := by
+      ext S
+      simp only [B, Bgt, M, Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and]
+      omega
+    rw [hunion, Finset.card_union_of_disjoint hdisj]
+  have hMcard : M.card = Nat.choose (2 * k) k := by
+    have hpc := Finset.card_powersetCard k (Finset.univ : Finset (Fin (2 * k)))
+    rw [Finset.card_univ, Fintype.card_fin] at hpc
+    rw [← hpc]
+    congr 1; ext S; simp [M, Finset.mem_powersetCard]
+  rw [hA, hB]
+  exact ⟨hsum, by omega⟩
+
+/-- **HEADLINE THEOREM (All-`m` Exact Fourier Anti-Correlation to Constant-Factor Gap Reduction)**:
+For **every** `m ≥ 1` (both even and odd `m`, hence every `n = m + 1 ≥ 2`), `r = (m + 1) / 2`,
+any valid `(m + 1)`-tuple `g : Fin (m + 1) → G`, and any `η > 0`, if
+`∑_{ψ ≠ 0} |μ̂(ψ)|² |P̂_{< r}(ψ)|² ≤ η * m² * ∑_{ψ ≠ 0} |P̂_{< r}(ψ)|²`, then
+`((1 + Real.sqrt (m / ((m + 1) * η))) / 2) * 2^m ≤ |G|`. -/
+theorem fourier_anticorrelation_exact_gap (hm : 1 ≤ m)
+    (g : Fin (m + 1) → G) (hg : ValidTuple g) {η : ℝ} (hη : 0 < η)
+    (hfour : ∑ ψ ∈ Finset.univ.erase (0 : AddChar G ℂ),
+        ‖doubleDiffFourier g ψ‖ ^ 2 * ‖finsetFourier (LowerLayer g ((m + 1) / 2)) ψ‖ ^ 2 ≤
+      η * (m : ℝ) ^ 2 *
+        ∑ ψ ∈ Finset.univ.erase (0 : AddChar G ℂ),
+          ‖finsetFourier (LowerLayer g ((m + 1) / 2)) ψ‖ ^ 2) :
+    ((1 + Real.sqrt ((m : ℝ) / (((m + 1 : ℕ) : ℝ) * η))) / 2) * (2 : ℝ) ^ m ≤
+      (Fintype.card G : ℝ) := by
+  have hm_pos : (0 : ℝ) < (m : ℝ) := by exact_mod_cast (show 0 < m by omega)
+  have hm1_pos : (0 : ℝ) < ((m + 1 : ℕ) : ℝ) := by positivity
+  rcases Nat.even_or_odd m with heven | hodd
+  · obtain ⟨k, hk_eq⟩ := heven
+    have h2k : m = 2 * k := by omega
+    subst h2k
+    have hk1 : 1 ≤ k := by omega
+    have hr : (2 * k + 1) / 2 = k := by omega
+    rw [hr] at hfour
+    have ⟨hsum_nat, hdiff_nat⟩ := card_lowerLayer_upperLayer_even hk1 g hg
+    have hL_ne : (LowerLayer g k).Nonempty := by
+      refine ⟨ssum g ∅, Finset.mem_image.mpr ⟨∅, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩, rfl⟩⟩
+      simp; omega
+    have hbound := card_doubleDiffs_add_ge_of_fourier_bound hm g _ hL_ne η hfour
+    have hpack := card_upperLayer_add_sumset_le g hg k
+    set N : ℝ := (Fintype.card G : ℝ)
+    set H : ℝ := (2 : ℝ) ^ (2 * k - 1)
+    set L : ℝ := ((LowerLayer g k).card : ℝ)
+    set U : ℝ := ((UpperLayer g k).card : ℝ)
+    set S : ℝ := ((Finset.image₂ (· + ·) (DoubleDiffs g) (LowerLayer g k)).card : ℝ)
+    set C : ℝ := (Nat.choose (2 * k) k : ℝ)
+    have h2m : (2 : ℝ) ^ (2 * k) = 2 * H := by
+      dsimp [H]; rw [← pow_succ', show (2 * k - 1) + 1 = 2 * k by omega]
+    have hLU_sum : L + U = 2 * H := by
+      have : L + U = (2 : ℝ) ^ (2 * k) := by dsimp [L, U]; exact_mod_cast hsum_nat
+      linarith
+    have hLU_diff : U = L + C := by dsimp [L, U, C]; exact_mod_cast hdiff_nat
+    have hpack_R : U + S ≤ N := by dsimp [U, S, N]; exact_mod_cast hpack
+    have hN_ge_U : U ≤ N := by have : 0 ≤ S := Nat.cast_nonneg _; linarith
+    have hN_ge_L : L ≤ N := by have : 0 ≤ C := Nat.cast_nonneg _; linarith
+    have hN_ge_H : H ≤ N := by have : 0 ≤ C := Nat.cast_nonneg _; linarith
+    have hfac_nn : 0 ≤ L + η * (N - L) := by
+      have : 0 ≤ L := Nat.cast_nonneg _; nlinarith
+    have hstep : N * L ≤ (N - U) * (L + η * (N - L)) :=
+      le_trans hbound (mul_le_mul_of_nonneg_right (by linarith) hfac_nn)
+    have hsym : U * L ≤ η * ((N - U) * (N - L)) := by nlinarith
+    have hU_eq : U = H + C / 2 := by linarith
+    have hL_eq : L = H - C / 2 := by linarith
+    have hUL_eq : U * L = H ^ 2 - (C / 2) ^ 2 := by rw [hU_eq, hL_eq]; ring
+    have hNUL_le : (N - U) * (N - L) ≤ (N - H) ^ 2 := by
+      have : (N - U) * (N - L) = (N - H) ^ 2 - (C / 2) ^ 2 := by rw [hU_eq, hL_eq]; ring
+      nlinarith [sq_nonneg (C / 2)]
+    have hcb_nat := central_binom_sq_le k
+    have hcb_R : ((2 * k + 1 : ℕ) : ℝ) * C ^ 2 ≤ (16 : ℝ) ^ k := by
+      dsimp [C]; exact_mod_cast hcb_nat
+    have h16k : (16 : ℝ) ^ k = 4 * H ^ 2 := by
+      have h1 : (16 : ℝ) ^ k = ((2 : ℝ) ^ (2 * k)) ^ 2 := by
+        rw [← pow_mul, show 2 * k * 2 = 4 * k by ring, pow_mul]; norm_num
+      rw [h1, h2m]; ring
+    have hC2_le : ((2 * k + 1 : ℕ) : ℝ) * (C / 2) ^ 2 ≤ H ^ 2 := by nlinarith
+    have hUL_lb : ((2 * k : ℕ) : ℝ) / ((2 * k + 1 : ℕ) : ℝ) * H ^ 2 ≤ U * L := by
+      rw [hUL_eq, div_mul_eq_mul_div, div_le_iff₀ hm1_pos]
+      have hcast : ((2 * k + 1 : ℕ) : ℝ) = ((2 * k : ℕ) : ℝ) + 1 := by push_cast; ring
+      nlinarith
+    have hsq : ((2 * k : ℕ) : ℝ) / (((2 * k + 1 : ℕ) : ℝ) * η) * H ^ 2 ≤ (N - H) ^ 2 := by
+      have h1 : ((2 * k : ℕ) : ℝ) / ((2 * k + 1 : ℕ) : ℝ) * H ^ 2 ≤ η * (N - H) ^ 2 := by
+        nlinarith [hsym, hNUL_le, hUL_lb]
+      rw [div_mul_eq_mul_div, div_le_iff₀ hm1_pos] at h1
+      rw [div_mul_eq_mul_div, div_le_iff₀ (mul_pos hm1_pos hη)]
+      linarith
+    set q : ℝ := Real.sqrt (((2 * k : ℕ) : ℝ) / (((2 * k + 1 : ℕ) : ℝ) * η))
+    have hq_nn : 0 ≤ q := Real.sqrt_nonneg _
+    have hq_sq : q ^ 2 = ((2 * k : ℕ) : ℝ) / (((2 * k + 1 : ℕ) : ℝ) * η) :=
+      Real.sq_sqrt (by positivity)
+    have hlin : q * H ≤ N - H := by
+      refine le_of_sq_le_sq ?_ (by linarith)
+      rw [mul_pow, hq_sq]
+      exact hsq
+    rw [h2m]
+    have halg : (1 + q) / 2 * (2 * H) = H + q * H := by ring
+    dsimp [q] at halg hlin
+    linarith
+  · have hexact := fourier_anticorrelation_exact_gap_odd hodd g hg hη hfour
+    have hrt_le : Real.sqrt ((m : ℝ) / (((m + 1 : ℕ) : ℝ) * η)) ≤ 1 / Real.sqrt η := by
+      have h1 : (m : ℝ) / (((m + 1 : ℕ) : ℝ) * η) ≤ 1 / η := by
+        rw [div_le_div_iff₀ (mul_pos hm1_pos hη) hη]
+        have hcast : ((m + 1 : ℕ) : ℝ) = (m : ℝ) + 1 := by push_cast; ring
+        nlinarith
+      calc Real.sqrt ((m : ℝ) / (((m + 1 : ℕ) : ℝ) * η))
+          ≤ Real.sqrt (1 / η) := Real.sqrt_le_sqrt h1
+        _ = 1 / Real.sqrt η := by rw [Real.sqrt_div zero_le_one, Real.sqrt_one]
+    have hcoef : (1 + Real.sqrt ((m : ℝ) / (((m + 1 : ℕ) : ℝ) * η))) / 2 ≤
+        (1 + 1 / Real.sqrt η) / 2 := by linarith
+    exact le_trans (mul_le_mul_of_nonneg_right hcoef (by positivity)) hexact
+
+/-- **All-`m` Constant-Factor Corollary**: for **every** `m ≥ 1` (even or odd), if `0 < η ≤ 1 - δ`
+(`0 ≤ δ`) and `2 ≤ δ * (m + 1)`, then `(1 + δ / 8) * 2^m ≤ |G|`. -/
+theorem fourier_anticorrelation_delta_gap (hm : 1 ≤ m)
+    (g : Fin (m + 1) → G) (hg : ValidTuple g) {η δ : ℝ} (hη : 0 < η) (hδ : 0 ≤ δ)
+    (hη_le : η ≤ 1 - δ) (hmδ : 2 ≤ δ * ((m + 1 : ℕ) : ℝ))
+    (hfour : ∑ ψ ∈ Finset.univ.erase (0 : AddChar G ℂ),
+        ‖doubleDiffFourier g ψ‖ ^ 2 * ‖finsetFourier (LowerLayer g ((m + 1) / 2)) ψ‖ ^ 2 ≤
+      η * (m : ℝ) ^ 2 *
+        ∑ ψ ∈ Finset.univ.erase (0 : AddChar G ℂ),
+          ‖finsetFourier (LowerLayer g ((m + 1) / 2)) ψ‖ ^ 2) :
+    (1 + δ / 8) * (2 : ℝ) ^ m ≤ (Fintype.card G : ℝ) := by
+  have hexact := fourier_anticorrelation_exact_gap hm g hg hη hfour
+  have hm1_pos : (0 : ℝ) < ((m + 1 : ℕ) : ℝ) := by positivity
+  have hcast : ((m + 1 : ℕ) : ℝ) = (m : ℝ) + 1 := by push_cast; ring
+  have h1 : 1 - δ / 2 ≤ (m : ℝ) / ((m + 1 : ℕ) : ℝ) := by
+    rw [le_div_iff₀ hm1_pos]
+    nlinarith
+  have hpoly : (1 + δ / 4) ^ 2 * η ≤ 1 - δ / 2 := by
+    have h2 : (1 + δ / 4) ^ 2 * (1 - δ) = 1 - δ / 2 - 7 / 16 * δ ^ 2 - 1 / 16 * δ ^ 3 := by ring
+    have h3 : (1 + δ / 4) ^ 2 * (1 - δ) ≤ 1 - δ / 2 := by nlinarith [sq_nonneg δ, pow_nonneg hδ 3]
+    have h4 : (1 + δ / 4) ^ 2 * η ≤ (1 + δ / 4) ^ 2 * (1 - δ) :=
+      mul_le_mul_of_nonneg_left hη_le (sq_nonneg _)
+    linarith
+  have hsq : (1 + δ / 4) ^ 2 ≤ (m : ℝ) / (((m + 1 : ℕ) : ℝ) * η) := by
+    rw [le_div_iff₀ (mul_pos hm1_pos hη)]
+    have h5 : (1 + δ / 4) ^ 2 * η ≤ (m : ℝ) / ((m + 1 : ℕ) : ℝ) := le_trans hpoly h1
+    have h6 := (le_div_iff₀ hm1_pos).mp h5
+    linarith
+  have hrt : 1 + δ / 4 ≤ Real.sqrt ((m : ℝ) / (((m + 1 : ℕ) : ℝ) * η)) :=
+    (Real.le_sqrt (by linarith) (by positivity)).mpr hsq
+  have hcoef : 1 + δ / 8 ≤ (1 + Real.sqrt ((m : ℝ) / (((m + 1 : ℕ) : ℝ) * η))) / 2 := by linarith
+  exact le_trans (mul_le_mul_of_nonneg_right hcoef (by positivity)) hexact
+
 end FourierAntiCorrelationReduction
 
 end MinModulusGap
