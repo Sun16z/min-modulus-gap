@@ -43,7 +43,7 @@ jobs:
                   print(f"ERROR: {name} uses non-standard axioms: {axs}")
                   sys.exit(1)
           print(f"Verified standard-axiom theorems/lemmas: {len(matches)}")
-          if len(matches) != 62:
-              print(f"ERROR: expected 62 verified theorems/lemmas, got {len(matches)}")
+          if len(matches) != 65:
+              print(f"ERROR: expected 65 verified theorems/lemmas, got {len(matches)}")
               sys.exit(1)
           PY

@@ -703,4 +703,407 @@ theorem sharp_three_halves_non_elem2 (n : ℕ) (hn : 2 ≤ n) :
 
 end ExactThreeHalvesSharpness
 
+section FourierAntiCorrelationReduction
+
+variable {m : ℕ} {G : Type*} [AddCommGroup G] [Fintype G] [DecidableEq G]
+
+/-- Fourier transform of the doubled-difference measure `μ = ∑_{i : Fin m} δ_{2 • diff g i}`. -/
+def doubleDiffFourier (g : Fin (m + 1) → G) (ψ : AddChar G ℂ) : ℂ :=
+  ∑ i : Fin m, ψ (2 • diff g i)
+
+/-- Fourier transform of the indicator of a finite set `P : Finset G`. -/
+def finsetFourier (P : Finset G) (ψ : AddChar G ℂ) : ℂ :=
+  ∑ x ∈ P, ψ x
+
+/-- Convolution multiplicity `(μ * 1_P)(x) = |{i : Fin m | x - 2 • diff g i ∈ P}|`. -/
+def convCount (g : Fin (m + 1) → G) (P : Finset G) (x : G) : ℕ :=
+  (Finset.univ.filter (fun i : Fin m => x - 2 • diff g i ∈ P)).card
+
+private lemma parseval_finsetFourier (P : Finset G) :
+    ∑ ψ : AddChar G ℂ, ‖finsetFourier P ψ‖ ^ 2 = (Fintype.card G : ℝ) * (P.card : ℝ) := by
+  have hcomp :
+      ∑ ψ : AddChar G ℂ, finsetFourier P ψ * starRingEnd ℂ (finsetFourier P ψ) =
+        (Fintype.card G : ℂ) * (P.card : ℂ) := by
+    have hexp : ∀ ψ : AddChar G ℂ,
+        finsetFourier P ψ * starRingEnd ℂ (finsetFourier P ψ) =
+          ∑ x ∈ P, ∑ y ∈ P, ψ (x - y) := by
+      intro ψ
+      dsimp [finsetFourier]
+      rw [map_sum, Finset.sum_mul]
+      refine Finset.sum_congr rfl fun x _ => ?_
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun y _ => ?_
+      rw [← AddChar.inv_apply_eq_conj, ← AddChar.map_neg_eq_inv,
+        sub_eq_add_neg, AddChar.map_add_eq_mul]
+    simp_rw [hexp]
+    rw [Finset.sum_comm]
+    simp_rw [Finset.sum_comm (s := (Finset.univ : Finset (AddChar G ℂ)))]
+    simp_rw [AddChar.sum_apply_eq_ite]
+    have hinner : ∀ x ∈ P,
+        ∑ y ∈ P, (if x - y = 0 then (Fintype.card G : ℂ) else 0) = (Fintype.card G : ℂ) := by
+      intro x hx
+      have hcond : ∀ y : G, (x - y = 0) ↔ (y = x) := fun y => by rw [sub_eq_zero, eq_comm]
+      simp_rw [hcond]
+      simp [hx]
+    rw [Finset.sum_congr rfl hinner, Finset.sum_const, nsmul_eq_mul, mul_comm]
+  have hre := congrArg Complex.re hcomp
+  rw [Complex.re_sum] at hre
+  have hlhs : ∑ ψ : AddChar G ℂ, (finsetFourier P ψ * starRingEnd ℂ (finsetFourier P ψ)).re =
+      ∑ ψ : AddChar G ℂ, ‖finsetFourier P ψ‖ ^ 2 := by
+    refine Finset.sum_congr rfl fun ψ _ => by
+      rw [Complex.mul_conj', ← Complex.ofReal_pow, Complex.ofReal_re]
+  rw [hlhs] at hre
+  simpa [Complex.mul_re] using hre
+
+private lemma parseval_finsetFourier_nontriv (P : Finset G) :
+    ∑ ψ ∈ Finset.univ.erase (0 : AddChar G ℂ), ‖finsetFourier P ψ‖ ^ 2 =
+      (P.card : ℝ) * ((Fintype.card G : ℝ) - (P.card : ℝ)) := by
+  have h0 : ‖finsetFourier P (0 : AddChar G ℂ)‖ ^ 2 = (P.card : ℝ) ^ 2 := by
+    have hv : finsetFourier P (0 : AddChar G ℂ) = (P.card : ℂ) := by
+      simp [finsetFourier]
+    rw [hv, Complex.norm_natCast]
+  have hsplit := Finset.add_sum_erase (Finset.univ : Finset (AddChar G ℂ))
+    (fun ψ => ‖finsetFourier P ψ‖ ^ 2) (Finset.mem_univ (0 : AddChar G ℂ))
+  have hpars := parseval_finsetFourier P
+  linarith
+
+private lemma sum_convCount (g : Fin (m + 1) → G) (P : Finset G) :
+    ∑ x : G, (convCount g P x : ℝ) = (m : ℝ) * (P.card : ℝ) := by
+  have hnat : ∑ x : G, convCount g P x = m * P.card := by
+    have hrew : ∀ x : G, convCount g P x =
+        ∑ i : Fin m, if x - 2 • diff g i ∈ P then 1 else 0 := fun x => by
+      simp [convCount]
+    simp_rw [hrew]
+    rw [Finset.sum_comm]
+    have hinner : ∀ i : Fin m,
+        ∑ x : G, (if x - 2 • diff g i ∈ P then (1 : ℕ) else 0) = P.card := by
+      intro i
+      rw [Finset.sum_ite, Finset.sum_const_zero, add_zero, Finset.sum_const, smul_eq_mul, mul_one]
+      refine Finset.card_bij (fun x _ => x - 2 • diff g i) ?_ ?_ ?_
+      · intro x hx; exact (Finset.mem_filter.mp hx).2
+      · intro x₁ _ x₂ _ h; exact sub_left_inj.mp h
+      · intro p hp
+        refine ⟨p + 2 • diff g i, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩, add_sub_cancel_right p _⟩
+        rwa [add_sub_cancel_right]
+    rw [Finset.sum_congr rfl fun i _ => hinner i, Finset.sum_const, Finset.card_univ,
+      Fintype.card_fin, smul_eq_mul]
+  exact_mod_cast hnat
+
+private lemma parseval_doubleDiff_conv (g : Fin (m + 1) → G) (P : Finset G) :
+    ∑ ψ : AddChar G ℂ, ‖doubleDiffFourier g ψ‖ ^ 2 * ‖finsetFourier P ψ‖ ^ 2 =
+      (Fintype.card G : ℝ) * ∑ x : G, (convCount g P x : ℝ) ^ 2 := by
+  have hcomp :
+      ∑ ψ : AddChar G ℂ,
+        (doubleDiffFourier g ψ * finsetFourier P ψ) *
+          starRingEnd ℂ (doubleDiffFourier g ψ * finsetFourier P ψ) =
+      (Fintype.card G : ℂ) * ∑ x : G, ((convCount g P x : ℂ) ^ 2) := by
+    have hexp : ∀ ψ : AddChar G ℂ,
+        (doubleDiffFourier g ψ * finsetFourier P ψ) *
+          starRingEnd ℂ (doubleDiffFourier g ψ * finsetFourier P ψ) =
+        ∑ i : Fin m, ∑ p ∈ P, ∑ j : Fin m, ∑ q ∈ P,
+          ψ ((2 • diff g i + p) - (2 • diff g j + q)) := by
+      intro ψ
+      have hprod : doubleDiffFourier g ψ * finsetFourier P ψ =
+          ∑ i : Fin m, ∑ p ∈ P, ψ (2 • diff g i + p) := by
+        dsimp [doubleDiffFourier, finsetFourier]
+        rw [Finset.sum_mul]
+        refine Finset.sum_congr rfl fun i _ => ?_
+        rw [Finset.mul_sum]
+        refine Finset.sum_congr rfl fun p _ => (AddChar.map_add_eq_mul ψ _ _).symm
+      rw [hprod, map_sum, Finset.sum_mul]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      rw [Finset.sum_mul]
+      refine Finset.sum_congr rfl fun p _ => ?_
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      rw [map_sum, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun q _ => ?_
+      rw [← AddChar.inv_apply_eq_conj, ← AddChar.map_neg_eq_inv,
+        ← AddChar.map_add_eq_mul, ← sub_eq_add_neg]
+    simp_rw [hexp]
+    rw [Finset.sum_comm]
+    simp_rw [Finset.sum_comm (s := (Finset.univ : Finset (AddChar G ℂ)))]
+    simp_rw [AddChar.sum_apply_eq_ite]
+    have hcount_nat :
+        ∑ i : Fin m, ∑ p ∈ P, ∑ j : Fin m, ∑ q ∈ P,
+          (if (2 • diff g i + p) - (2 • diff g j + q) = 0 then (1 : ℕ) else 0) =
+        ∑ x : G, (convCount g P x) ^ 2 := by
+      have hrhs : ∀ x : G, (convCount g P x) ^ 2 =
+          ∑ i : Fin m, ∑ j : Fin m,
+            if x - 2 • diff g i ∈ P ∧ x - 2 • diff g j ∈ P then 1 else 0 := by
+        intro x
+        rw [sq]
+        have h1 : convCount g P x = ∑ i : Fin m, if x - 2 • diff g i ∈ P then 1 else 0 := by
+          simp [convCount]
+        conv_lhs => rw [h1, Finset.sum_mul]
+        refine Finset.sum_congr rfl fun i _ => ?_
+        rw [Finset.mul_sum]
+        refine Finset.sum_congr rfl fun j _ => by
+          by_cases h1 : x - 2 • diff g i ∈ P <;> by_cases h2 : x - 2 • diff g j ∈ P <;> simp [h1, h2]
+      simp_rw [hrhs]
+      rw [Finset.sum_comm (s := (Finset.univ : Finset G))]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      rw [Finset.sum_comm (s := (Finset.univ : Finset G))]
+      have hlhs_i : ∀ p ∈ P,
+          ∑ j : Fin m, ∑ q ∈ P,
+            (if (2 • diff g i + p) - (2 • diff g j + q) = 0 then (1 : ℕ) else 0) =
+          ∑ j : Fin m, if (2 • diff g i + p) - 2 • diff g j ∈ P then 1 else 0 := by
+        intro p _
+        refine Finset.sum_congr rfl fun j _ => ?_
+        have hcond : ∀ q : G,
+            ((2 • diff g i + p) - (2 • diff g j + q) = 0) ↔
+              (q = (2 • diff g i + p) - 2 • diff g j) := fun q => by
+          rw [sub_eq_zero, eq_comm]
+          constructor
+          · intro h; exact eq_sub_of_add_eq' h
+          · intro h; rw [h, add_sub_cancel]
+        simp_rw [hcond]
+        simp
+      rw [Finset.sum_congr rfl hlhs_i, Finset.sum_comm (s := P)]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      symm
+      calc ∑ x : G, (if x - 2 • diff g i ∈ P ∧ x - 2 • diff g j ∈ P then (1 : ℕ) else 0)
+          = (Finset.univ.filter (fun x : G => x - 2 • diff g i ∈ P ∧ x - 2 • diff g j ∈ P)).card := by
+            simp
+        _ = (P.filter (fun p : G => (2 • diff g i + p) - 2 • diff g j ∈ P)).card := by
+            refine Finset.card_bij (fun x _ => x - 2 • diff g i) ?_ ?_ ?_
+            · intro x hx
+              have ⟨h1, h2⟩ := (Finset.mem_filter.mp hx).2
+              refine Finset.mem_filter.mpr ⟨h1, ?_⟩
+              rwa [add_sub_cancel]
+            · intro x₁ _ x₂ _ h; exact sub_left_inj.mp h
+            · intro p hp
+              have ⟨hpP, h2⟩ := Finset.mem_filter.mp hp
+              refine ⟨2 • diff g i + p, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_, ?_⟩, ?_⟩
+              · rwa [add_sub_cancel_left]
+              · exact h2
+              · exact add_sub_cancel_left _ _
+        _ = ∑ p ∈ P, if (2 • diff g i + p) - 2 • diff g j ∈ P then 1 else 0 := by simp
+    have hfactor :
+        ∑ i : Fin m, ∑ p ∈ P, ∑ j : Fin m, ∑ q ∈ P,
+          (if (2 • diff g i + p) - (2 • diff g j + q) = 0 then (Fintype.card G : ℂ) else 0) =
+        (Fintype.card G : ℂ) *
+          ((∑ i : Fin m, ∑ p ∈ P, ∑ j : Fin m, ∑ q ∈ P,
+            if (2 • diff g i + p) - (2 • diff g j + q) = 0 then (1 : ℕ) else 0 : ℕ) : ℂ) := by
+      push_cast
+      simp_rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun p _ =>
+        Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun q _ => by split_ifs <;> simp
+    rw [hfactor, hcount_nat]
+    push_cast
+    rfl
+  have hre := congrArg Complex.re hcomp
+  rw [Complex.re_sum] at hre
+  have hlhs :
+      ∑ ψ : AddChar G ℂ,
+        ((doubleDiffFourier g ψ * finsetFourier P ψ) *
+          starRingEnd ℂ (doubleDiffFourier g ψ * finsetFourier P ψ)).re =
+      ∑ ψ : AddChar G ℂ, ‖doubleDiffFourier g ψ‖ ^ 2 * ‖finsetFourier P ψ‖ ^ 2 := by
+    refine Finset.sum_congr rfl fun ψ _ => ?_
+    rw [Complex.mul_conj', ← Complex.ofReal_pow, Complex.ofReal_re, norm_mul, mul_pow]
+  rw [hlhs] at hre
+  have hrhs : ((Fintype.card G : ℂ) * ∑ x : G, (convCount g P x : ℂ) ^ 2).re =
+      (Fintype.card G : ℝ) * ∑ x : G, (convCount g P x : ℝ) ^ 2 := by
+    have hsum_cast : (∑ x : G, (convCount g P x : ℂ) ^ 2) =
+        ((∑ x : G, (convCount g P x : ℝ) ^ 2 : ℝ) : ℂ) := by
+      push_cast; rfl
+    rw [hsum_cast, ← Complex.ofReal_natCast, ← Complex.ofReal_mul, Complex.ofReal_re]
+  rw [hrhs] at hre
+  exact hre
+
+/-- **Fourier Anti-Correlation Sumset Lower Bound**:
+For any `m ≥ 1`, nonempty `P : Finset G`, and `η ≥ 0`, if the non-trivial Fourier energy satisfies
+`∑_{ψ ≠ 0} |μ̂(ψ)|² |P̂(ψ)|² ≤ η * m² * ∑_{ψ ≠ 0} |P̂(ψ)|²`, then
+`|G| * |P| ≤ |A₂ + P| * (|P| + η * (|G| - |P|))`. -/
+theorem card_doubleDiffs_add_ge_of_fourier_bound (hm : 1 ≤ m)
+    (g : Fin (m + 1) → G) (P : Finset G) (hP : P.Nonempty) (η : ℝ)
+    (hfour : ∑ ψ ∈ Finset.univ.erase (0 : AddChar G ℂ),
+        ‖doubleDiffFourier g ψ‖ ^ 2 * ‖finsetFourier P ψ‖ ^ 2 ≤
+      η * (m : ℝ) ^ 2 * ∑ ψ ∈ Finset.univ.erase (0 : AddChar G ℂ), ‖finsetFourier P ψ‖ ^ 2) :
+    (Fintype.card G : ℝ) * (P.card : ℝ) ≤
+      ((Finset.image₂ (· + ·) (DoubleDiffs g) P).card : ℝ) *
+        ((P.card : ℝ) + η * ((Fintype.card G : ℝ) - (P.card : ℝ))) := by
+  let S := Finset.image₂ (· + ·) (DoubleDiffs g) P
+  have hS_supp : ∀ x : G, x ∉ S → convCount g P x = 0 := by
+    intro x hx
+    rw [convCount, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+    intro i _ hmem
+    apply hx
+    rw [Finset.mem_image₂]
+    refine ⟨2 • diff g i, Finset.mem_image.mpr ⟨i, Finset.mem_univ _, rfl⟩,
+      x - 2 • diff g i, hmem, add_sub_cancel _ _⟩
+  have hsum_S : ∑ x ∈ S, (convCount g P x : ℝ) = (m : ℝ) * (P.card : ℝ) := by
+    rw [← sum_convCount g P]
+    refine Finset.sum_subset (Finset.subset_univ S) fun x _ hx => ?_
+    simp [hS_supp x hx]
+  have hcs : ((m : ℝ) * (P.card : ℝ)) ^ 2 ≤
+      (S.card : ℝ) * ∑ x : G, (convCount g P x : ℝ) ^ 2 := by
+    have h1 : (∑ x ∈ S, (convCount g P x : ℝ)) ^ 2 ≤
+        (S.card : ℝ) * ∑ x ∈ S, (convCount g P x : ℝ) ^ 2 :=
+      sq_sum_le_card_mul_sum_sq
+    rw [hsum_S] at h1
+    have h2 : ∑ x ∈ S, (convCount g P x : ℝ) ^ 2 ≤ ∑ x : G, (convCount g P x : ℝ) ^ 2 :=
+      Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ S) fun _ _ _ => sq_nonneg _
+    exact le_trans h1 (mul_le_mul_of_nonneg_left h2 (Nat.cast_nonneg _))
+  -- Split off the trivial character `ψ = 0` from `parseval_doubleDiff_conv`:
+  have h0_mu : ‖doubleDiffFourier g (0 : AddChar G ℂ)‖ ^ 2 = (m : ℝ) ^ 2 := by
+    have hv : doubleDiffFourier g (0 : AddChar G ℂ) = (m : ℂ) := by
+      simp [doubleDiffFourier]
+    rw [hv, Complex.norm_natCast]
+  have h0_P : ‖finsetFourier P (0 : AddChar G ℂ)‖ ^ 2 = (P.card : ℝ) ^ 2 := by
+    have hv : finsetFourier P (0 : AddChar G ℂ) = (P.card : ℂ) := by
+      simp [finsetFourier]
+    rw [hv, Complex.norm_natCast]
+  have hsplit := Finset.add_sum_erase (Finset.univ : Finset (AddChar G ℂ))
+    (fun ψ => ‖doubleDiffFourier g ψ‖ ^ 2 * ‖finsetFourier P ψ‖ ^ 2)
+    (Finset.mem_univ (0 : AddChar G ℂ))
+  have hpars := parseval_doubleDiff_conv g P
+  have hnt := parseval_finsetFourier_nontriv P
+  have hconv_ub :
+      (Fintype.card G : ℝ) * ∑ x : G, (convCount g P x : ℝ) ^ 2 ≤
+        (m : ℝ) ^ 2 * (P.card : ℝ) * ((P.card : ℝ) + η * ((Fintype.card G : ℝ) - (P.card : ℝ))) := by
+    rw [← hpars, ← hsplit, h0_mu, h0_P]
+    rw [hnt] at hfour
+    linarith
+  have hm_pos : (0 : ℝ) < (m : ℝ) := by exact_mod_cast (show 0 < m by omega)
+  have hP_pos : (0 : ℝ) < (P.card : ℝ) := by exact_mod_cast hP.card_pos
+  have hG_pos : (0 : ℝ) < (Fintype.card G : ℝ) := by exact_mod_cast Fintype.card_pos_iff.mpr ⟨g 0⟩
+  have hmul : (Fintype.card G : ℝ) * ((m : ℝ) * (P.card : ℝ)) ^ 2 ≤
+      (S.card : ℝ) * ((m : ℝ) ^ 2 * (P.card : ℝ) *
+        ((P.card : ℝ) + η * ((Fintype.card G : ℝ) - (P.card : ℝ)))) := by
+    calc (Fintype.card G : ℝ) * ((m : ℝ) * (P.card : ℝ)) ^ 2
+        ≤ (Fintype.card G : ℝ) * ((S.card : ℝ) * ∑ x : G, (convCount g P x : ℝ) ^ 2) :=
+          mul_le_mul_of_nonneg_left hcs (le_of_lt hG_pos)
+      _ = (S.card : ℝ) * ((Fintype.card G : ℝ) * ∑ x : G, (convCount g P x : ℝ) ^ 2) := by ring
+      _ ≤ (S.card : ℝ) * ((m : ℝ) ^ 2 * (P.card : ℝ) *
+            ((P.card : ℝ) + η * ((Fintype.card G : ℝ) - (P.card : ℝ)))) :=
+          mul_le_mul_of_nonneg_left hconv_ub (Nat.cast_nonneg _)
+  have hfac_pos : (0 : ℝ) < (m : ℝ) ^ 2 * (P.card : ℝ) := by positivity
+  nlinarith
+
+omit [Fintype G] in
+/-- For odd `m` and `r = (m + 1) / 2`, both `LowerLayer g r` and `UpperLayer g r` have exact
+cardinality `2^(m - 1)`. -/
+lemma card_lowerLayer_upperLayer_odd (hm : Odd m) (g : Fin (m + 1) → G) (hg : ValidTuple g) :
+    (LowerLayer g ((m + 1) / 2)).card = 2 ^ (m - 1) ∧
+    (UpperLayer g ((m + 1) / 2)).card = 2 ^ (m - 1) := by
+  classical
+  obtain ⟨k, rfl⟩ := hm
+  have hr : (2 * k + 1 + 1) / 2 = k + 1 := by omega
+  rw [hr]
+  let A := (Finset.univ : Finset (Finset (Fin (2 * k + 1)))).filter (fun S => S.card + 1 ≤ k + 1)
+  let B := (Finset.univ : Finset (Finset (Fin (2 * k + 1)))).filter (fun S => k + 1 ≤ S.card)
+  have hA : (LowerLayer g (k + 1)).card = A.card := by
+    rw [LowerLayer, Finset.card_image_of_injective _ (ssum_injective g hg)]
+  have hB : (UpperLayer g (k + 1)).card = B.card := by
+    rw [UpperLayer, Finset.card_image_of_injective _ (ssum_injective g hg)]
+  have hAB : A.card = B.card := by
+    refine Finset.card_bij (fun S _ => Sᶜ) ?_ ?_ ?_
+    · intro S hS
+      have hSc : S.card + 1 ≤ k + 1 := (Finset.mem_filter.mp hS).2
+      refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
+      have hcc : Sᶜ.card = 2 * k + 1 - S.card := by
+        simpa [Fintype.card_fin] using Finset.card_compl S
+      omega
+    · intro S₁ _ S₂ _ h; exact compl_injective h
+    · intro T hT
+      have hTc : k + 1 ≤ T.card := (Finset.mem_filter.mp hT).2
+      refine ⟨Tᶜ, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩, compl_compl T⟩
+      have hcc : Tᶜ.card = 2 * k + 1 - T.card := by
+        simpa [Fintype.card_fin] using Finset.card_compl T
+      omega
+  have hsum : A.card + B.card = 2 ^ (2 * k + 1) := by
+    have h1 := Finset.sum_filter_add_sum_filter_not
+      (Finset.univ : Finset (Finset (Fin (2 * k + 1)))) (fun S => S.card + 1 ≤ k + 1) (fun _ => (1 : ℕ))
+    have hnot : (Finset.univ : Finset (Finset (Fin (2 * k + 1)))).filter
+        (fun S => ¬ (S.card + 1 ≤ k + 1)) = B := by
+      ext S; simp [B]
+    rw [hnot] at h1
+    simpa [A, Fintype.card_finset, Fintype.card_fin] using h1
+  have hpow : 2 ^ (2 * k + 1) = 2 * 2 ^ (2 * k) := by rw [pow_succ']
+  rw [hA, hB]
+  simp only [Nat.add_sub_cancel]
+  exact ⟨by omega, by omega⟩
+
+/-- **HEADLINE THEOREM (Exact Fourier Anti-Correlation to Constant-Factor Gap Reduction)**:
+For any finite abelian group `G`, any odd `m` (so `n = m + 1` is even), `r = (m + 1) / 2`,
+any valid `(m + 1)`-tuple `g : Fin (m + 1) → G`, and any `η > 0`, if the non-trivial Fourier
+energy of `μ = ∑ δ_{2 • a_i}` weighted by `|P̂_{< r}(ψ)|²` satisfies
+`∑_{ψ ≠ 0} |μ̂(ψ)|² |P̂_{< r}(ψ)|² ≤ η * m² * ∑_{ψ ≠ 0} |P̂_{< r}(ψ)|²`,
+then
+`((1 + 1 / Real.sqrt η) / 2) * 2^m ≤ |G|`. -/
+theorem fourier_anticorrelation_exact_gap_odd (hm : Odd m)
+    (g : Fin (m + 1) → G) (hg : ValidTuple g) {η : ℝ} (hη : 0 < η)
+    (hfour : ∑ ψ ∈ Finset.univ.erase (0 : AddChar G ℂ),
+        ‖doubleDiffFourier g ψ‖ ^ 2 * ‖finsetFourier (LowerLayer g ((m + 1) / 2)) ψ‖ ^ 2 ≤
+      η * (m : ℝ) ^ 2 *
+        ∑ ψ ∈ Finset.univ.erase (0 : AddChar G ℂ),
+          ‖finsetFourier (LowerLayer g ((m + 1) / 2)) ψ‖ ^ 2) :
+    ((1 + 1 / Real.sqrt η) / 2) * (2 : ℝ) ^ m ≤ (Fintype.card G : ℝ) := by
+  have hm1 : 1 ≤ m := by obtain ⟨k, rfl⟩ := hm; omega
+  have ⟨hL_card, hU_card⟩ := card_lowerLayer_upperLayer_odd hm g hg
+  have hL_ne : (LowerLayer g ((m + 1) / 2)).Nonempty :=
+    Finset.card_pos.mp (by rw [hL_card]; positivity)
+  have hbound := card_doubleDiffs_add_ge_of_fourier_bound hm1 g _ hL_ne η hfour
+  have hpack := card_upperLayer_add_sumset_le g hg ((m + 1) / 2)
+  set N : ℝ := (Fintype.card G : ℝ)
+  set H : ℝ := (2 : ℝ) ^ (m - 1)
+  set S : ℝ := ((Finset.image₂ (· + ·) (DoubleDiffs g) (LowerLayer g ((m + 1) / 2))).card : ℝ)
+  have hH_pos : 0 < H := by positivity
+  have h2m : (2 : ℝ) ^ m = 2 * H := by
+    dsimp [H]; rw [← pow_succ', show (m - 1) + 1 = m by omega]
+  have hL_R : ((LowerLayer g ((m + 1) / 2)).card : ℝ) = H := by dsimp [H]; exact_mod_cast hL_card
+  have hU_R : ((UpperLayer g ((m + 1) / 2)).card : ℝ) = H := by dsimp [H]; exact_mod_cast hU_card
+  have hpack_R : H + S ≤ N := by
+    have : ((UpperLayer g ((m + 1) / 2)).card : ℝ) + S ≤ N := by dsimp [N, S]; exact_mod_cast hpack
+    linarith
+  have hN_ge_H : H ≤ N := by
+    have hS_nn : 0 ≤ S := Nat.cast_nonneg _
+    linarith
+  have hbound_R : N * H ≤ S * (H + η * (N - H)) := by
+    simpa [N, H, S, hL_R] using hbound
+  have hfac_nn : 0 ≤ H + η * (N - H) := by nlinarith
+  have hstep : N * H ≤ (N - H) * (H + η * (N - H)) :=
+    le_trans hbound_R (mul_le_mul_of_nonneg_right (by linarith) hfac_nn)
+  have hsq : H ^ 2 ≤ η * (N - H) ^ 2 := by nlinarith
+  have hsqrt_pos : 0 < Real.sqrt η := Real.sqrt_pos.mpr hη
+  have hsq_rt : H ^ 2 ≤ (Real.sqrt η * (N - H)) ^ 2 := by
+    rw [mul_pow, Real.sq_sqrt (le_of_lt hη)]
+    exact hsq
+  have hlin : H ≤ Real.sqrt η * (N - H) :=
+    le_of_sq_le_sq hsq_rt (mul_nonneg (le_of_lt hsqrt_pos) (by linarith))
+  have hdiv : H / Real.sqrt η ≤ N - H := (div_le_iff₀ hsqrt_pos).mpr (by linarith)
+  rw [h2m]
+  have halg : (1 + 1 / Real.sqrt η) / 2 * (2 * H) = H + H / Real.sqrt η := by ring
+  linarith
+
+/-- **Constant-Factor Corollary**: under the hypotheses of `fourier_anticorrelation_exact_gap_odd`,
+if `η ≤ 1 - δ` for any `0 ≤ δ`, then `(1 + δ / 4) * 2^m ≤ |G|`. -/
+theorem fourier_anticorrelation_delta_gap_odd (hm : Odd m)
+    (g : Fin (m + 1) → G) (hg : ValidTuple g) {η δ : ℝ} (hη : 0 < η) (hδ : 0 ≤ δ)
+    (hη_le : η ≤ 1 - δ)
+    (hfour : ∑ ψ ∈ Finset.univ.erase (0 : AddChar G ℂ),
+        ‖doubleDiffFourier g ψ‖ ^ 2 * ‖finsetFourier (LowerLayer g ((m + 1) / 2)) ψ‖ ^ 2 ≤
+      η * (m : ℝ) ^ 2 *
+        ∑ ψ ∈ Finset.univ.erase (0 : AddChar G ℂ),
+          ‖finsetFourier (LowerLayer g ((m + 1) / 2)) ψ‖ ^ 2) :
+    (1 + δ / 4) * (2 : ℝ) ^ m ≤ (Fintype.card G : ℝ) := by
+  have hexact := fourier_anticorrelation_exact_gap_odd hm g hg hη hfour
+  have hsqrt_pos : 0 < Real.sqrt η := Real.sqrt_pos.mpr hη
+  have hpoly : (1 + δ / 2) ^ 2 * η ≤ 1 := by
+    have h1 : (1 + δ / 2) ^ 2 * (1 - δ) = 1 - 3 / 4 * δ ^ 2 - 1 / 4 * δ ^ 3 := by ring
+    have h2 : (1 + δ / 2) ^ 2 * (1 - δ) ≤ 1 := by nlinarith [sq_nonneg δ, pow_nonneg hδ 3]
+    have h3 : (1 + δ / 2) ^ 2 * η ≤ (1 + δ / 2) ^ 2 * (1 - δ) :=
+      mul_le_mul_of_nonneg_left hη_le (sq_nonneg _)
+    linarith
+  have hsq : ((1 + δ / 2) * Real.sqrt η) ^ 2 ≤ 1 ^ 2 := by
+    rw [mul_pow, Real.sq_sqrt (le_of_lt hη), one_pow]
+    exact hpoly
+  have hlin : (1 + δ / 2) * Real.sqrt η ≤ 1 := le_of_sq_le_sq hsq zero_le_one
+  have hinv : 1 + δ / 2 ≤ 1 / Real.sqrt η := (le_div_iff₀ hsqrt_pos).mpr hlin
+  have hcoef : 1 + δ / 4 ≤ (1 + 1 / Real.sqrt η) / 2 := by linarith
+  exact le_trans (mul_le_mul_of_nonneg_right hcoef (by positivity)) hexact
+
+end FourierAntiCorrelationReduction
+
 end MinModulusGap
