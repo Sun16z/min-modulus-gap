@@ -1,6 +1,24 @@
-# Research Notes: Multi-Direction Coupling Breakthrough (`4/3 · 2^(n-1)`), Barriers, and Path Toward `3/2` and `2`
+# Research Notes: Exact $(L, D)$ Conservation Law (`11/8 · 2^(n-1)`), Barriers, and Path Toward `3/2` and `2`
 
-This note records our progression from `1 / √(n - 1)` through the single-direction constant-factor bounds (`9/8` and `5/4`, `v3.0.0`) to breaking the `81/64` single-direction saturation ceiling via **multi-direction coupling (`4/3 · 2^(n-1)`, `v4.0.0`)** in `MinModulusGapFourThirds.lean`, and maps the remaining obstructions toward the sharp general-abelian ceiling `(3/2) · 2^(n-1)` and Fonollosa's cyclic conjecture `2^n - 2^(⌊log₂ n⌋)`.
+This note records our progression from `1 / √(n - 1)` through `9/8`, `5/4` (`v3.0.0`), and `4/3` (`v4.0.0`) to the **unconditional `11/8 · 2^(n-1)` (`1.375`, 75% of the gap to `3/2`, `v5.0.0`)** in `MinModulusGapElevenEighths.lean`, and maps the exact obstructions toward the sharp general-abelian ceiling `(3/2) · 2^(n-1)` and Fonollosa's cyclic conjecture `2^n - 2^(⌊log₂ n⌋)`.
+
+---
+
+## 0. The `v5.0.0` Breakthrough: Exact `(L, D)` Conservation Law & Universal `2 × 2` Bollobás Blocks (`4/3 → 11/8`)
+
+In `MinModulusGapElevenEighths.lean`, we replace `Master A'/B'`, `orbitPot`, `wDist`, and `Fin 6` casework with a much cleaner, lossless framework:
+1. **Exact `(L, D)` Global Conservation Law (`sum_holeLen_le_excess`, `sum_defect_eq_sum_holeLen`)**:
+   For each `S ∈ H_0(i)`, define `L(S) ≥ 0` (hole run length), `T(S) ∈ H_0(i)` (`(L(S)+2)a_i + Φ(S) = Φ(T(S))`), and `Δ(S) := (|S| + L(S)) - |T(S)| ≥ 0`. Because `T` permutes `H_0(i)`, **`∑ Δ(S) = ∑ L(S) ≤ |G| - 2^m`** identically!
+2. **Universal `2 × 2` Symmetric Bollobás Blocks (`gridBlock_bollobas`)**:
+   Every `2 × 2` block `{L_0, L_0+1} × {D_0, D_0+1}` is a single disjoint, mutually cross-intersecting symmetric Bollobás family (since `k + δ = D + 2` is independent of `L`).
+3. **Small-Order Sharp Theorems**: `3a_i = 0 ⇒ 3/2`, `4a_i = 0 ⇒ 3/2`, `5a_i = 0 ⇒ 15/8 > 3/2`.
+4. **5-Case Closure for `ord(a_i) ≥ 6`**: `(1,0) ⇒ 3/2`, `(0,1) ⇒ 23/16`, `(1,1)` in `(1,1) ⇒ 3/2`, `(1,1)` in `(0,0) ⇒ 11/8`, and no small pairs in `B(0,0) ⇒ 11/8` via the exact 5-block integer dual certificate `192 B(0,0) + 43 B(0,1) + 21 B(0,2) + 43 B(1,0) + 21 B(2,0) ≤ 320` (with true `|δ| = 3` supremum `C(7, 5)/128 = 21/128`).
+
+### New Red-Team Discoveries Mapping the Remaining Gap (`11/8 → 3/2`)
+- **All-Directions-Isomorphic `(1, 1)`-Cycle Family**: `Z_14 [1, 9, 11]` (`m = 3`) and `Z_62 [1, 33, 35, 39, 47]` (`m = 5`, satisfying `2a_i + a_{i+1} = a_{i+2}` for all `i`) are genuine `NoTwoTorsionDiff` valid tuples where **every** direction is isomorphic and carries a `(1, 1)` pair (`|C_i| = 1/4` for all `i`). This falsifies any naive attempt to claim `∃ i, no (1, 1) pair`.
+- **Single-Direction `(L, D)` Saturation Barrier (`93/64 = 1.453125`)**: With true supremum binomial ratios (`|δ| = 0,1: 3/8`, `|δ| = 2: 1/4`, `|δ| = 3: 21/128`, `|δ| = 4: 1001/8192`), the `2 × 2` symmetric Bollobás LP gives `11/8` (`s ≥ 3`), `93/64 = 1.453125` (`s ≥ 5`), and **`193/128 = 1.5078125 > 3/2`** (`s ≥ 7`).
+- **Non-Uniform Skew Bollobás (Frankl) is FALSE**: Self-red-teamed against `Fonollosa Z_60 i=2` (`({0}, {3})` + `({3, 4}, ∅)` has weight `1/2 + 1 = 3/2 > 1`). Only **symmetric** `2 × 2` Bollobás blocks are valid.
+- **Cross-Direction `(L, D)` Hook for `(1, 1)` Directions**: For `2a_i + a_u = a_v`, `(Q_11, 0, 2) ⊔ (Q_11, 1, 2) ⊆ C_v ∩ {u ∉ S_v}` directly links `Q_11` to direction `v` (`91/64 = 1.421875` even before direction switching).
 
 ---
 

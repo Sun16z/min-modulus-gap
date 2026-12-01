@@ -4,6 +4,7 @@ import MinModulusGapBollobas
 import MinModulusGapConst
 import MinModulusGapFiveFourths
 import MinModulusGapFourThirds
+import MinModulusGapElevenEighths
 import MinModulusGapHighMult
 import MinModulusGapN5
 import MinModulusGapN6
@@ -122,3 +123,17 @@ zero `Lean.ofReduceBool` (`native_decide`), and zero custom axioms.
 #print axioms MinModulusGap.cyclic_min_modulus_four_thirds_gap
 #print axioms MinModulusGap.cyclic_min_modulus_four_thirds_real
 #print axioms MinModulusGap.odd_order_abelian_four_thirds_gap
+#print axioms MinModulusGap.sum_holeLen_le_excess
+#print axioms MinModulusGap.sum_defect_eq_sum_holeLen
+#print axioms MinModulusGap.gridBlock_bollobas
+#print axioms MinModulusGap.three_smul_eq_zero_three_halves_gap
+#print axioms MinModulusGap.five_smul_eq_zero_fifteen_eighths_gap
+#print axioms MinModulusGap.case_three_smul_eq_diff_twentythree_sixteenths
+#print axioms MinModulusGap.case_three_smul_one_one_three_halves
+#print axioms MinModulusGap.case_two_smul_one_one_eleven_eighths
+#print axioms MinModulusGap.case_no_small_b00_eleven_eighths
+#print axioms MinModulusGap.no_two_torsion_diff_eleven_eighths_gap
+#print axioms MinModulusGap.non_elem2_abelian_eleven_eighths_gap
+#print axioms MinModulusGap.cyclic_min_modulus_eleven_eighths_gap
+#print axioms MinModulusGap.cyclic_min_modulus_eleven_eighths_real
+#print axioms MinModulusGap.odd_order_abelian_eleven_eighths_gap

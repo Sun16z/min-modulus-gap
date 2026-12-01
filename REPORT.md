@@ -203,3 +203,29 @@ across all non-elementary-2 finite abelian groups ($n \ge 2$), all odd-order fin
    - `(1, 0)` $\implies \frac{3}{2}$; `(0, 1)` $\implies \frac{11}{8} > \frac{4}{3}$ (`case_zero_one_three_eighths`, caught and strengthened by adversarial red-teaming); `(2, 1)` / `(1, 2)` $\implies \frac{43}{32} > \frac{4}{3}$; `|CD1Pairs22| ≤ 2` $\implies \frac{4}{3}$.
    - For `|CD1Pairs22| = 3`, the union $U$ of the three `(2, 2)` pairs has $|U| \le 6$ (`card_union_three_cd1Pairs22_le_six`). A pure-kernel `decide` check (`checkAll3Cliques6_true`, 404 ordered compatible triples, 0 failures) partitions all triples into 4 branches: `killedTriple6` (188: violates `NoTwoTorsionDiff` or $4a_i \neq 0$), `age2Ok6` (160: `Super-Age2` gives $32|A_{\ge 2}| \ge 11\cdot 2^{m-1} \implies \frac{4}{3}$), `disjointA_clique4` (32) and `orbit0_bound4` (24: both cap $|\mathrm{CD1Pairs33}| \le 4 \implies \frac{683}{512} > \frac{4}{3}$). $\blacksquare$
 
+---
+
+## Addendum (v5.0.0): Exact $(L, D)$ Conservation Law, Universal $2\times 2$ Bollobás Blocks, and Unconditional $\frac{11}{8}\cdot 2^{n-1}$ Lower Bound
+
+In v5.0.0 (`MinModulusGapElevenEighths.lean`, bringing the repository to **117** kernel-verified declarations across 18 library modules with zero `sorry` and zero `native_decide`), we replace `Master A/B` and `Fin 6` casework with a **lossless $(L, D)$ global conservation law** and **universal $2\times 2$ symmetric Bollobás blocks**, proving unconditionally:
+$$11 \cdot 2^{n-1} \le 8 |G| \qquad\Bigl(|G| \ge \frac{11}{8}\cdot 2^{n-1} = 1.375 \cdot 2^{n-1}\Bigr)$$
+across all non-elementary-2 finite abelian groups ($n \ge 2$), all odd-order finite abelian groups ($n \ge 2$), and all cyclic groups $\mathbb{Z}/N\mathbb{Z}$ ($n \ge 3$), capturing **75%** of the gap to the sharp general-abelian ceiling $\frac{3}{2}\cdot 2^{n-1}$ with **zero `Fin 6` casework** and **zero direction switching**.
+
+### Key Components (`MinModulusGapElevenEighths.lean`)
+
+1. **Exact $(L, D)$ Global Conservation Law (`sum_holeLen_le_excess`, `sum_defect_eq_sum_holeLen`)**:
+   For any direction $i$ with $2a_i \neq 0$ and each $S \in \mathcal{H}_i$, let $L(S) \ge 0$ be minimal with $(L(S)+2)a_i + \Phi(S) = \Phi(T(S)) \in \Sigma$ (automatically $T(S) \in \mathcal{H}_i$), and define the level defect $\Delta(S) := (|S| + L(S)) - |T(S)| \ge 0$ (nonnegative by `level_drop` / `multi_step_level_drop`). Since $T$ permutes $\mathcal{H}_i$ and the $L(S)$ hole steps are pairwise disjoint in $E = G \setminus \Sigma$:
+   $$\sum_{S \in \mathcal{H}_i} \Delta(S) = \sum_{S \in \mathcal{H}_i} L(S) \le |G| - 2^m.$$
+2. **Universal $2\times 2$ Symmetric Bollobás Blocks (`gridBlock_bollobas`)**:
+   For every $(L_0, D_0) \in \mathbb{N}^2$, the four classes $\{L_0, L_0+1\} \times \{D_0, D_0+1\}$ form a single disjoint, mutually cross-intersecting symmetric Bollobás family on $\operatorname{Fin} m \setminus \{i\}$ (since $k + \delta = (L+2) + (D-L) = D + 2$ is independent of $L$).
+3. **Sharp Small-Order Ceiling Theorems**:
+   - `three_smul_eq_zero_three_halves_gap`: $3a_i = 0 \implies 3\cdot 2^m \le 2|G|$ ($\frac{3}{2}$).
+   - `four_smul_eq_zero_three_halves_gap`: $4a_i = 0 \implies 3\cdot 2^m \le 2|G|$ ($\frac{3}{2}$, from v3.0.0).
+   - `five_smul_eq_zero_fifteen_eighths_gap`: $5a_i = 0 \implies 15\cdot 2^m \le 8|G|$ ($\frac{15}{8} > \frac{3}{2}$).
+4. **Complete 5-Case Classification for $\operatorname{ord}(a_i) \ge 6$**:
+   - `(1, 0)` in $(0, 1)$ ($2a_i + a_u = 0$) $\implies \frac{3}{2}$ (`case_one_zero_three_halves`);
+   - `(0, 1)` in $(1, 0)$ ($3a_i = a_u$) $\implies \frac{23}{16} = 1.4375$ (`case_three_smul_eq_diff_twentythree_sixteenths`);
+   - `(1, 1)` in $(1, 1)$ ($3a_i + a_u = a_v$) $\implies \frac{3}{2}$ (`case_three_smul_one_one_three_halves`: $Q_{10}$ has $L = 1$ and $Q_{00}$ has $L \ge 3$);
+   - `(1, 1)` in $(0, 0)$ ($2a_i + a_u = a_v$) $\implies \frac{11}{8}$ (`case_two_smul_one_one_eleven_eighths`: $Q_{00}$ has $L \ge 2$ with $|Q_{00} \cap (2,0)| \le \frac{1}{8}$, $Q_{11}$ has $\Delta \ge 2$ with $|Q_{11} \cap (0,2)| \le \frac{1}{8}$, and $|Q_{01} \cap B(0,0)| \le \frac{1}{8}$, giving $\frac{5+5+2}{8} = \frac{12}{8}$ on $2|E|/2^{m-1}$);
+   - No small pairs in $B(0, 0)$ ($|A| + |B| \ge 3$) $\implies \frac{11}{8}$ (`case_no_small_b00_eleven_eighths`: exact 5-block integer dual certificate $192 B(0,0) + 43 B(0,1) + 21 B(0,2) + 43 B(1,0) + 21 B(2,0) \le 320$, strictly incorporating the true $|\delta| = 3$ supremum $\binom{7}{5}/128 = 21/128$ via `choose_diff_three_le_21_128`). $\blacksquare$
+

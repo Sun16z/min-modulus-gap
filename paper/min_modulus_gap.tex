@@ -29,22 +29,22 @@
 \newcommand{\C}{\mathbb{C}}
 \newcommand{\pop}{\operatorname{pop}_2}
 
-\title{Multi-Direction Constant-Factor Lower Bounds ($\frac{4}{3}\cdot 2^{n-1}$), Exact Small-Order Values, and Structural Barriers for the Unique Multiset-Sum Problem}
+\title{Exact $(L, D)$ Conservation Law, Universal $2\times 2$ Bollob\'as Blocks, and Unconditional $\frac{11}{8}\cdot 2^{n-1}$ Lower Bounds for the Unique Multiset-Sum Problem}
 
 \author{Chi Hsien Hsieh\thanks{Independent Researcher. Email: \texttt{bigchisan@gmail.com}. Lean~4 formalization and verification artifacts: \url{https://github.com/Sun16z/min-modulus-gap}.}}
-\date{December 1, 2026}
+\date{December 2, 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We prove an unconditional multi-direction constant-factor exponential-gap lower bound for the unique multiset-sum problem in finite abelian groups, advancing Conjecture~1 of J.~A.~R.~Fonollosa (\texttt{arXiv:2607.08366}). Every theorem and lemma in this paper (103 audited declarations across 17 Lean library modules) has been formally verified inside the Lean~4.37.0-rc1 kernel with zero \texttt{sorry}, zero \texttt{native\_decide}, and strictly standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}).
+We prove an unconditional constant-factor exponential-gap lower bound for the unique multiset-sum problem in finite abelian groups, advancing Conjecture~1 of J.~A.~R.~Fonollosa (\texttt{arXiv:2607.08366}). Every theorem and lemma in this paper (117 audited declarations across 18 Lean library modules) has been formally verified inside the Lean~4.37.0-rc1 kernel with zero \texttt{sorry}, zero \texttt{native\_decide}, and strictly standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}).
 
-First, breaking the $1 + o(1)$ asymptotic barrier, we introduce a multi-step level-drop inequality and a global orbit potential $W_1 : G \to \Z$ along a single shift $+a_i$, giving $|G| \ge \frac{9}{8}\cdot 2^{n-1}$ in one page and $|G| \ge \frac{5}{4}\cdot 2^{n-1}$ via a five-way partition, disjoint $+2a_i$/$+3a_i$ hole images, and symmetric Bollob\'as bounds. Then, breaking through the $\frac{81}{64}$ single-direction saturation ceiling via \emph{multi-direction coupling}---unifying \texttt{CD1Pairs} and \texttt{A1pPairs} into a single joint Bollob\'as family, enlarging forced \texttt{Age2} subcubes (\texttt{Super-Age2}), introducing a universal multi-direction shortest-path potential \texttt{wDist} with weight-$2$ coupling on $Q_{11}$, switching directions $i \to v$ across $(1,1)$ pairs, and certifying all $404$ ordered compatible $(2,2)$ triples on $\operatorname{Fin} 6$ purely inside the Lean kernel---we prove
+Advancing past our earlier $\frac{9}{8}$, $\frac{5}{4}$, and multi-direction $\frac{4}{3}$ bounds, we introduce a \emph{lossless $(L, D)$ global conservation law} ($\sum \Delta(S) = \sum L(S) \le |G| - 2^{n-1}$) and \emph{universal $2\times 2$ symmetric Bollob\'as blocks} $\{L_0, L_0+1\}\times\{D_0, D_0+1\}$ along a single direction $i$. With zero $\operatorname{Fin} 6$ casework and zero direction switching, we prove sharp small-order theorems for $\operatorname{ord}(a_i) \in \{3, 4, 5\}$ ($\frac{3}{2}$, $\frac{3}{2}$, and $\frac{15}{8} > \frac{3}{2}$) and a complete five-case classification for $\operatorname{ord}(a_i) \ge 6$ (capped by an exact $5$-block integer dual certificate $192 B(0,0) + 43 B(0,1) + 21 B(0,2) + 43 B(1,0) + 21 B(2,0) \le 320$), yielding
 \[
-|G| \ge \frac{4}{3}\cdot 2^{n-1}
+|G| \ge \frac{11}{8}\cdot 2^{n-1}
 \]
-for every non-elementary-$2$ finite abelian group ($n \ge 2$) and every cyclic group $\Z/N\Z$ ($n \ge 3$), capturing two-thirds of the gap to the exact general-abelian ceiling $\frac{3}{2}\cdot 2^{n-1}$; moreover, whenever an order-$4$ difference exists, we attain the exact ceiling $|G| \ge \frac{3}{2}\cdot 2^{n-1}$. Second, we prove that $\frac{3}{2}\cdot 2^{n-1}$ is sharp via $\Z/3\Z \times (\Z/2\Z)^{n-2}$ and holds for all $n \ge 2$ with $2$-torsion quotient length $1 \le t \le 6$, establishing exact non-elementary-$2$ minimum orders $3, 6, 12, 24, 48$ ($n = 2..6$). Third, we establish matching cyclic upper bounds $N_{\min}(n) \le 2^n - 4$ ($n \ge 4$) and $N_{\min}(n) \le 2^n - 8$ ($n \ge 8$) and exact pure-kernel cyclic values $N_{\min}(n) = 6, 12, 28, 60$ ($n = 3..6$). Finally, we present an all-$m$ Fourier anti-correlation reduction, analyze remaining structural barriers past $\frac{4}{3}$ toward $\frac{3}{2}$ and $2$, and formulate two open conjectures.
+for every non-elementary-$2$ finite abelian group ($n \ge 2$) and every cyclic group $\Z/N\Z$ ($n \ge 3$), capturing $75\%$ of the gap to the exact general-abelian ceiling $\frac{3}{2}\cdot 2^{n-1}$. Second, we prove that $\frac{3}{2}\cdot 2^{n-1}$ is sharp via $\Z/3\Z \times (\Z/2\Z)^{n-2}$ and holds for all $n \ge 2$ with $2$-torsion quotient length $1 \le t \le 6$, establishing exact non-elementary-$2$ minimum orders $3, 6, 12, 24, 48$ ($n = 2..6$). Third, we establish matching cyclic upper bounds $N_{\min}(n) \le 2^n - 4$ ($n \ge 4$) and $N_{\min}(n) \le 2^n - 8$ ($n \ge 8$) and exact pure-kernel cyclic values $N_{\min}(n) = 6, 12, 28, 60$ ($n = 3..6$). Finally, we present an all-$m$ Fourier anti-correlation reduction, analyze remaining structural barriers past $\frac{11}{8}$ toward $\frac{3}{2}$ and $2$, and formulate two open conjectures.
 \end{abstract}
 
 \section{Introduction and Main Results}
@@ -66,16 +66,16 @@ Inal~\cite{inal2026} proved the general abelian lower bound $|G| \ge 2^{n-1}$ fo
 \paragraph{Scope and contributions.}
 While Fonollosa's full cyclic Conjecture~1 ($N_{\min}(n) = 2^n - 2^{\lfloor \log_2 n \rfloor}$) remains open for $n \ge 7$ (formally verified in Lean~4 through $n \le 6$ by the present work), we break the $1 + o(1)$ threshold across all cyclic and non-elementary-$2$ finite abelian groups:
 
-\begin{theorem}[Unconditional Multi-Direction $\frac{4}{3}\cdot 2^{n-1}$ Lower Bound]\label{thm:fourthirds}
+\begin{theorem}[Unconditional $\frac{11}{8}\cdot 2^{n-1}$ Lower Bound]\label{thm:fourthirds}
 For every finite abelian group $G$, every $n \ge 2$, and every valid $n$-tuple $g : \operatorname{Fin} n \to G$, either $|G| = 2^{n-1}$ with $2x = 0$ for all $x \in G$, or
 \[
-4 \cdot 2^{n-1} \le 3 |G| \qquad\Bigl(\text{i.e., } |G| \ge \frac{4}{3}\cdot 2^{n-1}\Bigr).
+11 \cdot 2^{n-1} \le 8 |G| \qquad\Bigl(\text{i.e., } |G| \ge \frac{11}{8}\cdot 2^{n-1}\Bigr).
 \]
 In particular:
 \begin{enumerate}[label=(\alph*),nosep]
-  \item Every valid $n$-element subset $A \subseteq \Z/N\Z$ ($n \ge 3$, $N > 0$) satisfies $N \ge \frac{4}{3}\cdot 2^{n-1}$.
-  \item Every odd-order finite abelian group $G$ carrying a valid $n$-tuple ($n \ge 2$) satisfies $|G| \ge \frac{4}{3}\cdot 2^{n-1}$.
-  \item \textup{(Order-$4$ Sharp Ceiling Bonus)} If there exists a direction $i$ with $2a_i \neq 0$ and $4a_i = 0$ (where $a_i = g_{i+1} - g_0$), then $3\cdot 2^{n-1} \le 2|G|$, attaining the exact general-abelian ceiling $|G| \ge \frac{3}{2}\cdot 2^{n-1}$.
+  \item Every valid $n$-element subset $A \subseteq \Z/N\Z$ ($n \ge 3$, $N > 0$) satisfies $N \ge \frac{11}{8}\cdot 2^{n-1}$.
+  \item Every odd-order finite abelian group $G$ carrying a valid $n$-tuple ($n \ge 2$) satisfies $|G| \ge \frac{11}{8}\cdot 2^{n-1}$.
+  \item \textup{(Small-Order Sharp Ceiling Theorems)} If there exists a direction $i$ with $2a_i \neq 0$ and $3a_i = 0$ or $4a_i = 0$ (where $a_i = g_{i+1} - g_0$), then $3\cdot 2^{n-1} \le 2|G|$ ($|G| \ge \frac{3}{2}\cdot 2^{n-1}$); if $5a_i = 0$, then $15\cdot 2^{n-1} \le 8|G|$ ($|G| \ge \frac{15}{8}\cdot 2^{n-1} > \frac{3}{2}\cdot 2^{n-1}$).
 \end{enumerate}
 \end{theorem}
 
@@ -119,9 +119,11 @@ Table~\ref{tab:map} summarizes the correspondence between our main results and t
 \toprule
 Result & Lean~4 Declaration & Module \\
 \midrule
-Theorem~\ref{thm:fourthirds} ($\frac{4}{3}\cdot 2^{n-1}$ abelian \& cyclic) & \texttt{non\_elem2\_abelian\_four\_thirds\_gap}, \texttt{cyclic\_min\_modulus\_four\_thirds\_gap} & \texttt{MinModulusGapFourThirds.lean} \\
+Theorem~\ref{thm:fourthirds} ($\frac{11}{8}\cdot 2^{n-1}$ abelian \& cyclic) & \texttt{non\_elem2\_abelian\_eleven\_eighths\_gap}, \texttt{cyclic\_min\_modulus\_eleven\_eighths\_gap} & \texttt{MinModulusGapElevenEighths.lean} \\
+Theorem~\ref{thm:fourthirds}(c) ($\operatorname{ord}(a_i) \in \{3, 4, 5\}$) & \texttt{three\_smul\_eq\_zero\_three\_halves\_gap}, \texttt{five\_smul\_eq\_zero\_fifteen\_eighths\_gap} & \texttt{MinModulusGapElevenEighths.lean} \\
+Multi-direction $\frac{4}{3}\cdot 2^{n-1}$ bound & \texttt{non\_elem2\_abelian\_four\_thirds\_gap}, \texttt{cyclic\_min\_modulus\_four\_thirds\_gap} & \texttt{MinModulusGapFourThirds.lean} \\
 Single-direction $\frac{5}{4}\cdot 2^{n-1}$ bound & \texttt{non\_elem2\_abelian\_five\_fourths\_gap}, \texttt{cyclic\_min\_modulus\_five\_fourths\_gap} & \texttt{MinModulusGapFiveFourths.lean} \\
-Theorem~\ref{thm:fourthirds}(c) (order-$4$ $\frac{3}{2}\cdot 2^{n-1}$) & \texttt{four\_smul\_eq\_zero\_three\_halves\_gap} & \texttt{MinModulusGapFiveFourths.lean} \\
+Order-$4$ $\frac{3}{2}\cdot 2^{n-1}$ ceiling & \texttt{four\_smul\_eq\_zero\_three\_halves\_gap} & \texttt{MinModulusGapFiveFourths.lean} \\
 Intermediate $\frac{9}{8}\cdot 2^{n-1}$ orbit-potential bound & \texttt{non\_elem2\_abelian\_nine\_eighths\_gap}, \texttt{cyclic\_min\_modulus\_nine\_eighths\_gap} & \texttt{MinModulusGapConst.lean} \\
 Bollob\'as--Hoeffding $\Omega(2^{n-1}/\sqrt{n-1})$ & \texttt{non\_elem2\_abelian\_bollobas\_hoeffding\_gap} & \texttt{MinModulusGapBollobas.lean} \\
 Theorem~\ref{thm:threehalves}(a) (exact ceiling) & \texttt{sharp\_three\_halves\_non\_elem2} & \texttt{MinModulusGapHighMult.lean} \\
@@ -133,7 +135,7 @@ Theorem~\ref{thm:fourier} (all-$m$ Fourier) & \texttt{fourier\_anticorrelation\_
 \bottomrule
 \end{tabular}%
 }
-\caption{Selected headline theorems and their kernel-verified Lean~4 declarations (103 audited declarations across 17 library modules).}
+\caption{Selected headline theorems and their kernel-verified Lean~4 declarations (117 audited declarations across 18 library modules).}
 \label{tab:map}
 \end{table}
 
@@ -202,6 +204,10 @@ Treating \texttt{CD1Pairs} and \texttt{A1pPairs} independently saturates Master~
   \item \textbf{Pure-kernel $\operatorname{Fin} 6$ four-branch audit.} Without $(1,1)$ pairs, $(1,0) \Rightarrow \frac{3}{2}$, $(0,1) \Rightarrow \frac{11}{8}$, $(2,1)/(1,2) \Rightarrow \frac{43}{32}$, and $|\texttt{CD1Pairs22}| \le 2 \Rightarrow \frac{4}{3}$. For $|\texttt{CD1Pairs22}| = 3$, the union $U$ has $|U| \le 6$ and a pure-kernel \texttt{decide} check (\texttt{checkAll3Cliques6\_true}, $404$ ordered compatible triples) closes every configuration via \texttt{killedTriple6} ($188$), \texttt{age2Ok6} ($160$: $32|A_{\ge 2}| \ge 11\cdot 2^{m-1}$), or $|\texttt{CD1Pairs33}| \le 4$ ($32 + 24$: giving $\frac{683}{512} > \frac{4}{3}$). $\square$
 \end{enumerate}
 
+\subsection{Exact $(L, D)$ Conservation Law and $\frac{11}{8}\cdot 2^{n-1}$ (\texttt{MinModulusGapElevenEighths.lean})}
+
+Replacing \texttt{orbitPot}, \texttt{Master A'/B'}, and the $\operatorname{Fin} 6$ audit altogether, we define for each $S \in \mathcal{H}_i$ ($2a_i \neq 0$) the minimal hole run length $L(S) \ge 0$ with $(L(S)+2)a_i + \Phi(S) = \Phi(T(S)) \in \Sigma$ (automatically $T(S) \in \mathcal{H}_i$) and the level defect $\Delta(S) := (|S| + L(S)) - |T(S)| \ge 0$. Because $T$ permutes $\mathcal{H}_i$, we obtain the lossless conservation law $\sum_{S \in \mathcal{H}_i} \Delta(S) = \sum_{S \in \mathcal{H}_i} L(S) \le |G| - 2^m$ (\texttt{sum\_holeLen\_le\_excess}, \texttt{sum\_defect\_eq\_sum\_holeLen}). Moreover, for every $(L_0, D_0)$, the four classes $\{L_0, L_0+1\}\times\{D_0, D_0+1\}$ form a single disjoint, mutually cross-intersecting symmetric Bollob\'as family (\texttt{gridBlock\_bollobas}). This immediately gives sharp small-order theorems for $3a_i = 0$ ($\frac{3}{2}$) and $5a_i = 0$ ($\frac{15}{8} > \frac{3}{2}$), and closes $\operatorname{ord}(a_i) \ge 6$ in five cases: $(1,0) \Rightarrow \frac{3}{2}$, $(0,1) \Rightarrow \frac{23}{16}$, $(1,1)$ in $(1,1) \Rightarrow \frac{3}{2}$, $(1,1)$ in $(0,0) \Rightarrow \frac{11}{8}$ (via reduced quadrant Bollob\'as on $Q_{00}, Q_{11}, Q_{01}$), and $|A| + |B| \ge 3$ in $B(0,0) \Rightarrow \frac{11}{8}$ via the exact $5$-block integer dual certificate $192 B(0,0) + 43 B(0,1) + 21 B(0,2) + 43 B(1,0) + 21 B(2,0) \le 320$ (using the sharp $|\delta| = 3$ bound $\binom{7}{5}/128 = 21/128$). This proves Theorem~\ref{thm:fourthirds} ($11\cdot 2^{n-1} \le 8|G|$) with zero $\operatorname{Fin} 6$ casework and zero direction switching. $\square$
+
 \section{Exact $\frac{3}{2}\cdot 2^{n-1}$ Algebraic Ceiling and the $t \le 6$ Infinite Family}
 
 For every $n \ge 2$, define $G_n = \Z/3\Z \times (\Z/2\Z)^{n-2}$ and $g : \operatorname{Fin} n \to G_n$ by $g_0 = (0, 0)$, $g_1 = (1, 0)$, and $g_{j+2} = (0, e_j)$ for $0 \le j < n - 2$ (\texttt{threeHalvesTuple}). Checking the first coordinate modulo $3$ forces $k_1 \equiv 1 \pmod 3$, hence $k_1 \ge 1$; checking each $\Z/2\Z$ coordinate forces $k_{j+2}$ odd, hence $k_{j+2} \ge 1$. If any $i \ge 1$ had $k_i \ge 3$, then $\sum_{i=0}^{n-1} k_i \ge n + 1 > n$, contradiction; thus $k_i = 1$ for all $i \ge 1$ and $k_0 = 1$. This proves Theorem~\ref{thm:threehalves}(a) (\texttt{sharp\_three\_halves\_non\_elem2}): any bound exceeding $\frac{3}{2}\cdot 2^{n-1}$ must rule out large elementary-$2$ subgroups.
@@ -249,7 +255,7 @@ Our kernel-verified results and empirical probes isolate two sharp open conjectu
 For every $n \ge 2$, the exact minimum order of a non-elementary-2 finite abelian group carrying a valid $n$-tuple is $3 \cdot 2^{n-2} = \frac{3}{2}\cdot 2^{n-1}$ (attained by $\Z/3\Z \times (\Z/2\Z)^{n-2}$).
 \end{conjecture}
 
-Theorem~\ref{thm:fourthirds} establishes $|G| \ge \frac{4}{3}\cdot 2^{n-1}$ unconditionally (and $\frac{3}{2}\cdot 2^{n-1}$ whenever an order-$4$ difference exists), while Theorem~\ref{thm:threehalves} verifies Conjecture~\ref{conj:threehalves} for all $2 \le n \le 6$ and all $n \ge 2$ with $2$-torsion quotient length $1 \le t \le 6$.
+Theorem~\ref{thm:fourthirds} establishes $|G| \ge \frac{11}{8}\cdot 2^{n-1}$ unconditionally (and $\ge \frac{3}{2}\cdot 2^{n-1}$ whenever an order-$3$, order-$4$, or order-$5$ difference exists), while Theorem~\ref{thm:threehalves} verifies Conjecture~\ref{conj:threehalves} for all $2 \le n \le 6$ and all $n \ge 2$ with $2$-torsion quotient length $1 \le t \le 6$.
 
 \begin{conjecture}[Strong Fourier Anti-Correlation for Cyclic Valid Tuples]\label{conj:fourier}
 For valid cyclic $n$-tuples $A \subseteq \Z/N\Z$ ($n \ge 3$), the weighted Fourier energy ratio of Theorem~\ref{thm:fourier} satisfies $\eta \le \eta_0$ for an absolute constant $\eta_0 < \frac{4}{9}$ (empirical Fonollosa values lie in $[0.24, 0.31]$).
@@ -259,7 +265,7 @@ By Theorem~\ref{thm:fourier}, any proof of $\eta \le \frac{1}{4}$ for cyclic val
 
 \section{Machine Verification and Reproducibility}
 
-All proofs are formalized in Lean~4 (\texttt{leanprover/lean4:v4.37.0-rc1}, Mathlib4 commit \texttt{8ec7bd8e5f837ab7e335374928e18341c4e9f385}) across 17 Lean library modules (plus \texttt{CheckAxioms.lean}) in \url{https://github.com/Sun16z/min-modulus-gap}. Running \texttt{lake build} and \texttt{lake env lean CheckAxioms.lean} (also enforced automatically in GitHub Actions CI) confirms that all 103 audited theorems and lemmas depend strictly on the three standard axioms \texttt{[propext, Classical.choice, Quot.sound]}, with zero \texttt{sorryAx}, zero \texttt{Lean.ofReduceBool} (\texttt{native\_decide}), and zero custom axioms.
+All proofs are formalized in Lean~4 (\texttt{leanprover/lean4:v4.37.0-rc1}, Mathlib4 commit \texttt{8ec7bd8e5f837ab7e335374928e18341c4e9f385}) across 18 Lean library modules (plus \texttt{CheckAxioms.lean}) in \url{https://github.com/Sun16z/min-modulus-gap}. Running \texttt{lake build} and \texttt{lake env lean CheckAxioms.lean} (also enforced automatically in GitHub Actions CI) confirms that all 117 audited theorems and lemmas depend strictly on the three standard axioms \texttt{[propext, Classical.choice, Quot.sound]}, with zero \texttt{sorryAx}, zero \texttt{Lean.ofReduceBool} (\texttt{native\_decide}), and zero custom axioms.
 
 \paragraph{Transparency statement.}
 The mathematical exploration, proof engineering, and Lean~4 formalization were developed using an AI-assisted, multi-model adversarial research workflow directed and reviewed by the author (incorporating cross-model strategic feedback and dedicated counterexample hunting prior to formalization); complete logical soundness is independently guaranteed by the Lean~4 kernel.
