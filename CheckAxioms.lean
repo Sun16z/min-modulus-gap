@@ -5,6 +5,7 @@ import MinModulusGapHighMult
 import MinModulusGapN5
 import MinModulusGapN6
 import MinModulusGapUpper
+import MinModulusGapT6
 
 /-!
 # Transitive Axiom Audit for `MinModulusGap`
@@ -80,3 +81,8 @@ zero `Lean.ofReduceBool` (`native_decide`), and zero custom axioms.
 #print axioms MinModulusGap.exact_min_modulus_five
 #print axioms MinModulusGap.exact_min_modulus_six
 #print axioms MinModulusGap.exact_non_elem2_min_order_le_five
+#print axioms MinModulusGap.T6Cert.not_valid_G44
+#print axioms MinModulusGap.T6Cert.not_valid_G45
+#print axioms MinModulusGap.no_two_torsion_diff_six_ge_48
+#print axioms MinModulusGap.two_torsion_reduced_three_halves_gap_le_six
+#print axioms MinModulusGap.exact_non_elem2_min_order_six
