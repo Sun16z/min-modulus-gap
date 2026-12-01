@@ -97,7 +97,7 @@ private lemma orbitPot5_of_notMem_neg (g : Fin (m + 1) → G) (i : Fin m) {z : G
   simp [hz, h]
 
 omit [Fintype G] in
-private lemma card_halfSubsets_eq5 (i : Fin m) : (HalfSubsets i).card = 2 ^ (m - 1) := by
+lemma card_halfSubsets_eq5 (i : Fin m) : (HalfSubsets i).card = 2 ^ (m - 1) := by
   have hU : HalfSubsets i = (Finset.univ.erase i).powerset := by
     ext S
     simp only [HalfSubsets, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_powerset]
@@ -110,7 +110,7 @@ private lemma card_halfSubsets_eq5 (i : Fin m) : (HalfSubsets i).card = 2 ^ (m -
 omit [Fintype G] in
 /-- Helper: `2 • diff g i + ssum g S ∈ SigmaSet g` iff `2 • diff g i + ssum g S ∈ HalfCube g i`
 (for `S ∈ HalfSubsets i`). -/
-private lemma two_smul_add_mem_sigma_iff_halfCube (g : Fin (m + 1) → G) (hg : ValidTuple g)
+lemma two_smul_add_mem_sigma_iff_halfCube (g : Fin (m + 1) → G) (hg : ValidTuple g)
     (i : Fin m) {S : Finset (Fin m)} (hS : S ∈ HalfSubsets i) :
     2 • diff g i + ssum g S ∈ SigmaSet g ↔ 2 • diff g i + ssum g S ∈ HalfCube g i := by
   have hiS : i ∉ S := (Finset.mem_filter.mp hS).2
@@ -130,7 +130,7 @@ private lemma two_smul_add_mem_sigma_iff_halfCube (g : Fin (m + 1) → G) (hg : 
 omit [Fintype G] in
 /-- Helper: if `2 • diff g i + ssum g S ∉ SigmaSet g` and `3 • diff g i + ssum g S ∈ SigmaSet g`,
 then `3 • diff g i + ssum g S ∈ HalfCube g i` (it cannot land in `H1`). -/
-private lemma three_smul_add_mem_halfCube_of_exit (g : Fin (m + 1) → G) (i : Fin m)
+lemma three_smul_add_mem_halfCube_of_exit (g : Fin (m + 1) → G) (i : Fin m)
     {S : Finset (Fin m)} (hnot2 : 2 • diff g i + ssum g S ∉ SigmaSet g)
     (hmem3 : 3 • diff g i + ssum g S ∈ SigmaSet g) :
     3 • diff g i + ssum g S ∈ HalfCube g i := by
@@ -183,7 +183,7 @@ def Age2Subsets (g : Fin (m + 1) → G) (i : Fin m) : Finset (Finset (Fin m)) :=
     2 • diff g i + ssum g S ∉ SigmaSet g ∧ 3 • diff g i + ssum g S ∉ SigmaSet g
 
 omit [Fintype G] in
-private lemma sameLayer_disjoint_d1 (g : Fin (m + 1) → G) (hg : ValidTuple g) (i : Fin m) :
+lemma sameLayer_disjoint_d1 (g : Fin (m + 1) → G) (hg : ValidTuple g) (i : Fin m) :
     Disjoint (SameLayerSubsets g i) (D1Subsets g i) := by
   rw [Finset.disjoint_left]
   intro S hSame hD1
@@ -196,12 +196,12 @@ private lemma sameLayer_disjoint_d1 (g : Fin (m + 1) → G) (hg : ValidTuple g) 
   subst hTeq; omega
 
 omit [Fintype G] in
-private lemma card_cd1_eq (g : Fin (m + 1) → G) (hg : ValidTuple g) (i : Fin m) :
+lemma card_cd1_eq (g : Fin (m + 1) → G) (hg : ValidTuple g) (i : Fin m) :
     (CD1Subsets g i).card = (SameLayerSubsets g i).card + (D1Subsets g i).card :=
   Finset.card_union_of_disjoint (sameLayer_disjoint_d1 g hg i)
 
 omit [Fintype G] in
-private lemma exitSubsets_eq_union (g : Fin (m + 1) → G) (hg : ValidTuple g) (i : Fin m) :
+lemma exitSubsets_eq_union (g : Fin (m + 1) → G) (hg : ValidTuple g) (i : Fin m) :
     ExitSubsets g i = A1pSubsets g i ∪ A1leSubsets g i ∪ Age2Subsets g i := by
   ext S
   simp only [ExitSubsets, A1pSubsets, A1leSubsets, Age2Subsets, Finset.mem_union, Finset.mem_filter]
@@ -224,7 +224,7 @@ private lemma exitSubsets_eq_union (g : Fin (m + 1) → G) (hg : ValidTuple g) (
     all_goals exact ⟨hShalf, fun hH => hnot2 ((two_smul_add_mem_sigma_iff_halfCube g hg i hShalf).mpr hH)⟩
 
 omit [Fintype G] in
-private lemma exit_parts_disjoint (g : Fin (m + 1) → G) (hg : ValidTuple g) (i : Fin m) :
+lemma exit_parts_disjoint (g : Fin (m + 1) → G) (hg : ValidTuple g) (i : Fin m) :
     Disjoint (A1pSubsets g i) (A1leSubsets g i) ∧
     Disjoint (A1pSubsets g i ∪ A1leSubsets g i) (Age2Subsets g i) := by
   constructor
@@ -244,7 +244,7 @@ private lemma exit_parts_disjoint (g : Fin (m + 1) → G) (hg : ValidTuple g) (i
       exact hnot3 (Finset.mem_image.mpr ⟨T, Finset.mem_univ _, hEq.symm⟩)
 
 omit [Fintype G] in
-private lemma card_exitSubsets_eq (g : Fin (m + 1) → G) (hg : ValidTuple g) (i : Fin m) :
+lemma card_exitSubsets_eq (g : Fin (m + 1) → G) (hg : ValidTuple g) (i : Fin m) :
     (ExitSubsets g i).card =
       (A1pSubsets g i).card + (A1leSubsets g i).card + (Age2Subsets g i).card := by
   have ⟨hd1, hd2⟩ := exit_parts_disjoint g hg i
@@ -252,7 +252,7 @@ private lemma card_exitSubsets_eq (g : Fin (m + 1) → G) (hg : ValidTuple g) (i
     Finset.card_union_of_disjoint hd1]
 
 omit [Fintype G] in
-private lemma halfSubsets_eq_five_union (g : Fin (m + 1) → G) (hg : ValidTuple g) (i : Fin m) :
+lemma halfSubsets_eq_five_union (g : Fin (m + 1) → G) (hg : ValidTuple g) (i : Fin m) :
     HalfSubsets i = (ExitSubsets g i ∪ CD1Subsets g i) ∪ D2Subsets g i := by
   ext S
   simp only [ExitSubsets, CD1Subsets, SameLayerSubsets, D1Subsets, D2Subsets,
@@ -278,7 +278,7 @@ private lemma halfSubsets_eq_five_union (g : Fin (m + 1) → G) (hg : ValidTuple
   · rintro ((⟨h, _⟩ | (⟨h, _⟩ | ⟨h, _⟩)) | ⟨h, _⟩) <;> exact h
 
 omit [Fintype G] in
-private lemma exit_disjoint_cd1 (g : Fin (m + 1) → G) (i : Fin m) :
+lemma exit_disjoint_cd1 (g : Fin (m + 1) → G) (i : Fin m) :
     Disjoint (ExitSubsets g i) (CD1Subsets g i) := by
   rw [Finset.disjoint_left]
   intro S hEx hCD
@@ -292,7 +292,7 @@ private lemma exit_disjoint_cd1 (g : Fin (m + 1) → G) (i : Fin m) :
     exact hnotH (Finset.mem_image.mpr ⟨T, hT, hEq.symm⟩)
 
 omit [Fintype G] in
-private lemma exit_cd1_disjoint_d2 (g : Fin (m + 1) → G) (hg : ValidTuple g) (i : Fin m) :
+lemma exit_cd1_disjoint_d2 (g : Fin (m + 1) → G) (hg : ValidTuple g) (i : Fin m) :
     Disjoint (ExitSubsets g i ∪ CD1Subsets g i) (D2Subsets g i) := by
   rw [Finset.disjoint_left]
   intro S h1 hD2
@@ -836,7 +836,7 @@ def A1pPairs (g : Fin (m + 1) → G) (i : Fin m) : Finset (Finset (Fin m) × Fin
 omit [Fintype G] [DecidableEq G] in
 /-- Generic Bollobás cross-intersection lemma for any fixed shift `c : G` and any two distinct
 disjoint pairs `(A₁, B₁) ≠ (A₂, B₂)` with `(|A₂| - |B₂|) - (|A₁| - |B₁|) ≤ 1`. -/
-private lemma shiftPairs_cross_nonempty (g : Fin (m + 1) → G) (hg : ValidTuple g) (c : G)
+lemma shiftPairs_cross_nonempty (g : Fin (m + 1) → G) (hg : ValidTuple g) (c : G)
     {p₁ p₂ : Finset (Fin m) × Finset (Fin m)}
     (hd1 : Disjoint p₁.1 p₁.2) (hd2 : Disjoint p₂.1 p₂.2)
     (heq1 : c + ssum g p₁.1 = ssum g p₁.2) (heq2 : c + ssum g p₂.1 = ssum g p₂.2)
@@ -920,7 +920,7 @@ omit [Fintype G] in
 /-- Generic subcube cardinality bound: if every `S ∈ S_set ⊆ HalfSubsets i` maps via `S ↦ (S \ T, T \ S)`
 into a valid disjoint pair set `P_set` on `U = univ.erase i`, then
 `|S_set| ≤ ∑ p ∈ P_set, 2 ^ (m - 1 - (p.1.card + p.2.card))`. -/
-private lemma card_subsets_le_sum_subcubes (g : Fin (m + 1) → G) (i : Fin m)
+lemma card_subsets_le_sum_subcubes (g : Fin (m + 1) → G) (i : Fin m)
     (c : G) (S_set : Finset (Finset (Fin m))) (P_set : Finset (Finset (Fin m) × Finset (Fin m)))
     (hS_sub : S_set ⊆ HalfSubsets i)
     (hP_valid : ∀ p ∈ P_set, p.1 ⊆ Finset.univ.erase i ∧ p.2 ⊆ Finset.univ.erase i ∧ Disjoint p.1 p.2)
@@ -979,7 +979,7 @@ private lemma card_subsets_le_sum_subcubes (g : Fin (m + 1) → G) (i : Fin m)
       _ = S₂ := Finset.sdiff_union_inter S₂ _
 
 omit [Fintype G] [DecidableEq G] in
-private lemma ssum_sdiff_eq (g : Fin (m + 1) → G) (c : G) {S T : Finset (Fin m)}
+lemma ssum_sdiff_eq (g : Fin (m + 1) → G) (c : G) {S T : Finset (Fin m)}
     (heq : c + ssum g S = ssum g T) :
     c + ssum g (S \ T) = ssum g (T \ S) := by
   have hd1 : Disjoint (S \ T) (S ∩ T) := Finset.disjoint_left.mpr fun x h1 h2 =>
@@ -998,7 +998,7 @@ private lemma ssum_sdiff_eq (g : Fin (m + 1) → G) (c : G) {S T : Finset (Fin m
   exact add_right_cancel h1
 
 omit [Fintype G] in
-private lemma card_cd1_le_sum_subcubes (g : Fin (m + 1) → G) (_hg : ValidTuple g) (i : Fin m)
+lemma card_cd1_le_sum_subcubes (g : Fin (m + 1) → G) (_hg : ValidTuple g) (i : Fin m)
     (h2a : 2 • diff g i ≠ 0) :
     (CD1Subsets g i).card ≤ ∑ p ∈ CD1Pairs g i, 2 ^ (m - 1 - (p.1.card + p.2.card)) := by
   refine card_subsets_le_sum_subcubes g i (2 • diff g i) (CD1Subsets g i) (CD1Pairs g i) ?_ ?_ ?_
@@ -1047,7 +1047,7 @@ private lemma card_cd1_le_sum_subcubes (g : Fin (m + 1) → G) (_hg : ValidTuple
       h1le, by omega, by omega, ssum_sdiff_eq g (2 • diff g i) hTeq⟩
 
 omit [Fintype G] in
-private lemma card_a1p_le_sum_subcubes (g : Fin (m + 1) → G) (i : Fin m) :
+lemma card_a1p_le_sum_subcubes (g : Fin (m + 1) → G) (i : Fin m) :
     (A1pSubsets g i).card ≤ ∑ p ∈ A1pPairs g i, 2 ^ (m - 1 - (p.1.card + p.2.card)) := by
   refine card_subsets_le_sum_subcubes g i (3 • diff g i) (A1pSubsets g i) (A1pPairs g i)
     (Finset.filter_subset _ _) ?_ ?_
@@ -1073,7 +1073,7 @@ private lemma card_a1p_le_sum_subcubes (g : Fin (m + 1) → G) (i : Fin m) :
 
 omit [Fintype G] in
 /-- Helper converting a pair's subcube size `2^(m - 1 - (a+b))` into `(2^(m-1) : ℝ) / 2^(a+b)`. -/
-private lemma subcube_cast_eq {m a b : ℕ} (hle : a + b ≤ m - 1) :
+lemma subcube_cast_eq {m a b : ℕ} (hle : a + b ≤ m - 1) :
     ((2 ^ (m - 1 - (a + b)) : ℕ) : ℝ) = ((2 ^ (m - 1) : ℕ) : ℝ) / ((2 ^ (a + b) : ℕ) : ℝ) := by
   have hpow : 2 ^ (m - 1 - (a + b)) * 2 ^ (a + b) = 2 ^ (m - 1) := by
     rw [← pow_add, Nat.sub_add_cancel hle]
@@ -1280,7 +1280,7 @@ omit [Fintype G] in
 /-- **Universal `Q_00 ⊆ Age2` Forcing for `CD1Pairs`**:
 Every `(A, B) ∈ CD1Pairs g i` forces every `S ∈ HalfSubsets i` disjoint from `A ∪ B` into
 `Age2Subsets g i`, hence `2^(m - 1 - (|A| + |B|)) ≤ |Age2Subsets g i|`. -/
-private lemma card_age2_ge_of_cd1_pair (g : Fin (m + 1) → G) (hg : ValidTuple g) (i : Fin m)
+lemma card_age2_ge_of_cd1_pair (g : Fin (m + 1) → G) (hg : ValidTuple g) (i : Fin m)
     {p : Finset (Fin m) × Finset (Fin m)} (hp : p ∈ CD1Pairs g i) :
     2 ^ (m - 1 - (p.1.card + p.2.card)) ≤ (Age2Subsets g i).card := by
   classical
@@ -1889,7 +1889,7 @@ private lemma cd1Pairs22_four_subset_union (g : Fin (m + 1) → G) (hg : ValidTu
 omit [Fintype G] in
 /-- **No-4-Clique `(2, 2)` Lemma**:
 If `NoTwoTorsionDiff g` and `4 • diff g i ≠ 0`, then `(CD1Pairs22 g i).card ≤ 3`. -/
-private lemma card_cd1Pairs22_le_three (g : Fin (m + 1) → G) (hg : ValidTuple g) (i : Fin m)
+lemma card_cd1Pairs22_le_three (g : Fin (m + 1) → G) (hg : ValidTuple g) (i : Fin m)
     (hno2 : ∀ r s : Fin (m + 1), r ≠ s → 2 • (g r - g s) ≠ 0)
     (h4a : 4 • diff g i ≠ 0) :
     (CD1Pairs22 g i).card ≤ 3 := by

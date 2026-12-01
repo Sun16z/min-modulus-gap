@@ -179,3 +179,27 @@ In v3.0.0 (`MinModulusGapConst.lean` and `MinModulusGapFiveFourths.lean`, bringi
 3. **Order-4 Bonus (`four_smul_eq_zero_three_halves_gap`)**: If $4a_i = 0$ ($2a_i \neq 0$), then $D_i = \emptyset$ and every exit has length $\ge 2$, yielding the sharp abelian ceiling $3\cdot 2^{n-1} \le 2|G|$.
 4. **Symmetric Bollobás, $Q_{00} \subseteq A_{\ge 2}$, and No-4-Clique `(2, 2)`**: Both `CD1Pairs` (drops $\in \{0, 1\}$) and `A1pPairs` ($+3a_i$, rise $+1$) satisfy symmetric Bollobás; every pair $(A, B)$ with $A \neq \emptyset$ forces all $S \in \mathcal{H}_i$ disjoint from $A \cup B$ into `Age2`. When $4a_i \neq 0$ and `NoTwoTorsionDiff g`, any four $(2, 2)$ pairs in `CD1Pairs` have union of size $\le 6$, and a pure-kernel check on `Fin 6` produces a $2+2$ relation violating `no_valid_relation`. Hence at most $3$ pairs of type $(2, 2)$ exist, giving $|CD_1| \le \frac{11}{32}\cdot 2^{m-1}$ and $|A_1^+| \le \frac{5}{16}\cdot 2^{m-1}$, and Master A/B close **$5\cdot 2^{n-1} \le 4|G|$** (`non_elem2_abelian_five_fourths_gap`, `cyclic_min_modulus_five_fourths_gap`, `odd_order_abelian_five_fourths_gap`). $\blacksquare$
 
+---
+
+## Addendum (v4.0.0): Breaking the $\frac{81}{64}$ Single-Direction Barrier via Multi-Direction Coupling ($\frac{4}{3}\cdot 2^{n-1}$)
+
+In v4.0.0 (`MinModulusGapFourThirds.lean`, bringing the repository to **103** kernel-verified declarations across 17 library modules with zero `sorry` and zero `native_decide`), we break through the $\frac{81}{64}$ single-direction saturation ceiling and establish the unconditional multi-direction constant-factor lower bound
+$$4 \cdot 2^{n-1} \le 3 |G| \qquad\Bigl(|G| \ge \frac{4}{3}\cdot 2^{n-1}\Bigr)$$
+across all non-elementary-2 finite abelian groups ($n \ge 2$), all odd-order finite abelian groups ($n \ge 2$), and all cyclic groups $\mathbb{Z}/N\mathbb{Z}$ ($n \ge 3$), capturing **two-thirds** of the gap to the sharp general-abelian ceiling $\frac{3}{2}\cdot 2^{n-1}$.
+
+### Key Components (`MinModulusGapFourThirds.lean`)
+
+1. **Joint Bollobás (`jointPairs_bollobas`) & Sharpened Master Inequalities (`master_ineq_A'`, `master_ineq_B'`)**:
+   Unifying `JointPairs g i := CD1Pairs g i ∪ A1pPairs g i` forms a single disjoint, mutually cross-intersecting Bollobás family on $\operatorname{Fin} m \setminus \{i\}$ ($\sum \binom{|A|+|B|}{|A|}^{-1} \le 1$). Keeping $C_i$ (weight $2$) separate from $D_1$ (weight $1$) gives:
+   $$2^m \le 2|C_i| + |D_1| + |A_1^+| + 2|E| \quad (\text{Master A'}), \qquad 2^m + 2|A_{\ge 2}| \le 2|C_i| + |D_1| + 3|E| \quad (\text{Master B'}).$$
+2. **Super-Age2 (`super_age2_mem`)**:
+   Every pair $(A, B) \in \mathrm{CD1Pairs}$ forces not only $Q_{00}(A, B)$, but every $S \in \mathcal{H}_i$ with $S \cap B = \emptyset$ and $A \not\subseteq S$ into $A_{\ge 2}$ (size $(2^{|A|}-1) 2^{m-1-|A|-|B|}$).
+3. **Universal Multi-Direction Shortest-Path Potential `wDist` & $Q_{11}$ Weight-2 Coupling (`wDist_q11_le_excess`, `coupled_q11_q01_ineq`)**:
+   When direction $i$ has a `(1, 1)` pair $2a_i + a_u = a_v$ (with $4a_i \neq 0$), a universal shortest-path potential `wDist : G → ℕ` weighted across $\{a_i, a_v\}$ yields $2|Q_{11}| + |D_1 \cap Q_{01}| + 2|D_2 \cap Q_{01}| + |A_1^{\le 0} \cap Q_{01}| \le |E|$. Coupled with `disjoint_holes_le_excess` and the reduced joint Bollobás bound on $Q_{01}$ (`card_q01_weighted_le_seven_thirtyseconds`: $32(2|C\cap Q_{01}| + |D_1\cap Q_{01}| + |A_1^+\cap Q_{01}|) \le 7\cdot 2^{m-1}$), this yields:
+   $$7\cdot 2^{m-2} \le 4|E| + 2|Q_{11} \setminus A_i| + 2\bigl(2|C \cap Q_{01}| + |D_1 \cap Q_{01}| + |A_1^+ \cap Q_{01}|\bigr).$$
+4. **`i → v` Double-`(1, 1)` Coupling (`case_both_one_one_four_thirds`)**:
+   If direction $i$ has a `(1, 1)` pair $2a_i + a_u = a_v$, switch to direction $v$. If $v$ has no `(1, 1)` pair, the single-direction cases below already give $|G| \ge \frac{4}{3}\cdot 2^m$. If $v$ also has a `(1, 1)` pair $2a_v + a_w = a_z$, then setting $K = \{i, u, v, w, z\}$ ($|K| \le 5$) forces $16|Q_{11} \setminus A_i| \le 3\cdot 2^{m-1}$, closing $171 \cdot 2^m \le 128 |G|$ ($\frac{171}{128} > \frac{4}{3}$).
+5. **Single-Direction Closure & Pure-Kernel `Fin 6` Four-Branch Audit (`case_cd1Pairs22_eq_three_four_thirds`)**:
+   - `(1, 0)` $\implies \frac{3}{2}$; `(0, 1)` $\implies \frac{11}{8} > \frac{4}{3}$ (`case_zero_one_three_eighths`, caught and strengthened by adversarial red-teaming); `(2, 1)` / `(1, 2)` $\implies \frac{43}{32} > \frac{4}{3}$; `|CD1Pairs22| ≤ 2` $\implies \frac{4}{3}$.
+   - For `|CD1Pairs22| = 3`, the union $U$ of the three `(2, 2)` pairs has $|U| \le 6$ (`card_union_three_cd1Pairs22_le_six`). A pure-kernel `decide` check (`checkAll3Cliques6_true`, 404 ordered compatible triples, 0 failures) partitions all triples into 4 branches: `killedTriple6` (188: violates `NoTwoTorsionDiff` or $4a_i \neq 0$), `age2Ok6` (160: `Super-Age2` gives $32|A_{\ge 2}| \ge 11\cdot 2^{m-1} \implies \frac{4}{3}$), `disjointA_clique4` (32) and `orbit0_bound4` (24: both cap $|\mathrm{CD1Pairs33}| \le 4 \implies \frac{683}{512} > \frac{4}{3}$). $\blacksquare$
+

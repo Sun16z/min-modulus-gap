@@ -1,18 +1,19 @@
-=== Lean 4 Kernel Verification Report for min-modulus-gap (v3.0.0) ===
-Timestamp (UTC): 2026-12-01T12:38:31Z
+=== Lean 4 Kernel Verification Report for min-modulus-gap (v4.0.0) ===
+Timestamp (UTC): 2026-12-01T14:59:20Z
 elan version: elan 4.4.0 (3cc76985a 2026-11-18)
 lean version: Lean (version 4.37.0-rc1, arm64-apple-darwin24.6.0, commit 0b77e12952ad39077d80d8bd6b66d601f225c321, Release)
 mathlib4 commit: 8ec7bd8e5f837ab7e335374928e18341c4e9f385
 formal-conjectures commit: ea8e3e198ded6fc73efb7f5653b74b28ac4ae1a8
-Lean files: 17 (16 library modules + CheckAxioms.lean)
+Lean files: 18 (17 library modules + CheckAxioms.lean)
 
 --- 1. Module Inventory & SHA-256 Checksums ---
-  CheckAxioms.lean                    109 lines  SHA256=74446dad99135a6fd438a8511807b0d25e68d4b3b7cebea5e8cc0a42d5266821
+  CheckAxioms.lean                    124 lines  SHA256=c5675834f337e080166d423f8da05d8e7dbc74f4b842c57343b02a34b9bc2cd0
   MinModulusGap.lean                 2990 lines  SHA256=2efe19f9f3285202dfbe5acdf86a5389bdd734a2247f9940e8767011ae1db317
   MinModulusGapBollobas.lean         1948 lines  SHA256=bc9ce8e08030cf71670d855c55798bf0029a5296a0961055e2b347eaab09eaa7
   MinModulusGapConst.lean             680 lines  SHA256=0a47ed4aa0a4ecdfe94a5fbe70411d517ee4078022c2ff68e34cf209de899981
   MinModulusGapDoubleCount.lean       481 lines  SHA256=e448158378c1be359177962d34ee90a2cc90443ade634a7cb3191aa36d9be957
-  MinModulusGapFiveFourths.lean      2710 lines  SHA256=f169531ed5ba7b587e31261d8d67c52d55c68487fcc396993ad1f9398744a45a
+  MinModulusGapFiveFourths.lean      2710 lines  SHA256=b49265beae4bc07858334f30a51a00bf38715871b47767775458c4e49c7be3dc
+  MinModulusGapFourThirds.lean       4531 lines  SHA256=27cb0f7cfa057799d2cb422394afd8df5bb180484d3eac6b455583e9c99730b5
   MinModulusGapHighMult.lean         1300 lines  SHA256=d67353c3647c127b6f225998debc6443b9dcdcc270e2f0beca7566c833a91e74
   MinModulusGapN5.lean                201 lines  SHA256=969c6934aac181b044dcc30713f87b4aecd2153188c4728fe5ab16d01f76106a
   MinModulusGapN6.lean                 62 lines  SHA256=734ad4e488112f0bca50314e24d3e84957a25fe8fe89ec3f5e9120a7704af1ab
@@ -26,7 +27,7 @@ Lean files: 17 (16 library modules + CheckAxioms.lean)
   MinModulusGapUpper.lean             616 lines  SHA256=8bbaee4f7bcf08facd4aaa613b2f028cabc96bb9a77f6cf0b730eaa53b742320
 
 --- 2. Clean compile check: lake build ---
-Exit code: 0 (all 16 library modules compiled; 0 errors)
+Exit code: 0 (all 17 library modules compiled; 0 errors)
 
 --- 3. Forbidden-token audit ---
 sorry / admit / axiom / sorryAx / native_decide (Lean.ofReduceBool): NONE
@@ -41,7 +42,7 @@ def IsValidMod {N : ℕ} (A : Finset (ZMod N)) : Prop :=
   ∀ m : ZMod N → ℕ, ∑ a ∈ A, m a = #A → ∑ a ∈ A, (m a : ZMod N) * a = ∑ a ∈ A, a →
     ∀ a ∈ A, m a = 1
 
---- 5. #print axioms (full transitive dependency audit: 89 declarations) ---
+--- 5. #print axioms (full transitive dependency audit: 103 declarations) ---
 'MinModulusGap.level_drop' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MinModulusGap.layer_exit_sum_le' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MinModulusGap.erdos_moser_d_to_one' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -133,3 +134,17 @@ def IsValidMod {N : ℕ} (A : Finset (ZMod N)) : Prop :=
 'MinModulusGap.cyclic_min_modulus_five_fourths_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MinModulusGap.cyclic_min_modulus_five_fourths_real' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MinModulusGap.odd_order_abelian_five_fourths_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.master_ineq_A'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.master_ineq_B'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.jointPairs_bollobas' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.super_age2_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.wDist_q11_le_excess' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.coupled_q11_q01_ineq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.card_q01_weighted_le_seven_thirtyseconds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.case_both_one_one_four_thirds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.case_cd1Pairs22_eq_three_four_thirds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.no_two_torsion_diff_four_thirds_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.non_elem2_abelian_four_thirds_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.cyclic_min_modulus_four_thirds_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.cyclic_min_modulus_four_thirds_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.odd_order_abelian_four_thirds_gap' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,10 +1,10 @@
-# Constant-Factor Exponential-Gap Lower Bounds ($\frac{5}{4}\cdot 2^{n-1}$), Exact Small-Order Values & Structural Barriers for the Unique Multiset-Sum Problem
+# Multi-Direction Constant-Factor Lower Bounds ($\frac{4}{3}\cdot 2^{n-1}$), Exact Small-Order Values & Structural Barriers for the Unique Multiset-Sum Problem
 
 *Lean 4 kernel-verified progress on Conjecture 1 of J. A. R. Fonollosa, [arXiv:2607.08366](https://arxiv.org/abs/2607.08366).*
 
 [![Lean 4 Verification CI](https://github.com/Sun16z/min-modulus-gap/actions/workflows/lean_ci.yml/badge.svg)](https://github.com/Sun16z/min-modulus-gap/actions/workflows/lean_ci.yml)
 
-This repository contains complete, **Lean 4 kernel-verified** proofs (**89 audited theorems/lemmas** across **16 library modules**, **0 `sorry`**, **0 `admit`**, **0 `native_decide`**, strictly `[propext, Classical.choice, Quot.sound]`) advancing **Conjecture 1** of José A. R. Fonollosa, *Minimum modulus for the unique multiset-sum problem* ([arXiv:2607.08366](https://arxiv.org/abs/2607.08366), July 2026), formalized in Google DeepMind's [`FormalConjectures/Arxiv/2607.08366/MinModulus.lean`](https://github.com/google-deepmind/formal-conjectures).
+This repository contains complete, **Lean 4 kernel-verified** proofs (**103 audited theorems/lemmas** across **17 library modules**, **0 `sorry`**, **0 `admit`**, **0 `native_decide`**, strictly `[propext, Classical.choice, Quot.sound]`) advancing **Conjecture 1** of José A. R. Fonollosa, *Minimum modulus for the unique multiset-sum problem* ([arXiv:2607.08366](https://arxiv.org/abs/2607.08366), July 2026), formalized in Google DeepMind's [`FormalConjectures/Arxiv/2607.08366/MinModulus.lean`](https://github.com/google-deepmind/formal-conjectures).
 
 ## Background & Scope
 
@@ -14,24 +14,26 @@ A subset $A \subseteq \mathbb{Z}/N\mathbb{Z}$ of size $|A| = n$ is **valid mod $
 * **Inal (`OSF 10.17605/OSF.IO/C58Q9`, July 2026; `jarfo/min-modulus`)** proved $|G| \ge 2^{n-1}$ for all finite abelian groups $G$, with equality iff $G \cong (\mathbb{Z}/2\mathbb{Z})^{n-1}$.
 * **Sitjar (`alphaxiv`, Nov 2026)** proved a double-counting lower bound $N \ge 2^{n-1} + \max(2n-2, \lceil (2^{n-1}-1)/(n-1) \rceil)$ for cyclic groups ($n \ge 5$) and ran an unverified search for $n = 8, 9$.
 
-> **Honest Scope Statement:** This repository breaks the $1 + o(1)$ asymptotic barrier and proves the **first unconditional constant-factor exponential-gap lower bound**
-> $$|G| \ge \frac{5}{4}\cdot 2^{n-1} \qquad (\varepsilon = 0.25)$$
-> across **all** non-elementary-2 finite abelian groups ($n \ge 2$) and **all** cyclic groups $\mathbb{Z}/N\mathbb{Z}$ ($n \ge 3$), capturing **half of the entire gap** to the exact general-abelian ceiling $\frac{3}{2}\cdot 2^{n-1}$ (attained by $\mathbb{Z}/3\mathbb{Z} \times (\mathbb{Z}/2\mathbb{Z})^{n-2}$). It also establishes matching cyclic upper bounds $N_{\min}(n) \le 2^n - 4$ ($n \ge 4$) and $N_{\min}(n) \le 2^n - 8$ ($n \ge 8$), locks in **exact equalities** $N_{\min}(n) = 6, 12, 28, 60$ for $n = 3, 4, 5, 6$ with **zero `native_decide`**, and proves the exact $\frac{3}{2}\cdot 2^{n-1}$ bound whenever an order-$4$ difference exists or the $2$-torsion quotient reduction has length $1 \le t \le 6$. The full cyclic Conjecture 1 ($N_{\min}(n) = 2^n - 2^{\lfloor \log_2 n \rfloor}$ for $n \ge 7$) remains open.
+> **Honest Scope Statement:** Building past our v3.0.0 single-direction bound ($\frac{5}{4}\cdot 2^{n-1}$) and breaking through the single-direction saturation ceiling ($\frac{81}{64}\cdot 2^{n-1}$), this repository proves the **unconditional multi-direction constant-factor exponential-gap lower bound**
+> $$|G| \ge \frac{4}{3}\cdot 2^{n-1} \qquad (\varepsilon = 1/3 \approx 0.3333)$$
+> across **all** non-elementary-2 finite abelian groups ($n \ge 2$) and **all** cyclic groups $\mathbb{Z}/N\mathbb{Z}$ ($n \ge 3$), capturing **two-thirds of the entire gap** to the exact general-abelian ceiling $\frac{3}{2}\cdot 2^{n-1}$ (attained by $\mathbb{Z}/3\mathbb{Z} \times (\mathbb{Z}/2\mathbb{Z})^{n-2}$). It also establishes matching cyclic upper bounds $N_{\min}(n) \le 2^n - 4$ ($n \ge 4$) and $N_{\min}(n) \le 2^n - 8$ ($n \ge 8$), locks in **exact equalities** $N_{\min}(n) = 6, 12, 28, 60$ for $n = 3, 4, 5, 6$ with **zero `native_decide`**, and proves the exact $\frac{3}{2}\cdot 2^{n-1}$ bound whenever an order-$4$ difference exists or the $2$-torsion quotient reduction has length $1 \le t \le 6$. Both the full general-abelian ceiling $\frac{3}{2}\cdot 2^{n-1}$ for $t \ge 7$ and the full cyclic Conjecture 1 ($N_{\min}(n) = 2^n - 2^{\lfloor \log_2 n \rfloor}$ for $n \ge 7$) remain open.
 
-## Headline Theorems (89 Kernel-Verified Declarations, Zero `sorry`, Zero `native_decide`)
+## Headline Theorems (103 Kernel-Verified Declarations, Zero `sorry`, Zero `native_decide`)
 
-1. **Universal Constant-Factor $\frac{5}{4}\cdot 2^{n-1}$ Lower Bound (`MinModulusGapFiveFourths.lean`)**:
+1. **Universal Multi-Direction Constant-Factor $\frac{4}{3}\cdot 2^{n-1}$ Lower Bound (`MinModulusGapFourThirds.lean`)**:
    For **every** finite abelian group $G$, every $n \ge 2$, and every valid $n$-tuple $g : \operatorname{Fin} n \to G$:
-   $$\bigl(|G| = 2^{n-1} \;\land\; \forall x \in G,\; 2x = 0\bigr) \;\;\lor\;\; 5 \cdot 2^{n-1} \le 4 |G| \quad\Bigl(|G| \ge \frac{5}{4}\cdot 2^{n-1}\Bigr).$$
-   * `non_elem2_abelian_five_fourths_gap`: universal non-elementary-2 finite abelian group dichotomy ($n \ge 2$).
-   * `cyclic_min_modulus_five_fourths_gap` & `cyclic_min_modulus_five_fourths_real`: verbatim `IsValidMod A` bound $5\cdot 2^{n-1} \le 4N$ (and $\frac{5}{4}\cdot 2^{n-1} \le N$) for all $n \ge 3$.
-   * `odd_order_abelian_five_fourths_gap`: $5\cdot 2^{n-1} \le 4|G|$ for all odd-order finite abelian groups ($n \ge 2$).
+   $$\bigl(|G| = 2^{n-1} \;\land\; \forall x \in G,\; 2x = 0\bigr) \;\;\lor\;\; 4 \cdot 2^{n-1} \le 3 |G| \quad\Bigl(|G| \ge \frac{4}{3}\cdot 2^{n-1}\Bigr).$$
+   * `no_two_torsion_diff_four_thirds_gap`: $4\cdot 2^{n-1} \le 3|G|$ under `NoTwoTorsionDiff` ($n \ge 2$).
+   * `non_elem2_abelian_four_thirds_gap`: universal non-elementary-2 finite abelian group dichotomy ($n \ge 2$).
+   * `cyclic_min_modulus_four_thirds_gap` & `cyclic_min_modulus_four_thirds_real`: verbatim `IsValidMod A` bound $4\cdot 2^{n-1} \le 3N$ (and $\frac{4}{3}\cdot 2^{n-1} \le N$) for all $n \ge 3$.
+   * `odd_order_abelian_four_thirds_gap`: $4\cdot 2^{n-1} \le 3|G|$ for all odd-order finite abelian groups ($n \ge 2$).
+
+   *Method*: Breaks the $\frac{81}{64}$ single-direction barrier via (i) **Joint Bollobás** unifying `CD1Pairs ∪ A1pPairs` (`jointPairs_bollobas`) + sharpened `master_ineq_A'`/`master_ineq_B'`; (ii) **Super-Age2** (`super_age2_mem`), enlarging forced `Age2` subcubes from $Q_{00}$ to $\{S : S \cap B = \emptyset \land A \not\subseteq S\}$; (iii) **Universal Multi-Direction Shortest-Path Potential `wDist`** + weight-2 $Q_{11}$ hole coupling (`wDist_q11_le_excess`, `coupled_q11_q01_ineq`, `card_q01_weighted_le_seven_thirtyseconds`); (iv) **`i → v` double-`(1, 1)` direction switching** (`case_both_one_one_four_thirds`, yielding $\frac{171}{128} > \frac{4}{3}$); and (v) a pure-kernel `Fin 6` four-branch certified audit of `|CD1Pairs22| = 3` (`case_cd1Pairs22_eq_three_four_thirds`, 404 ordered compatible triples, 0 failures).
+
+2. **Intermediate Single-Direction $\frac{9}{8}\cdot 2^{n-1}$ & $\frac{5}{4}\cdot 2^{n-1}$ Lower Bounds + Order-4 Ceiling Bonus (`MinModulusGapConst.lean`, `MinModulusGapFiveFourths.lean`)**:
+   * `non_elem2_abelian_nine_eighths_gap` ($\frac{9}{8}$, one-page global orbit potential `orbitPot` + `multi_step_level_drop`).
+   * `non_elem2_abelian_five_fourths_gap` & `cyclic_min_modulus_five_fourths_gap` ($\frac{5}{4}$, five-way partition + `master_ineq_A`/`master_ineq_B`).
    * `four_smul_eq_zero_three_halves_gap` (**Order-4 Sharp Ceiling Bonus**): whenever some direction satisfies $2a_i \neq 0$ and $4a_i = 0$, the exact abelian ceiling $3\cdot 2^{n-1} \le 2|G|$ ($|G| \ge \frac{3}{2}\cdot 2^{n-1}$) holds unconditionally.
-
-   *Method*: Iterated $2$-torsion quotient reduction (`NoTwoTorsionDiff`) $\implies$ five-way partition of $\mathcal{H}_i$ (`five_way_partition_card`) + refined weighted global orbit potential (`weighted_orbit_pot_le_excess`) + disjoint $+2a_i / +3a_i$ hole images (`disjoint_holes_le_excess`) $\implies$ two integer master inequalities (`master_ineq_A`, `master_ineq_B`) + symmetric Bollobás families on `CD1Pairs` and `A1pPairs` + universal $Q_{00} \subseteq A_{\ge 2}$ forcing + kernel-verified no-4-clique `(2, 2)` lemma on `Fin 6`.
-
-2. **Intermediate Global Orbit-Potential $\frac{9}{8}\cdot 2^{n-1}$ Lower Bound (`MinModulusGapConst.lean`)**:
-   A self-contained, 1-page proof breaking the $1/\sqrt{n-1}$ barrier via the **Multi-Step Level-Drop Theorem** (`multi_step_level_drop`: $\Phi(S) + (L+1)a_i = \Phi(T) \implies |T| \le |S| + L - 1$) and global orbit potential `orbitPot`, giving exact $|A_i|$ cancellation (`card_strictDropSubsets_le_excess`: $|D_i| \le |E|$) and $9\cdot 2^{n-1} \le 8|G|$ (`non_elem2_abelian_nine_eighths_gap`, `cyclic_min_modulus_nine_eighths_gap`, `cyclic_min_modulus_const_factor_real`, `odd_order_abelian_nine_eighths_gap`).
 
 3. **Universal Fonollosa Upper Bounds & Exact Minimum-Modulus Equalities (`MinModulusGapUpper.lean`)**:
    Using a self-contained binary carry-weight invariant $w_n(S) = 2\lfloor S/2^n\rfloor + \operatorname{popcount}(S \bmod 2^n)$:
@@ -69,7 +71,7 @@ lake build
 lake env lean CheckAxioms.lean
 ```
 
-All **89** audited theorems and lemmas depend strictly on the three standard Lean axioms `[propext, Classical.choice, Quot.sound]`, with 0 errors, 0 `sorry`/`admit`/`sorryAx`, and 0 `native_decide` (`Lean.ofReduceBool`).
+All **103** audited theorems and lemmas depend strictly on the three standard Lean axioms `[propext, Classical.choice, Quot.sound]`, with 0 errors, 0 `sorry`/`admit`/`sorryAx`, and 0 `native_decide` (`Lean.ofReduceBool`).
 
 ## Transparency & Multi-Model Adversarial Research Workflow
 

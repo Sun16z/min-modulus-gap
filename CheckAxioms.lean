@@ -3,6 +3,7 @@ import MinModulusGapDoubleCount
 import MinModulusGapBollobas
 import MinModulusGapConst
 import MinModulusGapFiveFourths
+import MinModulusGapFourThirds
 import MinModulusGapHighMult
 import MinModulusGapN5
 import MinModulusGapN6
@@ -107,3 +108,17 @@ zero `Lean.ofReduceBool` (`native_decide`), and zero custom axioms.
 #print axioms MinModulusGap.cyclic_min_modulus_five_fourths_gap
 #print axioms MinModulusGap.cyclic_min_modulus_five_fourths_real
 #print axioms MinModulusGap.odd_order_abelian_five_fourths_gap
+#print axioms MinModulusGap.master_ineq_A'
+#print axioms MinModulusGap.master_ineq_B'
+#print axioms MinModulusGap.jointPairs_bollobas
+#print axioms MinModulusGap.super_age2_mem
+#print axioms MinModulusGap.wDist_q11_le_excess
+#print axioms MinModulusGap.coupled_q11_q01_ineq
+#print axioms MinModulusGap.card_q01_weighted_le_seven_thirtyseconds
+#print axioms MinModulusGap.case_both_one_one_four_thirds
+#print axioms MinModulusGap.case_cd1Pairs22_eq_three_four_thirds
+#print axioms MinModulusGap.no_two_torsion_diff_four_thirds_gap
+#print axioms MinModulusGap.non_elem2_abelian_four_thirds_gap
+#print axioms MinModulusGap.cyclic_min_modulus_four_thirds_gap
+#print axioms MinModulusGap.cyclic_min_modulus_four_thirds_real
+#print axioms MinModulusGap.odd_order_abelian_four_thirds_gap

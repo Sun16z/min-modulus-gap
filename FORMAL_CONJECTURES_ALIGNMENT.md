@@ -14,14 +14,16 @@ def IsValidMod {N : ℕ} (A : Finset (ZMod N)) : Prop :=
 
 ## 2. Status Mapping Against Fonollosa Conjecture 1 (`arXiv:2607.08366`)
 
-- **Overall Status of Conjecture 1**: Still **open** in general ($N_{\min}(n) = 2^n - 2^{\lfloor \log_2 n \rfloor}$): unverified computer-assisted searches cover $n \le 7$ (Fonollosa) and $n = 8, 9$ (Sitjar, Nov 2026); pure Lean 4 kernel proofs without `native_decide` cover $n = 3, 4, 5, 6$ in this repository, and we now prove the **first unconditional constant-factor lower bound** $N \ge \frac{5}{4}\cdot 2^{n-1}$ for all $n \ge 3$ (and $|G| \ge \frac{5}{4}\cdot 2^{n-1}$ for all non-elementary-2 finite abelian groups, $n \ge 2$).
-- **PR Status**: [PR #8416](https://github.com/google-deepmind/formal-conjectures/pull/8416) (v1.0.1 declarations for $n = 3, 4$ and initial lower bound) is approved and awaiting merge. **Do not push further commits to PR #8416**; open a clean **follow-up PR** after PR #8416 merges to add the v3.0.0 upgrades below.
-- **Verified Progress & Partial Resolutions** (all 89 declarations audited in `CheckAxioms.lean`; zero `sorry`, zero `native_decide`, strictly `[propext, Classical.choice, Quot.sound]`):
+- **Overall Status of Conjecture 1**: Still **open** in general ($N_{\min}(n) = 2^n - 2^{\lfloor \log_2 n \rfloor}$): unverified computer-assisted searches cover $n \le 7$ (Fonollosa) and $n = 8, 9$ (Sitjar, Nov 2026); pure Lean 4 kernel proofs without `native_decide` cover $n = 3, 4, 5, 6$ in this repository, and we now prove the **unconditional multi-direction constant-factor lower bound** $N \ge \frac{4}{3}\cdot 2^{n-1}$ for all $n \ge 3$ (and $|G| \ge \frac{4}{3}\cdot 2^{n-1}$ for all non-elementary-2 finite abelian groups, $n \ge 2$), breaking through the $\frac{81}{64}$ single-direction saturation barrier.
+- **PR Status**: [PR #8416](https://github.com/google-deepmind/formal-conjectures/pull/8416) (v1.0.1 declarations for $n = 3, 4$ and initial lower bound) is approved and awaiting merge. **Do not push further commits to PR #8416**; open a clean **follow-up PR** after PR #8416 merges to add the v4.0.0 upgrades below.
+- **Verified Progress & Partial Resolutions** (all 103 declarations audited in `CheckAxioms.lean`; zero `sorry`, zero `native_decide`, strictly `[propext, Classical.choice, Quot.sound]`):
 
 | Scope | Statement Verified | Lean 4 Declaration | File |
 | :--- | :--- | :--- | :--- |
-| **Universal cyclic constant-factor lower bound ($n \ge 3$)** | $5\cdot 2^{n-1} \le 4N$ (i.e. $\frac{5}{4}\cdot 2^{n-1} \le N$) | `cyclic_min_modulus_five_fourths_gap`, `_real` | `MinModulusGapFiveFourths.lean` |
-| **Universal non-elem-2 abelian constant-factor bound ($n \ge 2$)** | $G \cong (\mathbb{Z}/2\mathbb{Z})^{n-1} \lor 5\cdot 2^{n-1} \le 4|G|$ | `non_elem2_abelian_five_fourths_gap` | `MinModulusGapFiveFourths.lean` |
+| **Universal cyclic constant-factor lower bound ($n \ge 3$)** | $4\cdot 2^{n-1} \le 3N$ (i.e. $\frac{4}{3}\cdot 2^{n-1} \le N$) | `cyclic_min_modulus_four_thirds_gap`, `_real` | `MinModulusGapFourThirds.lean` |
+| **Universal non-elem-2 abelian constant-factor bound ($n \ge 2$)** | $G \cong (\mathbb{Z}/2\mathbb{Z})^{n-1} \lor 4\cdot 2^{n-1} \le 3|G|$ | `non_elem2_abelian_four_thirds_gap` | `MinModulusGapFourThirds.lean` |
+| **Odd-order abelian constant-factor bound ($n \ge 2$)** | $4\cdot 2^{n-1} \le 3|G|$ | `odd_order_abelian_four_thirds_gap` | `MinModulusGapFourThirds.lean` |
+| Earlier single-direction $\frac{5}{4}\cdot 2^{n-1}$ bound ($n \ge 2, 3$) | $5\cdot 2^{n-1} \le 4|G|$ (and $5\cdot 2^{n-1} \le 4N$) | `non_elem2_abelian_five_fourths_gap`, `cyclic_min_modulus_five_fourths_gap` | `MinModulusGapFiveFourths.lean` |
 | **Order-4 sharp ceiling bonus** | $2a_i \neq 0 \land 4a_i = 0 \implies 3\cdot 2^{n-1} \le 2|G|$ | `four_smul_eq_zero_three_halves_gap` | `MinModulusGapFiveFourths.lean` |
 | Intermediate global orbit-potential bound ($n \ge 2, 3$) | $9\cdot 2^{n-1} \le 8|G|$ (and $9\cdot 2^{n-1} \le 8N$) | `non_elem2_abelian_nine_eighths_gap`, `cyclic_min_modulus_nine_eighths_gap` | `MinModulusGapConst.lean` |
 | Exact cyclic minimum moduli ($n = 3, 4, 5, 6$) | `IsLeast (ValidModuli n) N` for $N = 6, 12, 28, 60$ | `exact_min_modulus_three` .. `exact_min_modulus_six` | `MinModulusGapUpper.lean` |
@@ -36,13 +38,13 @@ def IsValidMod {N : ℕ} (A : Finset (ZMod N)) : Prop :=
 Wait for PR #8416 to merge first, then use the summary below when opening a follow-up PR or comment on `google-deepmind/formal-conjectures`:
 
 ```markdown
-### Kernel-Verified v3.0.0 Progress on `FormalConjectures/Arxiv/2607.08366/MinModulus.lean`
+### Kernel-Verified v4.0.0 Progress on `FormalConjectures/Arxiv/2607.08366/MinModulus.lean`
 
-Repository: https://github.com/Sun16z/min-modulus-gap (v3.0.0, Lean 4.37.0-rc1, Mathlib4 `8ec7bd8e5f`, GitHub Actions CI green, 89 audited declarations across 16 library modules, 0 `sorry`, 0 `native_decide`, strictly `[propext, Classical.choice, Quot.sound]`).
+Repository: https://github.com/Sun16z/min-modulus-gap (v4.0.0, Lean 4.37.0-rc1, Mathlib4 `8ec7bd8e5f`, GitHub Actions CI green, 103 audited declarations across 17 library modules, 0 `sorry`, 0 `native_decide`, strictly `[propext, Classical.choice, Quot.sound]`).
 
 Using the verbatim `IsValidMod` definition from `FormalConjectures/Arxiv/2607.08366/MinModulus.lean`, we have formalized and kernel-verified:
 
-1. **First unconditional constant-factor lower bound $N \ge \frac{5}{4}\cdot 2^{n-1}$** for all $n \ge 3$ in $\mathbb{Z}/N\mathbb{Z}$ and $|G| \ge \frac{5}{4}\cdot 2^{n-1}$ for all non-elementary-2 finite abelian groups ($n \ge 2$) (`cyclic_min_modulus_five_fourths_gap`, `non_elem2_abelian_five_fourths_gap`, building on the 1-page $\frac{9}{8}\cdot 2^{n-1}$ global orbit-potential bound in `MinModulusGapConst.lean`), plus the sharp $\frac{3}{2}\cdot 2^{n-1}$ bound whenever an order-$4$ difference exists (`four_smul_eq_zero_three_halves_gap`).
+1. **Unconditional multi-direction constant-factor lower bound $N \ge \frac{4}{3}\cdot 2^{n-1}$** for all $n \ge 3$ in $\mathbb{Z}/N\mathbb{Z}$ and $|G| \ge \frac{4}{3}\cdot 2^{n-1}$ for all non-elementary-2 finite abelian groups ($n \ge 2$) (`cyclic_min_modulus_four_thirds_gap`, `non_elem2_abelian_four_thirds_gap`, `odd_order_abelian_four_thirds_gap`), breaking through the $\frac{81}{64}$ single-direction saturation ceiling via Joint Bollobás (`CD1Pairs ∪ A1pPairs`), `Super-Age2`, universal multi-direction shortest-path potential `wDist`, `i → v` double-`(1, 1)` coupling, and a pure-kernel `Fin 6` four-branch audit (upgrading the v3.0.0 $\frac{9}{8}$ and $\frac{5}{4}$ bounds), plus the sharp $\frac{3}{2}\cdot 2^{n-1}$ bound whenever an order-$4$ difference exists (`four_smul_eq_zero_three_halves_gap`).
 2. **Exact cyclic equalities** $N_{\min}(3) = 6$, $N_{\min}(4) = 12$, $N_{\min}(5) = 28$, and $N_{\min}(6) = 60$ (`exact_min_modulus_three` through `exact_min_modulus_six`) with zero `native_decide`, together with universal upper bounds $2^n - 4$ ($n \ge 4$) and $2^n - 8$ ($n \ge 8$).
 3. **Exact $\frac{3}{2}\cdot 2^{n-1}$ algebraic ceiling** for general non-elementary-2 finite abelian groups (`sharp_three_halves_non_elem2`), exact minimum orders $3, 6, 12, 24, 48$ for $n = 2..6$, and an infinite-family $\frac{3}{2}\cdot 2^{n-1}$ lower bound for all $n \ge 2$ with $2$-torsion quotient reduction length $1 \le t \le 6$ (`two_torsion_reduced_three_halves_gap_le_six`).
 4. **All-$m$ Fourier anti-correlation reduction** (`fourier_anticorrelation_exact_gap`, `fourier_anticorrelation_delta_gap`).
