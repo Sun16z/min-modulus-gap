@@ -229,3 +229,25 @@ across all non-elementary-2 finite abelian groups ($n \ge 2$), all odd-order fin
    - `(1, 1)` in $(0, 0)$ ($2a_i + a_u = a_v$) $\implies \frac{11}{8}$ (`case_two_smul_one_one_eleven_eighths`: $Q_{00}$ has $L \ge 2$ with $|Q_{00} \cap (2,0)| \le \frac{1}{8}$, $Q_{11}$ has $\Delta \ge 2$ with $|Q_{11} \cap (0,2)| \le \frac{1}{8}$, and $|Q_{01} \cap B(0,0)| \le \frac{1}{8}$, giving $\frac{5+5+2}{8} = \frac{12}{8}$ on $2|E|/2^{m-1}$);
    - No small pairs in $B(0, 0)$ ($|A| + |B| \ge 3$) $\implies \frac{11}{8}$ (`case_no_small_b00_eleven_eighths`: exact 5-block integer dual certificate $192 B(0,0) + 43 B(0,1) + 21 B(0,2) + 43 B(1,0) + 21 B(2,0) \le 320$, strictly incorporating the true $|\delta| = 3$ supremum $\binom{7}{5}/128 = 21/128$ via `choose_diff_three_le_21_128`). $\blacksquare$
 
+---
+
+## Addendum (v6.0.0): Breaking Past $1.4$ ($\frac{45}{32}\cdot 2^{n-1} = 1.40625\cdot 2^{n-1}$), Arbitrary-Difference Small-Order Ceilings & Local Subgroup Packing
+
+In v6.0.0 (`MinModulusGapSubgroupPacking.lean` and `MinModulusGapFortyFiveThirtySeconds.lean`, bringing the repository to **134** kernel-verified declarations across 20 library modules with zero `sorry` and zero `native_decide`), we break past $1.4$ and establish the unconditional constant-factor lower bound
+$$45 \cdot 2^{n-1} \le 32 |G| \qquad\Bigl(|G| \ge \frac{45}{32}\cdot 2^{n-1} = 1.40625 \cdot 2^{n-1}\Bigr)$$
+across all non-elementary-2 finite abelian groups ($n \ge 2$), all odd-order finite abelian groups ($n \ge 2$), and all cyclic groups $\mathbb{Z}/N\mathbb{Z}$ ($n \ge 3$), capturing **81.25%** of the gap to the sharp general-abelian ceiling $\frac{3}{2}\cdot 2^{n-1}$ with zero direction switching and zero new `Fin 6` casework.
+
+### Key Components
+
+1. **Upgraded `(1, 1)` Direction (`case_two_smul_one_one_twentythree_sixteenths`) $\implies \frac{23}{16} = 1.4375$**:
+   - On $Q_{00}$ ($L \ge 2$), applying the reduced $2\times 2$ block `{(2, 0), (2, 1), (3, 0)}` on $U_3 = \operatorname{Fin} m \setminus \{i, u, v\}$ (with injectivity proved in 3 lines via `ssum_injective`, and exception $4a_i = a_u$ closed directly via $L = 2, \Delta = 1 \implies L + \Delta = 3$) upgrades $\sum_{Q_{00}} (L + \Delta)$ from $\frac{5}{8}h$ to $\frac{6}{8}h$.
+   - Symmetrically on $Q_{11}$ ($\Delta \ge 2$), the reduced block `{(0, 2), (1, 2), (0, 3)}` (with $3a_i + a_u = 0$ impossible and $3a_i + a_v = 0$ closed via $L = 1, \Delta = 2$) upgrades $\sum_{Q_{11}} (L + \Delta)$ to $\frac{6}{8}h$.
+   - Combined with $\sum_{Q_{01}} (L + \Delta) \ge \frac{2}{8}h$, this yields $2|E|/h \ge \frac{14}{8} = \frac{7}{4}$, i.e., $23 \cdot 2^m \le 16 |G|$ with zero direction switching.
+2. **Upgraded No-Small-Pairs Branch (`case_no_small_b00_fortyfive_thirtyseconds`) $\implies \frac{45}{32} = 1.40625$**:
+   - Reusing `card_cd1Pairs22_le_three` ($\le 3$ pairs of type $(2, 2)$ in `GridPairs g i 0 0`, all remaining pairs having $|A| + |B| \ge 6$ with ratio $\le 5/16$) gives $c(0, 0) \le \frac{5}{16} h w(0, 0) + \frac{1}{32} h$.
+   - Plugging into the exact 5-block integer dual $160 B(0,0) + 43 B(0,1) + 21 B(0,2) + 43 B(1,0) + 21 B(2,0) \le 288$ yields total penalty $\le 304 h$, giving $208 h \le 256 |E|$, i.e., $45 \cdot 2^m \le 32 |G|$ (and $\frac{23}{16}$ whenever no $(2, 2)$ pair lies in $(0, 0)$).
+3. **Arbitrary-Difference Small-Order Ceilings & Local Subgroup Packing (`MinModulusGapSubgroupPacking.lean`)**:
+   - `reanchor_difference`, `order_three_diff_three_halves_gap` ($\frac{3}{2}$), `order_four_diff_three_halves_gap` ($\frac{3}{2}$), `order_five_diff_fifteen_eighths_gap` ($\frac{15}{8} = 1.875 > \frac{3}{2}$).
+   - `local_subgroup_packing_of_lt_two_pow`: $|H_I| < 2^{|I|+1} \implies |H_I| \cdot 2^{m - |I|} \le |G|$.
+   - Minimal counterexample structural restrictions: `minimal_counterexample_subgroup_ge_two_pow` ($|H_I| \ge 2^{|I|+1}$), `minimal_counterexample_gen_by_m_sub_one` ($H_{\mathrm{univ} \setminus \{i\}} = \top$), `minimal_counterexample_index_le_two` (index $\le 2$ for any $m - 2$ differences), and `minimal_counterexample_no_large_fiber` (at most $n - 3$ entries in any fiber of a surjective quotient of order $\ge 3$). $\blacksquare$
+

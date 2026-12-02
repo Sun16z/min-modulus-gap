@@ -5,6 +5,8 @@ import MinModulusGapConst
 import MinModulusGapFiveFourths
 import MinModulusGapFourThirds
 import MinModulusGapElevenEighths
+import MinModulusGapSubgroupPacking
+import MinModulusGapFortyFiveThirtySeconds
 import MinModulusGapHighMult
 import MinModulusGapN5
 import MinModulusGapN6
@@ -137,3 +139,20 @@ zero `Lean.ofReduceBool` (`native_decide`), and zero custom axioms.
 #print axioms MinModulusGap.cyclic_min_modulus_eleven_eighths_gap
 #print axioms MinModulusGap.cyclic_min_modulus_eleven_eighths_real
 #print axioms MinModulusGap.odd_order_abelian_eleven_eighths_gap
+#print axioms MinModulusGap.reanchor_difference
+#print axioms MinModulusGap.order_three_diff_three_halves_gap
+#print axioms MinModulusGap.order_four_diff_three_halves_gap
+#print axioms MinModulusGap.order_five_diff_fifteen_eighths_gap
+#print axioms MinModulusGap.local_subgroup_packing_of_lt_two_pow
+#print axioms MinModulusGap.validTuple_subtuple
+#print axioms MinModulusGap.minimal_counterexample_subgroup_ge_two_pow
+#print axioms MinModulusGap.minimal_counterexample_gen_by_m_sub_one
+#print axioms MinModulusGap.minimal_counterexample_index_le_two
+#print axioms MinModulusGap.minimal_counterexample_no_large_fiber
+#print axioms MinModulusGap.case_two_smul_one_one_twentythree_sixteenths
+#print axioms MinModulusGap.case_no_small_b00_fortyfive_thirtyseconds
+#print axioms MinModulusGap.no_two_torsion_diff_fortyfive_thirtyseconds_gap
+#print axioms MinModulusGap.non_elem2_abelian_fortyfive_thirtyseconds_gap
+#print axioms MinModulusGap.cyclic_min_modulus_fortyfive_thirtyseconds_gap
+#print axioms MinModulusGap.cyclic_min_modulus_fortyfive_thirtyseconds_real
+#print axioms MinModulusGap.odd_order_abelian_fortyfive_thirtyseconds_gap

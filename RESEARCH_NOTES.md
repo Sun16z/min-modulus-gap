@@ -1,10 +1,22 @@
-# Research Notes: Exact $(L, D)$ Conservation Law (`11/8 · 2^(n-1)`), Barriers, and Path Toward `3/2` and `2`
+# Research Notes: Breaking Past `1.4` (`45/32 · 2^(n-1)`), Local Subgroup Packing, Barriers, and Path Toward `3/2` and `2`
 
-This note records our progression from `1 / √(n - 1)` through `9/8`, `5/4` (`v3.0.0`), and `4/3` (`v4.0.0`) to the **unconditional `11/8 · 2^(n-1)` (`1.375`, 75% of the gap to `3/2`, `v5.0.0`)** in `MinModulusGapElevenEighths.lean`, and maps the exact obstructions toward the sharp general-abelian ceiling `(3/2) · 2^(n-1)` and Fonollosa's cyclic conjecture `2^n - 2^(⌊log₂ n⌋)`.
+This note records our progression from `1 / √(n - 1)` through `9/8`, `5/4` (`v3.0.0`), `4/3` (`v4.0.0`), and `11/8` (`v5.0.0`) to **breaking past `1.4` with the unconditional `45/32 · 2^(n-1)` (`1.40625`, 81.25% of the gap to `3/2`, `v6.0.0`)** in `MinModulusGapFortyFiveThirtySeconds.lean` + `MinModulusGapSubgroupPacking.lean`, and maps the exact obstructions toward `(3/2) · 2^(n-1)` and Fonollosa's cyclic conjecture `2^n - 2^(⌊log₂ n⌋)`.
 
 ---
 
-## 0. The `v5.0.0` Breakthrough: Exact `(L, D)` Conservation Law & Universal `2 × 2` Bollobás Blocks (`4/3 → 11/8`)
+## 0a. The `v6.0.0` Breakthrough: Breaking Past `1.4` (`11/8 → 45/32`) & Local Subgroup Packing
+
+In `MinModulusGapFortyFiveThirtySeconds.lean` + `MinModulusGapSubgroupPacking.lean` (**134 audited declarations**, 20 library modules):
+1. **`(1, 1)` Directions (`2a_i + a_u = a_v`) Upgraded to `23/16 = 1.4375`** (`case_two_smul_one_one_twentythree_sixteenths`):
+   Reduced `2 × 2` blocks `{(2,0),(2,1),(3,0)}` on `Q_00` and `{(0,2),(1,2),(0,3)}` on `Q_11` (3-line injectivity via `ssum_injective`, exceptions `4a_i = a_u` and `3a_i + a_v = 0` closed directly with `L + Δ = 3`) yield `6/8 + 6/8 + 2/8 = 14/8 = 7/4` on `2|E|/h` (`23/16 = 1.4375`, zero direction switching).
+2. **No-Small-Pairs Branch Upgraded to `45/32 = 1.40625`** (`case_no_small_b00_fortyfive_thirtyseconds`):
+   Combining `card_cd1Pairs22_le_three` with `160 B(0,0) + 43 B(0,1) + 21 B(0,2) + 43 B(1,0) + 21 B(2,0) ≤ 288` yields total penalty `≤ 304 h` (`45/32 = 1.40625`, and `23/16` whenever `k = 0`).
+3. **Exact Single-Direction Tight Primal at `45/32`**:
+   Red-team analysis confirms `c(0,0) = 11/32, c(0,2) = 1/4, c(2,0) = 1/4` (`∑ L = ∑ Δ = 13/16`) is the exact tight primal for the single-direction `K = 4` 5-block LP with `k ∈ {1, 2, 3}` `(2, 2)` pairs; pushing past `45/32` to `23/16` and `3/2` now focuses on **multi-direction `(L, D)` coupling** (combined with the newly formalized `MinModulusGapSubgroupPacking.lean` constraints).
+
+---
+
+## 0. The `v5.0.0` Foundation: Exact `(L, D)` Conservation Law & Universal `2 × 2` Bollobás Blocks (`4/3 → 11/8`)
 
 In `MinModulusGapElevenEighths.lean`, we replace `Master A'/B'`, `orbitPot`, `wDist`, and `Fin 6` casework with a much cleaner, lossless framework:
 1. **Exact `(L, D)` Global Conservation Law (`sum_holeLen_le_excess`, `sum_defect_eq_sum_holeLen`)**:
@@ -19,6 +31,12 @@ In `MinModulusGapElevenEighths.lean`, we replace `Master A'/B'`, `orbitPot`, `wD
 - **Single-Direction `(L, D)` Saturation Barrier (`93/64 = 1.453125`)**: With true supremum binomial ratios (`|δ| = 0,1: 3/8`, `|δ| = 2: 1/4`, `|δ| = 3: 21/128`, `|δ| = 4: 1001/8192`), the `2 × 2` symmetric Bollobás LP gives `11/8` (`s ≥ 3`), `93/64 = 1.453125` (`s ≥ 5`), and **`193/128 = 1.5078125 > 3/2`** (`s ≥ 7`).
 - **Non-Uniform Skew Bollobás (Frankl) is FALSE**: Self-red-teamed against `Fonollosa Z_60 i=2` (`({0}, {3})` + `({3, 4}, ∅)` has weight `1/2 + 1 = 3/2 > 1`). Only **symmetric** `2 × 2` Bollobás blocks are valid.
 - **Cross-Direction `(L, D)` Hook for `(1, 1)` Directions**: For `2a_i + a_u = a_v`, `(Q_11, 0, 2) ⊔ (Q_11, 1, 2) ⊆ C_v ∩ {u ∉ S_v}` directly links `Q_11` to direction `v` (`91/64 = 1.421875` even before direction switching).
+- **Local Subgroup Packing & Minimal Counterexample Structure (`MinModulusGapSubgroupPacking.lean`)**:
+  - Arbitrary-difference re-anchoring (`reanchor_difference`) upgrades our order-3 (`3/2`), order-4 (`3/2`), and order-5 (`15/8 > 3/2`, strictly stronger than `25/16` and `325/192`) theorems to **any** pair `g r - g s`.
+  - `local_subgroup_packing_of_lt_two_pow`: whenever `|⟨a_i : i ∈ I⟩| < 2^(|I| + 1)`, at most one translate of `P_I` fits per coset, giving `|H_I| · 2^(m - |I|) ≤ |G|`.
+  - Consequently, in any minimal counterexample to the `3/2` bound, every nonempty proper `I ⊂ Fin m` satisfies `|H_I| ≥ 2^(|I| + 1)`, every `m - 1` differences generate `G`, every `m - 2` differences have index `≤ 2`, and no surjective quotient `φ : G →+ Q` (`|Q| ≥ 3`) can put `n - 2` tuple entries in one fiber.
+- **No-Go Barrier 5 (Unconditional Order-2 Translation Overlap `≤ 1/2` is FALSE)**:
+  In `ZMod 34`, `(0, 1, 4, 6, 16)` is valid with `NoTwoTorsionDiff`, yet its 16-element subset-sum cube `P` satisfies `|P ∩ (P + 17)| = 10 > 8`. (Independently verified; rules out any unconditional `≤ 1/2` overlap claim for order-2 group elements.)
 
 ---
 
