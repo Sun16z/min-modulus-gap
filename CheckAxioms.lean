@@ -14,6 +14,7 @@ import MinModulusGapN6
 import MinModulusGapUpper
 import MinModulusGapT6
 import MinModulusGapT7
+import MinModulusGapC7
 
 /-!
 # Transitive Axiom Audit for `MinModulusGap`
@@ -176,3 +177,7 @@ zero `Lean.ofReduceBool` (`native_decide`), and zero custom axioms.
 #print axioms MinModulusGap.no_two_torsion_diff_seven_ge_96
 #print axioms MinModulusGap.two_torsion_reduced_three_halves_gap_le_seven
 #print axioms MinModulusGap.exact_non_elem2_min_order_seven
+#print axioms MinModulusGap.C7Core.normalize
+#print axioms MinModulusGap.C7Core.not_isValidMod_of_checks
+#print axioms MinModulusGap.cyclic_min_modulus_seven
+#print axioms MinModulusGap.exact_min_modulus_seven

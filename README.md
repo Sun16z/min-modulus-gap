@@ -1,10 +1,10 @@
-# Unconditional $\frac{23}{16}\cdot 2^{n-1}$ Lower Bounds, Exact $n = 7$ Non-Elementary-2 Order, Local Subgroup Packing & Exact $(L, D)$ Conservation for the Unique Multiset-Sum Problem
+# $N_{\min}(7) = 124$, Unconditional $\frac{23}{16}\cdot 2^{n-1}$ Lower Bounds, Exact $n = 7$ Non-Elementary-2 Order, Local Subgroup Packing & Exact $(L, D)$ Conservation for the Unique Multiset-Sum Problem
 
 *Lean 4 kernel-verified progress on Conjecture 1 of J. A. R. Fonollosa, [arXiv:2607.08366](https://arxiv.org/abs/2607.08366).*
 
 [![Lean 4 Verification CI](https://github.com/Sun16z/min-modulus-gap/actions/workflows/lean_ci.yml/badge.svg)](https://github.com/Sun16z/min-modulus-gap/actions/workflows/lean_ci.yml)
 
-This repository contains complete, **Lean 4 kernel-verified** proofs (**152 audited theorems/lemmas** across **50 library modules**, **0 `sorry`**, **0 `admit`**, **0 `native_decide`**, strictly `[propext, Classical.choice, Quot.sound]`) advancing **Conjecture 1** of José A. R. Fonollosa, *Minimum modulus for the unique multiset-sum problem* ([arXiv:2607.08366](https://arxiv.org/abs/2607.08366), July 2026), formalized in Google DeepMind's [`FormalConjectures/Arxiv/2607.08366/MinModulus.lean`](https://github.com/google-deepmind/formal-conjectures).
+This repository contains complete, **Lean 4 kernel-verified** proofs (**156 audited theorems/lemmas** across **54 library targets**, **0 `sorry`**, **0 `admit`**, **0 `native_decide`**, strictly `[propext, Classical.choice, Quot.sound]`) advancing **Conjecture 1** of José A. R. Fonollosa, *Minimum modulus for the unique multiset-sum problem* ([arXiv:2607.08366](https://arxiv.org/abs/2607.08366), July 2026), formalized in Google DeepMind's [`FormalConjectures/Arxiv/2607.08366/MinModulus.lean`](https://github.com/google-deepmind/formal-conjectures).
 
 ## Background & Scope
 
@@ -16,9 +16,16 @@ A subset $A \subseteq \mathbb{Z}/N\mathbb{Z}$ of size $|A| = n$ is **valid mod $
 
 > **Honest Scope Statement:** Advancing past our v3.0.0 ($\frac{5}{4}$), v4.0.0 ($\frac{4}{3}$), v5.0.0 ($\frac{11}{8}$), and v6.0.0 ($\frac{45}{32}$) milestones via our **lossless $(L, D)$ global conservation law** and **universal $2\times 2$ symmetric Bollobás blocks**, this repository breaks past $1.4$ and proves the **unconditional constant-factor exponential-gap lower bound**
 > $$|G| \ge \frac{23}{16}\cdot 2^{n-1} = 1.4375 \cdot 2^{n-1} \qquad (\varepsilon = 7/16 = 0.4375)$$
-> across **all** non-elementary-2 finite abelian groups ($n \ge 2$) and **all** cyclic groups $\mathbb{Z}/N\mathbb{Z}$ ($n \ge 3$), capturing **87.5% of the entire gap** to the exact general-abelian ceiling $\frac{3}{2}\cdot 2^{n-1}$ (attained by $\mathbb{Z}/3\mathbb{Z} \times (\mathbb{Z}/2\mathbb{Z})^{n-2}$). It also establishes arbitrary-difference small-order ceilings for any pair $g_r - g_s$ of order $3$ ($\frac{3}{2}$), $4$ ($\frac{3}{2}$), or $5$ ($\frac{15}{8} > \frac{3}{2}$), the universal **local subgroup packing theorem** and **minimal counterexample structural restrictions**, matching cyclic upper bounds $N_{\min}(n) \le 2^n - 4$ ($n \ge 4$) and $N_{\min}(n) \le 2^n - 8$ ($n \ge 8$), **exact equalities** $N_{\min}(n) = 6, 12, 28, 60$ for $n = 3..6$ with **zero `native_decide`**, and the exact $\frac{3}{2}\cdot 2^{n-1}$ bound for all $2$-torsion quotient lengths $1 \le t \le 7$, the **exact minimum order $96 = 3\cdot 2^5$** of a non-elementary-2 finite abelian group carrying a valid $7$-tuple. Both the full general-abelian ceiling $\frac{3}{2}\cdot 2^{n-1}$ for $t \ge 8$ and the full cyclic Conjecture 1 ($N_{\min}(n) = 2^n - 2^{\lfloor \log_2 n \rfloor}$ for $n \ge 7$) remain open.
+> across **all** non-elementary-2 finite abelian groups ($n \ge 2$) and **all** cyclic groups $\mathbb{Z}/N\mathbb{Z}$ ($n \ge 3$), capturing **87.5% of the entire gap** to the exact general-abelian ceiling $\frac{3}{2}\cdot 2^{n-1}$ (attained by $\mathbb{Z}/3\mathbb{Z} \times (\mathbb{Z}/2\mathbb{Z})^{n-2}$). It also establishes arbitrary-difference small-order ceilings for any pair $g_r - g_s$ of order $3$ ($\frac{3}{2}$), $4$ ($\frac{3}{2}$), or $5$ ($\frac{15}{8} > \frac{3}{2}$), the universal **local subgroup packing theorem** and **minimal counterexample structural restrictions**, matching cyclic upper bounds $N_{\min}(n) \le 2^n - 4$ ($n \ge 4$) and $N_{\min}(n) \le 2^n - 8$ ($n \ge 8$), **exact equalities** $N_{\min}(n) = 6, 12, 28, 60, 124$ for $n = 3..7$ with **zero `native_decide`**, and the exact $\frac{3}{2}\cdot 2^{n-1}$ bound for all $2$-torsion quotient lengths $1 \le t \le 7$, the **exact minimum order $96 = 3\cdot 2^5$** of a non-elementary-2 finite abelian group carrying a valid $7$-tuple. Both the full general-abelian ceiling $\frac{3}{2}\cdot 2^{n-1}$ for $t \ge 8$ and the full cyclic Conjecture 1 ($N_{\min}(n) = 2^n - 2^{\lfloor \log_2 n \rfloor}$ for $n \ge 8$) remain open.
 
-## Headline Theorems (152 Kernel-Verified Declarations, Zero `sorry`, Zero `native_decide`)
+## Headline Theorems (156 Kernel-Verified Declarations, Zero `sorry`, Zero `native_decide`)
+
+1. **Conjecture 1 at $n = 7$: $N_{\min}(7) = 124$ (`MinModulusGapC7*.lean`)** *(new in v8.0.0)*:
+   `cyclic_min_modulus_seven`: every valid 7-subset of $\mathbb{Z}/N\mathbb{Z}$ ($N > 0$) has $N \ge 124 = 2^7 - 2^{\lfloor \log_2 7\rfloor}$, and `exact_min_modulus_seven : IsLeast (ValidModuli 7) 124`. This is the first proof at $n = 7$ checked entirely by the Lean kernel: no `native_decide` and no external certificates.
+   * `exact_non_elem2_min_order_seven` (v7) gives $N \ge 96$, which leaves the 28 moduli $N = 96, \dots, 123$.
+   * *Normal form* (`C7Core.normalize`): an affine map $x \mapsto u(x - p)$ ($u$ a unit) followed by sorting sends any valid 7-set to one of two forms. Either it starts $0, 1, c$ with the third point $c$ minimal over all affine maps sending two of its points to $0, 1$, or it starts $0, g$ with $g > 1$ the least $\gcd(\text{difference}, N)$, which needs `exists_unit_mul_eq_gcd`, a lift of units from $\mathbb{Z}/(N/g)$.
+   * *Search* (`MinModulusGapC7Defs`): sorted extension with `Nat` bitset sumsets, pruning by hereditary invalidity (`rival`), by the canonical third point (`nonCanon`), and by the minimal gcd (`gcdBad`). `C7Core.not_isValidMod_of_checks` proves that a `true` answer rules out every valid set.
+   * *Certificates* (`MinModulusGapC7Cert/N096.lean` … `N123.lean`): about 16.4 million search nodes in 926 `decide +kernel` theorems of at most about 25,000 nodes each. Each module peaks at about 7 GB, and the full set builds in about an hour on a laptop, two modules at a time.
 
 1. **Universal $\frac{23}{16}\cdot 2^{n-1}$ (`1.4375`) Lower Bound (`MinModulusGapTwentyThreeSixteenths.lean`)** *(new in v7.0.0)*:
    For **every** finite abelian group $G$, every $n \ge 2$, and every valid $n$-tuple $g : \operatorname{Fin} n \to G$:
@@ -51,7 +58,7 @@ A subset $A \subseteq \mathbb{Z}/N\mathbb{Z}$ of size $|A| = n$ is **valid mod $
 3. **Universal Fonollosa Upper Bounds & Exact Minimum-Modulus Equalities (`MinModulusGapUpper.lean`)**:
    Using a self-contained binary carry-weight invariant $w_n(S) = 2\lfloor S/2^n\rfloor + \operatorname{popcount}(S \bmod 2^n)$:
    * `fonollosa_upper_bound_three` ($N=6$, $n=3$), `fonollosa_upper_bound_sub_four` ($2^n - 4$, $n \ge 4$), `fonollosa_upper_bound_sub_eight` ($2^n - 8$, $n \ge 8$).
-   * **Exact Equalities (`IsLeast`, zero `native_decide`)**: `exact_min_modulus_three` ($6$), `exact_min_modulus_four` ($12$), `exact_min_modulus_five` ($28$), `exact_min_modulus_six` ($60$).
+   * **Exact Equalities (`IsLeast`, zero `native_decide`)**: `exact_min_modulus_three` ($6$), `exact_min_modulus_four` ($12$), `exact_min_modulus_five` ($28$), `exact_min_modulus_six` ($60$), `exact_min_modulus_seven` ($124$, v8.0.0).
    * **Exact Non-Elementary-2 Minimum Group Orders (`exact_non_elem2_min_order_le_five`, `exact_non_elem2_min_order_six`)**: $3, 6, 12, 24, 48 = 3 \cdot 2^{n-2}$ for $n = 2, 3, 4, 5, 6$.
 
 4. **Exact $\frac{3}{2}\cdot 2^{n-1}$ Algebraic Ceiling, $t \le 7$ Infinite Family & Fourier Reduction (`MinModulusGapHighMult.lean`, `MinModulusGapT6*.lean`)**:
@@ -83,11 +90,13 @@ cd min-modulus-gap
 lake exe cache get
 # The 20 T7 certificate leaves each peak at 4–8.5 GB RAM; build them one at a time first
 for t in $(grep -oE 'MinModulusGapT7Cert(G92_[0-9]_[0-9]|9[2-5]_[0-9])' lakefile.toml | sort -u); do lake build "$t"; done
+# The 28 cyclic n = 7 certificate modules each peak at about 7 GB RAM; build them one at a time too
+for N in $(seq 96 123); do lake build $(printf "MinModulusGapC7Cert.N%03d" $N); done
 lake build
 lake env lean CheckAxioms.lean
 ```
 
-All **152** audited theorems and lemmas depend strictly on the three standard Lean axioms `[propext, Classical.choice, Quot.sound]`, with 0 errors, 0 `sorry`/`admit`/`sorryAx`, and 0 `native_decide` (`Lean.ofReduceBool`).
+All **156** audited theorems and lemmas depend strictly on the three standard Lean axioms `[propext, Classical.choice, Quot.sound]`, with 0 errors, 0 `sorry`/`admit`/`sorryAx`, and 0 `native_decide` (`Lean.ofReduceBool`).
 
 ## Transparency & Multi-Model Adversarial Research Workflow
 

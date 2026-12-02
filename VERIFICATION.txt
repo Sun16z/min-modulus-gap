@@ -1,4 +1,4 @@
-=== Lake Build & Axiom Audit (v7.0.0) ===
+=== Lake Build & Axiom Audit (v8.0.0; v7.0.0 sections below are unchanged) ===
 Date: 2026-12-02T11:23:36Z
 Toolchain: leanprover/lean4:v4.37.0-rc1
 Mathlib: 8ec7bd8e5f837ab7e335374928e18341c4e9f385
@@ -206,7 +206,58 @@ Build completed successfully (18497 jobs).
         4.08 real         3.37 user         3.69 sys
            692748288  maximum resident set size
 
---- lake env lean CheckAxioms.lean ---
+--- v8.0.0: cyclic n = 7 certificate modules (built two at a time; peak RSS per module) ---
+MinModulusGapC7Cert.N096 ok=1 peak=0.7GB
+MinModulusGapC7Cert.N097 ok=1 peak=0.7GB
+  pair took 7s
+MinModulusGapC7Cert.N098 ok=1 peak=6.3GB
+MinModulusGapC7Cert.N099 ok=1 peak=5.9GB
+  pair took 165s
+MinModulusGapC7Cert.N100 ok=1 peak=5.8GB
+MinModulusGapC7Cert.N101 ok=1 peak=6.1GB
+  pair took 195s
+MinModulusGapC7Cert.N102 ok=1 peak=5.8GB
+MinModulusGapC7Cert.N103 ok=1 peak=6.5GB
+  pair took 258s
+MinModulusGapC7Cert.N104 ok=1 peak=5.9GB
+MinModulusGapC7Cert.N105 ok=1 peak=6.1GB
+  pair took 209s
+MinModulusGapC7Cert.N106 ok=1 peak=6.5GB
+MinModulusGapC7Cert.N107 ok=1 peak=6.7GB
+  pair took 193s
+MinModulusGapC7Cert.N108 ok=1 peak=6.1GB
+MinModulusGapC7Cert.N109 ok=1 peak=6.3GB
+  pair took 355s
+MinModulusGapC7Cert.N110 ok=1 peak=6.2GB
+MinModulusGapC7Cert.N111 ok=1 peak=6.8GB
+  pair took 321s
+MinModulusGapC7Cert.N112 ok=1 peak=6.3GB
+MinModulusGapC7Cert.N113 ok=1 peak=6.8GB
+  pair took 353s
+MinModulusGapC7Cert.N114 ok=1 peak=5.6GB
+MinModulusGapC7Cert.N115 ok=1 peak=5.9GB
+  pair took 369s
+MinModulusGapC7Cert.N116 ok=1 peak=5.9GB
+MinModulusGapC7Cert.N117 ok=1 peak=5.8GB
+  pair took 295s
+MinModulusGapC7Cert.N118 ok=1 peak=6.3GB
+MinModulusGapC7Cert.N119 ok=1 peak=6.4GB
+  pair took 294s
+MinModulusGapC7Cert.N120 ok=1 peak=6.0GB
+MinModulusGapC7Cert.N121 ok=1 peak=6.3GB
+  pair took 640s
+MinModulusGapC7Cert.N122 ok=1 peak=7.0GB
+MinModulusGapC7Cert.N123 ok=1 peak=6.8GB
+  pair took 348s
+C7 OK
+ALL_DONE
+
+[exited with code 0]
+
+--- v8.0.0: full lake build ---
+Build completed successfully (18564 jobs).
+
+--- lake env lean CheckAxioms.lean (156 declarations) ---
 'MinModulusGap.level_drop' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MinModulusGap.layer_exit_sum_le' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MinModulusGap.erdos_moser_d_to_one' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -373,3 +424,7 @@ Build completed successfully (18497 jobs).
 'MinModulusGap.no_two_torsion_diff_seven_ge_96' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MinModulusGap.two_torsion_reduced_three_halves_gap_le_seven' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MinModulusGap.exact_non_elem2_min_order_seven' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.C7Core.normalize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.C7Core.not_isValidMod_of_checks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.cyclic_min_modulus_seven' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.exact_min_modulus_seven' depends on axioms: [propext, Classical.choice, Quot.sound]

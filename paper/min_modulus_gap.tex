@@ -64,7 +64,7 @@ For every $n \ge 2$ and every $0 < N < 2^n - 2^{\lfloor \log_2 n \rfloor}$, no $
 Inal~\cite{inal2026} proved the general abelian lower bound $|G| \ge 2^{n-1}$ for all finite abelian groups carrying a valid $n$-tuple, with equality if and only if $G \cong (\Z/2\Z)^{n-1}$. Sitjar~\cite{sitjar2026} subsequently proved the cyclic lower bound $N \ge 2^{n-1} + \max\bigl(2n - 2,\, \lceil (2^{n-1}-1)/(n-1) \rceil\bigr)$ for $n \ge 5$ and verified Conjecture~1 for $n = 8, 9$ ($N_{\min}(8) = 248$, $N_{\min}(9) = 504$) via unverified computer-assisted exhaustive search. All prior lower bounds in the literature—including our earlier Bollob\'as--Hoeffding bound $|G| \ge 2^{n-1} + 2^{n-1}/(16\sqrt{n-1})$—remained asymptotically of the form $(1 + o(1))\cdot 2^{n-1}$ as $n \to \infty$.
 
 \paragraph{Scope and contributions.}
-While Fonollosa's full cyclic Conjecture~1 ($N_{\min}(n) = 2^n - 2^{\lfloor \log_2 n \rfloor}$) remains open for $n \ge 7$ (formally verified in Lean~4 through $n \le 6$ by the present work), we break the $1 + o(1)$ threshold across all cyclic and non-elementary-$2$ finite abelian groups:
+While Fonollosa's full cyclic Conjecture~1 ($N_{\min}(n) = 2^n - 2^{\lfloor \log_2 n \rfloor}$) remains open for $n \ge 8$ (formally verified in Lean~4 through $n \le 7$ by the present work), we break the $1 + o(1)$ threshold across all cyclic and non-elementary-$2$ finite abelian groups:
 
 \begin{theorem}[Unconditional $\frac{23}{16}\cdot 2^{n-1}$ Lower Bound]\label{thm:fourthirds}
 For every finite abelian group $G$, every $n \ge 2$, and every valid $n$-tuple $g : \operatorname{Fin} n \to G$, either $|G| = 2^{n-1}$ with $2x = 0$ for all $x \in G$, or
@@ -89,11 +89,11 @@ In particular:
 \end{enumerate}
 \end{theorem}
 
-\begin{theorem}[Exact Cyclic Minimum Moduli for $n \le 6$ and Universal Upper Bounds]\label{thm:exact}
+\begin{theorem}[Exact Cyclic Minimum Moduli for $n \le 7$ and Universal Upper Bounds]\label{thm:exact}
 \leavevmode
 \begin{enumerate}[label=(\alph*),nosep]
   \item For every $n \ge 4$, the set $\{2^i - 1 : 0 \le i < n\}$ is valid modulo $2^n - 4$; for every $n \ge 8$, it is valid modulo $2^n - 8$.
-  \item Let $N_{\min}(n) = \min\{N > 0 : \exists A \subseteq \Z/N\Z,\, |A| = n \land \operatorname{IsValidMod}(A)\}$. Then $N_{\min}(3) = 6$, $N_{\min}(4) = 12$, $N_{\min}(5) = 28$, and $N_{\min}(6) = 60$, all certified purely inside the Lean~4 kernel without \texttt{native\_decide}.
+  \item Let $N_{\min}(n) = \min\{N > 0 : \exists A \subseteq \Z/N\Z,\, |A| = n \land \operatorname{IsValidMod}(A)\}$. Then $N_{\min}(3) = 6$, $N_{\min}(4) = 12$, $N_{\min}(5) = 28$, $N_{\min}(6) = 60$, and $N_{\min}(7) = 124$, all certified purely inside the Lean~4 kernel without \texttt{native\_decide}.
 \end{enumerate}
 \end{theorem}
 
@@ -138,7 +138,7 @@ Theorem~\ref{thm:fourier} (all-$m$ Fourier) & \texttt{fourier\_anticorrelation\_
 \bottomrule
 \end{tabular}%
 }
-\caption{Selected headline theorems and their kernel-verified Lean~4 declarations (152 audited declarations across 50 library modules).}
+\caption{Selected headline theorems and their kernel-verified Lean~4 declarations (156 audited declarations across 54 library targets).}
 \label{tab:map}
 \end{table}
 
@@ -236,7 +236,7 @@ For $t = 2, 3, 4, 5$, elementary structural bounds (\texttt{no\_two\_torsion\_di
 \end{itemize}
 Using automorphism symmetry breaking (fixing $g_0 = 0$ and normalizing the first non-trivial coordinate under $\operatorname{Aut}(G_{44})$ and $\operatorname{Aut}(G_{45})$) and a compact inductive refutation tree verified inside the Lean~4 kernel (\texttt{MinModulusGapT6Core.lean}, \texttt{MinModulusGapT6Cert.lean}; $31{,}307$ total nodes across $217$ distinct collision witnesses: $3{,}821 + 4{,}349$ nodes for $G_{44}$ and $23{,}137$ nodes for $G_{45}$), we rule out both $G_{44}$ and $G_{45}$. Multiplying $|G/V| \ge 48$ by $|V| = 2^{n-6}$ yields $|G| \ge 48 \cdot 2^{n-6} = 3 \cdot 2^{n-2}$ for all $1 \le t \le 6$ and all $n \ge 2$, proving Theorem~\ref{thm:threehalves}(b)--(c).
 
-\section{Upper Bounds and Zero-\texttt{native\_decide} Exact Values ($n \le 6$)}
+\section{Upper Bounds and Zero-\texttt{native\_decide} Exact Values ($n \le 7$)}
 
 For upper bounds (\texttt{MinModulusGapUpper.lean}), we define the binary carry-weight invariant
 \[
@@ -251,6 +251,9 @@ For $t = 7$, Theorem~\ref{thm:fourthirds} gives $|G| \ge \frac{23}{16}\cdot 64 =
 
 \subsection{From $\frac{45}{32}$ to $\frac{23}{16}$}
 Per-state Bollob\'as conditioning together with a universal No-Swap lemma closes the final $1/32$ that the single-direction $(L, D)$ argument leaves for $k \in \{1, 2, 3\}$ $(2,2)$ pairs in $B(0,0)$, which yields $\frac{23}{16}$. An exact rational LP shows that single-direction $2\times 2$ Bollob\'as blocks cannot exceed $\frac{189}{128} < \frac{3}{2}$ even after eliminating all $(3,3)$ pairs. Natural next milestones are $\frac{93}{64}$ and $\frac{47}{32}$.
+
+\subsection{The cyclic case $n = 7$: $N_{\min}(7) = 124$}
+The non-elementary-$2$ bound gives $N \ge 96$ for every valid $7$-subset of $\Z/N\Z$. For $96 \le N \le 123$, we normalize a hypothetical valid set by an affine map $x \mapsto u(x - p)$ with $u$ a unit, and then sort it. If some difference is a unit, the set starts $0, 1, c$, where the third point $c$ is minimal over all affine maps that send two of its points to $0$ and $1$. Otherwise it starts $0, g$, where $g > 1$ is the least value of $\gcd(\text{difference}, N)$; this case uses the fact that every residue is a unit multiple of its $\gcd$ with $N$. A sorted depth-first search with bitset sumsets then prunes by hereditary invalidity, the canonical third point, and the minimal $\gcd$. Its soundness (\texttt{not\_isValidMod\_of\_checks}) is proved in Lean, and the $28$ searches (about $1.6\times 10^7$ nodes in $926$ theorems) are evaluated by the kernel with \texttt{decide +kernel}. Together with the construction at $2^7 - 4 = 124$, this gives \texttt{exact\_min\_modulus\_seven}.
 
 \section{High-Multiplicity Packing, Fourier Reduction, and Barriers Past $\frac{45}{32}$}
 
