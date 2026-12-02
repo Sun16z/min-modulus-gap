@@ -1,10 +1,10 @@
-# Unconditional $\frac{45}{32}\cdot 2^{n-1}$ Lower Bounds, Local Subgroup Packing & Exact $(L, D)$ Conservation for the Unique Multiset-Sum Problem
+# Unconditional $\frac{23}{16}\cdot 2^{n-1}$ Lower Bounds, Exact $n = 7$ Non-Elementary-2 Order, Local Subgroup Packing & Exact $(L, D)$ Conservation for the Unique Multiset-Sum Problem
 
 *Lean 4 kernel-verified progress on Conjecture 1 of J. A. R. Fonollosa, [arXiv:2607.08366](https://arxiv.org/abs/2607.08366).*
 
 [![Lean 4 Verification CI](https://github.com/Sun16z/min-modulus-gap/actions/workflows/lean_ci.yml/badge.svg)](https://github.com/Sun16z/min-modulus-gap/actions/workflows/lean_ci.yml)
 
-This repository contains complete, **Lean 4 kernel-verified** proofs (**134 audited theorems/lemmas** across **20 library modules**, **0 `sorry`**, **0 `admit`**, **0 `native_decide`**, strictly `[propext, Classical.choice, Quot.sound]`) advancing **Conjecture 1** of José A. R. Fonollosa, *Minimum modulus for the unique multiset-sum problem* ([arXiv:2607.08366](https://arxiv.org/abs/2607.08366), July 2026), formalized in Google DeepMind's [`FormalConjectures/Arxiv/2607.08366/MinModulus.lean`](https://github.com/google-deepmind/formal-conjectures).
+This repository contains complete, **Lean 4 kernel-verified** proofs (**152 audited theorems/lemmas** across **50 library modules**, **0 `sorry`**, **0 `admit`**, **0 `native_decide`**, strictly `[propext, Classical.choice, Quot.sound]`) advancing **Conjecture 1** of José A. R. Fonollosa, *Minimum modulus for the unique multiset-sum problem* ([arXiv:2607.08366](https://arxiv.org/abs/2607.08366), July 2026), formalized in Google DeepMind's [`FormalConjectures/Arxiv/2607.08366/MinModulus.lean`](https://github.com/google-deepmind/formal-conjectures).
 
 ## Background & Scope
 
@@ -14,11 +14,19 @@ A subset $A \subseteq \mathbb{Z}/N\mathbb{Z}$ of size $|A| = n$ is **valid mod $
 * **Inal (`OSF 10.17605/OSF.IO/C58Q9`, July 2026; `jarfo/min-modulus`)** proved $|G| \ge 2^{n-1}$ for all finite abelian groups $G$, with equality iff $G \cong (\mathbb{Z}/2\mathbb{Z})^{n-1}$.
 * **Sitjar (`alphaxiv`, Nov 2026)** proved a double-counting lower bound $N \ge 2^{n-1} + \max(2n-2, \lceil (2^{n-1}-1)/(n-1) \rceil)$ for cyclic groups ($n \ge 5$) and ran an unverified search for $n = 8, 9$.
 
-> **Honest Scope Statement:** Advancing past our v3.0.0 ($\frac{5}{4}$), v4.0.0 ($\frac{4}{3}$), and v5.0.0 ($\frac{11}{8}$) milestones via our **lossless $(L, D)$ global conservation law** and **universal $2\times 2$ symmetric Bollobás blocks**, this repository breaks past $1.4$ and proves the **unconditional constant-factor exponential-gap lower bound**
-> $$|G| \ge \frac{45}{32}\cdot 2^{n-1} = 1.40625 \cdot 2^{n-1} \qquad (\varepsilon = 13/32 = 0.40625)$$
-> across **all** non-elementary-2 finite abelian groups ($n \ge 2$) and **all** cyclic groups $\mathbb{Z}/N\mathbb{Z}$ ($n \ge 3$), capturing **81.25% of the entire gap** to the exact general-abelian ceiling $\frac{3}{2}\cdot 2^{n-1}$ (attained by $\mathbb{Z}/3\mathbb{Z} \times (\mathbb{Z}/2\mathbb{Z})^{n-2}$) — with **$\frac{23}{16} = 1.4375$** already proved for all $(1, 1)$ directions and all directions without $(2, 2)$ pairs in $(0, 0)$. It also establishes arbitrary-difference small-order ceilings for any pair $g_r - g_s$ of order $3$ ($\frac{3}{2}$), $4$ ($\frac{3}{2}$), or $5$ ($\frac{15}{8} > \frac{3}{2}$), the universal **local subgroup packing theorem** and **minimal counterexample structural restrictions**, matching cyclic upper bounds $N_{\min}(n) \le 2^n - 4$ ($n \ge 4$) and $N_{\min}(n) \le 2^n - 8$ ($n \ge 8$), **exact equalities** $N_{\min}(n) = 6, 12, 28, 60$ for $n = 3..6$ with **zero `native_decide`**, and the exact $\frac{3}{2}\cdot 2^{n-1}$ bound for all $2$-torsion quotient lengths $1 \le t \le 6$. Both the full general-abelian ceiling $\frac{3}{2}\cdot 2^{n-1}$ for $t \ge 7$ and the full cyclic Conjecture 1 ($N_{\min}(n) = 2^n - 2^{\lfloor \log_2 n \rfloor}$ for $n \ge 7$) remain open.
+> **Honest Scope Statement:** Advancing past our v3.0.0 ($\frac{5}{4}$), v4.0.0 ($\frac{4}{3}$), v5.0.0 ($\frac{11}{8}$), and v6.0.0 ($\frac{45}{32}$) milestones via our **lossless $(L, D)$ global conservation law** and **universal $2\times 2$ symmetric Bollobás blocks**, this repository breaks past $1.4$ and proves the **unconditional constant-factor exponential-gap lower bound**
+> $$|G| \ge \frac{23}{16}\cdot 2^{n-1} = 1.4375 \cdot 2^{n-1} \qquad (\varepsilon = 7/16 = 0.4375)$$
+> across **all** non-elementary-2 finite abelian groups ($n \ge 2$) and **all** cyclic groups $\mathbb{Z}/N\mathbb{Z}$ ($n \ge 3$), capturing **87.5% of the entire gap** to the exact general-abelian ceiling $\frac{3}{2}\cdot 2^{n-1}$ (attained by $\mathbb{Z}/3\mathbb{Z} \times (\mathbb{Z}/2\mathbb{Z})^{n-2}$). It also establishes arbitrary-difference small-order ceilings for any pair $g_r - g_s$ of order $3$ ($\frac{3}{2}$), $4$ ($\frac{3}{2}$), or $5$ ($\frac{15}{8} > \frac{3}{2}$), the universal **local subgroup packing theorem** and **minimal counterexample structural restrictions**, matching cyclic upper bounds $N_{\min}(n) \le 2^n - 4$ ($n \ge 4$) and $N_{\min}(n) \le 2^n - 8$ ($n \ge 8$), **exact equalities** $N_{\min}(n) = 6, 12, 28, 60$ for $n = 3..6$ with **zero `native_decide`**, and the exact $\frac{3}{2}\cdot 2^{n-1}$ bound for all $2$-torsion quotient lengths $1 \le t \le 7$, the **exact minimum order $96 = 3\cdot 2^5$** of a non-elementary-2 finite abelian group carrying a valid $7$-tuple. Both the full general-abelian ceiling $\frac{3}{2}\cdot 2^{n-1}$ for $t \ge 8$ and the full cyclic Conjecture 1 ($N_{\min}(n) = 2^n - 2^{\lfloor \log_2 n \rfloor}$ for $n \ge 7$) remain open.
 
-## Headline Theorems (134 Kernel-Verified Declarations, Zero `sorry`, Zero `native_decide`)
+## Headline Theorems (152 Kernel-Verified Declarations, Zero `sorry`, Zero `native_decide`)
+
+1. **Universal $\frac{23}{16}\cdot 2^{n-1}$ (`1.4375`) Lower Bound (`MinModulusGapTwentyThreeSixteenths.lean`)** *(new in v7.0.0)*:
+   For **every** finite abelian group $G$, every $n \ge 2$, and every valid $n$-tuple $g : \operatorname{Fin} n \to G$:
+   $$\bigl(|G| = 2^{n-1} \;\land\; \forall x \in G,\; 2x = 0\bigr) \;\;\lor\;\; 23 \cdot 2^{n-1} \le 16 |G| \quad\Bigl(|G| \ge \frac{23}{16}\cdot 2^{n-1}\Bigr).$$
+   * `non_elem2_abelian_twentythree_sixteenths_gap`, `no_two_torsion_diff_twentythree_sixteenths_gap`, `odd_order_abelian_twentythree_sixteenths_gap` ($n \ge 2$).
+   * `cyclic_min_modulus_twentythree_sixteenths_gap` & `_real`: verbatim `IsValidMod A` bound $23\cdot 2^{n-1} \le 16N$ for all $n \ge 3$.
+   * *Method*: per-state Bollobás conditioning (`per_state_bollobas`, `weighted_per_state_bollobas`), the universal No-Swap lemma (`no_swap_gridPairs`), and a dedicated treatment of $k \in \{1, 2, 3\}$ $(2,2)$ pairs (`b00_twentythree_sixteenths_core`, `case_no_small_b00_twentythree_sixteenths`) that closes the last $1/32$ left by v6.0.0.
+   * *Limits of this method*: an exact rational LP shows that single-direction $2\times 2$ Bollobás blocks cannot exceed $\frac{189}{128} \approx 1.4766 < \frac{3}{2}$. Natural next milestones are $\frac{93}{64}$ and $\frac{47}{32}$.
 
 1. **Universal $\frac{45}{32}\cdot 2^{n-1}$ (`1.40625`) Lower Bound (`MinModulusGapFortyFiveThirtySeconds.lean`)**:
    For **every** finite abelian group $G$, every $n \ge 2$, and every valid $n$-tuple $g : \operatorname{Fin} n \to G$:
@@ -46,9 +54,10 @@ A subset $A \subseteq \mathbb{Z}/N\mathbb{Z}$ of size $|A| = n$ is **valid mod $
    * **Exact Equalities (`IsLeast`, zero `native_decide`)**: `exact_min_modulus_three` ($6$), `exact_min_modulus_four` ($12$), `exact_min_modulus_five` ($28$), `exact_min_modulus_six` ($60$).
    * **Exact Non-Elementary-2 Minimum Group Orders (`exact_non_elem2_min_order_le_five`, `exact_non_elem2_min_order_six`)**: $3, 6, 12, 24, 48 = 3 \cdot 2^{n-2}$ for $n = 2, 3, 4, 5, 6$.
 
-4. **Exact $\frac{3}{2}\cdot 2^{n-1}$ Algebraic Ceiling, $t \le 6$ Infinite Family & Fourier Reduction (`MinModulusGapHighMult.lean`, `MinModulusGapT6*.lean`)**:
+4. **Exact $\frac{3}{2}\cdot 2^{n-1}$ Algebraic Ceiling, $t \le 7$ Infinite Family & Fourier Reduction (`MinModulusGapHighMult.lean`, `MinModulusGapT6*.lean`)**:
    * **Exact Ceiling (`sharp_three_halves_non_elem2`)**: For every $n \ge 2$, $G = \mathbb{Z}/3\mathbb{Z} \times (\mathbb{Z}/2\mathbb{Z})^{n-2}$ of order $\frac{3}{2}\cdot 2^{n-1}$ carries an explicit `ValidTuple`.
    * **Infinite-Family $\frac{3}{2}\cdot 2^{n-1}$ Bound (`two_torsion_reduced_three_halves_gap_le_six`, `no_two_torsion_diff_six_ge_48`)**: Holds for all $n \ge 2$ with $2$-torsion quotient length $1 \le t \le 6$ (ruling out $G_{44}$ and $G_{45}$ via pure-kernel certificates in `MinModulusGapT6Cert.lean`).
+   * **$t = 7$ and exact $n = 7$ order (`MinModulusGapT7*.lean`, new in v7.0.0)**: `no_two_torsion_diff_seven_ge_96` ($96 \le |G|$ for every valid $7$-tuple with no order-$2$ differences), `two_torsion_reduced_three_halves_gap_le_seven` (the $\frac{3}{2}\cdot 2^{n-1}$ family extended to $1 \le t \le 7$), and `exact_non_elem2_min_order_seven` (`IsLeast … 96`). The $\frac{23}{16}$ bound gives $|G| \ge 92$. Small-order differences (orders $3, 4, 5$) are excluded by the order-$3/4/5$ gap theorems. Every abelian group of order $92$–$95$ is isomorphic to $\mathbb{Z}/92$, $\mathbb{Z}/2\times\mathbb{Z}/2\times\mathbb{Z}/23$, $\mathbb{Z}/93$, $\mathbb{Z}/94$ or $\mathbb{Z}/95$, and each is ruled out by pure-kernel certificates (`decide +kernel`) split into 77 small theorems over 20 leaf modules.
    * **All-$m$ Fourier Anti-Correlation Reduction (`fourier_anticorrelation_exact_gap`, `fourier_anticorrelation_delta_gap`)** and **$k$-Fold High-Multiplicity Sumset Packing**.
 
 5. **Bollobás–Hoeffding $\Omega(2^{n-1}/\sqrt{n-1})$, Double-Counting & Zero-`native_decide` $n = 5, 6$ Foundations (`MinModulusGap.lean`, `MinModulusGapBollobas.lean`, `MinModulusGapDoubleCount.lean`, `MinModulusGapN5.lean`, `MinModulusGapN6*.lean`)**:
@@ -72,11 +81,13 @@ Requires [`elan`](https://github.com/leanprover/elan). Toolchain: `leanprover/le
 git clone https://github.com/Sun16z/min-modulus-gap.git
 cd min-modulus-gap
 lake exe cache get
+# The 20 T7 certificate leaves each peak at 4–8.5 GB RAM; build them one at a time first
+for t in $(grep -oE 'MinModulusGapT7Cert(G92_[0-9]_[0-9]|9[2-5]_[0-9])' lakefile.toml | sort -u); do lake build "$t"; done
 lake build
 lake env lean CheckAxioms.lean
 ```
 
-All **134** audited theorems and lemmas depend strictly on the three standard Lean axioms `[propext, Classical.choice, Quot.sound]`, with 0 errors, 0 `sorry`/`admit`/`sorryAx`, and 0 `native_decide` (`Lean.ofReduceBool`).
+All **152** audited theorems and lemmas depend strictly on the three standard Lean axioms `[propext, Classical.choice, Quot.sound]`, with 0 errors, 0 `sorry`/`admit`/`sorryAx`, and 0 `native_decide` (`Lean.ofReduceBool`).
 
 ## Transparency & Multi-Model Adversarial Research Workflow
 

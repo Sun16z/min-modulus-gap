@@ -21,6 +21,16 @@ jobs:
       - name: Fetch Mathlib prebuilt cache
         run: lake exe cache get
 
+      # Each T7 certificate leaf peaks at 4-8.5 GB RAM under `decide +kernel`; building them in
+      # parallel would exhaust the runner, so build them strictly one at a time first.
+      - name: Build T7 certificate leaves one at a time (bounded RAM)
+        run: |
+          for t in $(grep -oE 'MinModulusGapT7Cert(G92_[0-9]_[0-9]|9[2-5]_[0-9])' lakefile.toml | sort -u); do
+            echo "::group::$t"
+            lake build "$t"
+            echo "::endgroup::"
+          done
+
       - name: Build all Lean targets (strict zero-error check)
         run: lake build
 

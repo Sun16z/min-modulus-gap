@@ -7,11 +7,13 @@ import MinModulusGapFourThirds
 import MinModulusGapElevenEighths
 import MinModulusGapSubgroupPacking
 import MinModulusGapFortyFiveThirtySeconds
+import MinModulusGapTwentyThreeSixteenths
 import MinModulusGapHighMult
 import MinModulusGapN5
 import MinModulusGapN6
 import MinModulusGapUpper
 import MinModulusGapT6
+import MinModulusGapT7
 
 /-!
 # Transitive Axiom Audit for `MinModulusGap`
@@ -156,3 +158,21 @@ zero `Lean.ofReduceBool` (`native_decide`), and zero custom axioms.
 #print axioms MinModulusGap.cyclic_min_modulus_fortyfive_thirtyseconds_gap
 #print axioms MinModulusGap.cyclic_min_modulus_fortyfive_thirtyseconds_real
 #print axioms MinModulusGap.odd_order_abelian_fortyfive_thirtyseconds_gap
+#print axioms MinModulusGap.per_state_bollobas
+#print axioms MinModulusGap.weighted_per_state_bollobas
+#print axioms MinModulusGap.no_swap_gridPairs
+#print axioms MinModulusGap.b00_twentythree_sixteenths_core
+#print axioms MinModulusGap.case_no_small_b00_twentythree_sixteenths
+#print axioms MinModulusGap.no_two_torsion_diff_twentythree_sixteenths_gap
+#print axioms MinModulusGap.non_elem2_abelian_twentythree_sixteenths_gap
+#print axioms MinModulusGap.cyclic_min_modulus_twentythree_sixteenths_gap
+#print axioms MinModulusGap.cyclic_min_modulus_twentythree_sixteenths_real
+#print axioms MinModulusGap.odd_order_abelian_twentythree_sixteenths_gap
+#print axioms MinModulusGap.T7Cert92.not_valid_ZMod92
+#print axioms MinModulusGap.T7Cert93.not_valid_ZMod93
+#print axioms MinModulusGap.T7Cert94.not_valid_ZMod94
+#print axioms MinModulusGap.T7Cert95.not_valid_ZMod95
+#print axioms MinModulusGap.T7CertG92.not_valid_G92
+#print axioms MinModulusGap.no_two_torsion_diff_seven_ge_96
+#print axioms MinModulusGap.two_torsion_reduced_three_halves_gap_le_seven
+#print axioms MinModulusGap.exact_non_elem2_min_order_seven

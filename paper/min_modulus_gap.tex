@@ -29,7 +29,7 @@
 \newcommand{\C}{\mathbb{C}}
 \newcommand{\pop}{\operatorname{pop}_2}
 
-\title{Exact $(L, D)$ Conservation Law, Local Subgroup Packing, and Unconditional $\frac{45}{32}\cdot 2^{n-1}$ Lower Bounds for the Unique Multiset-Sum Problem}
+\title{Exact $(L, D)$ Conservation Law, Local Subgroup Packing, and Unconditional $\frac{23}{16}\cdot 2^{n-1}$ Lower Bounds for the Unique Multiset-Sum Problem}
 
 \author{Chi Hsien Hsieh\thanks{Independent Researcher. Email: \texttt{bigchisan@gmail.com}. Lean~4 formalization and verification artifacts: \url{https://github.com/Sun16z/min-modulus-gap}.}}
 \date{December 2, 2026}
@@ -42,9 +42,9 @@ We prove an unconditional constant-factor exponential-gap lower bound exceeding 
 
 Advancing past our earlier $\frac{9}{8}$, $\frac{5}{4}$, $\frac{4}{3}$, and $\frac{11}{8}$ bounds, we combine our \emph{lossless $(L, D)$ global conservation law} ($\sum \Delta(S) = \sum L(S) \le |G| - 2^{n-1}$) and \emph{universal $2\times 2$ symmetric Bollob\'as blocks} $\{L_0, L_0+1\}\times\{D_0, D_0+1\}$ with an upgraded $\frac{23}{16}$ $(1,1)$-direction quadrant analysis and a sharpened $5$-block integer dual certificate ($160 B(0,0) + 43 B(0,1) + 21 B(0,2) + 43 B(1,0) + 21 B(2,0) \le 288$, coupled with the no-$4$-clique $(2,2)$ theorem), yielding
 \[
-|G| \ge \frac{45}{32}\cdot 2^{n-1} = 1.40625\cdot 2^{n-1}
+|G| \ge \frac{23}{16}\cdot 2^{n-1} = 1.4375\cdot 2^{n-1}
 \]
-for every non-elementary-$2$ finite abelian group ($n \ge 2$) and every cyclic group $\Z/N\Z$ ($n \ge 3$), capturing $81.25\%$ of the gap to the exact general-abelian ceiling $\frac{3}{2}\cdot 2^{n-1}$. We further prove arbitrary-difference small-order ceilings for any pair $g_r - g_s$ of order $3$, $4$, or $5$ ($\frac{3}{2}$, $\frac{3}{2}$, and $\frac{15}{8} > \frac{3}{2}$), together with a universal local subgroup packing theorem ($|H_I| < 2^{|I|+1} \Rightarrow |H_I|\cdot 2^{m-|I|} \le |G|$) and minimal counterexample structural restrictions. Second, we prove that $\frac{3}{2}\cdot 2^{n-1}$ is sharp via $\Z/3\Z \times (\Z/2\Z)^{n-2}$ and holds for all $n \ge 2$ with $2$-torsion quotient length $1 \le t \le 6$, establishing exact non-elementary-$2$ minimum orders $3, 6, 12, 24, 48$ ($n = 2..6$). Third, we establish matching cyclic upper bounds $N_{\min}(n) \le 2^n - 4$ ($n \ge 4$) and $N_{\min}(n) \le 2^n - 8$ ($n \ge 8$) and exact pure-kernel cyclic values $N_{\min}(n) = 6, 12, 28, 60$ ($n = 3..6$). Finally, we present an all-$m$ Fourier anti-correlation reduction, analyze remaining structural barriers past $\frac{45}{32}$ toward $\frac{23}{16}$, $\frac{3}{2}$, and $2$, and formulate two open conjectures.
+for every non-elementary-$2$ finite abelian group ($n \ge 2$) and every cyclic group $\Z/N\Z$ ($n \ge 3$), capturing $87.5\%$ of the gap to the exact general-abelian ceiling $\frac{3}{2}\cdot 2^{n-1}$. We further prove arbitrary-difference small-order ceilings for any pair $g_r - g_s$ of order $3$, $4$, or $5$ ($\frac{3}{2}$, $\frac{3}{2}$, and $\frac{15}{8} > \frac{3}{2}$), together with a universal local subgroup packing theorem ($|H_I| < 2^{|I|+1} \Rightarrow |H_I|\cdot 2^{m-|I|} \le |G|$) and minimal counterexample structural restrictions. Second, we prove that $\frac{3}{2}\cdot 2^{n-1}$ is sharp via $\Z/3\Z \times (\Z/2\Z)^{n-2}$ and holds for all $n \ge 2$ with $2$-torsion quotient length $1 \le t \le 6$, establishing exact non-elementary-$2$ minimum orders $3, 6, 12, 24, 48$ ($n = 2..6$). Third, we establish matching cyclic upper bounds $N_{\min}(n) \le 2^n - 4$ ($n \ge 4$) and $N_{\min}(n) \le 2^n - 8$ ($n \ge 8$) and exact pure-kernel cyclic values $N_{\min}(n) = 6, 12, 28, 60$ ($n = 3..6$). Finally, we present an all-$m$ Fourier anti-correlation reduction, analyze remaining structural barriers past $\frac{45}{32}$ toward $\frac{23}{16}$, $\frac{3}{2}$, and $2$, and formulate two open conjectures.
 \end{abstract}
 
 \section{Introduction and Main Results}
@@ -66,26 +66,26 @@ Inal~\cite{inal2026} proved the general abelian lower bound $|G| \ge 2^{n-1}$ fo
 \paragraph{Scope and contributions.}
 While Fonollosa's full cyclic Conjecture~1 ($N_{\min}(n) = 2^n - 2^{\lfloor \log_2 n \rfloor}$) remains open for $n \ge 7$ (formally verified in Lean~4 through $n \le 6$ by the present work), we break the $1 + o(1)$ threshold across all cyclic and non-elementary-$2$ finite abelian groups:
 
-\begin{theorem}[Unconditional $\frac{45}{32}\cdot 2^{n-1}$ Lower Bound]\label{thm:fourthirds}
+\begin{theorem}[Unconditional $\frac{23}{16}\cdot 2^{n-1}$ Lower Bound]\label{thm:fourthirds}
 For every finite abelian group $G$, every $n \ge 2$, and every valid $n$-tuple $g : \operatorname{Fin} n \to G$, either $|G| = 2^{n-1}$ with $2x = 0$ for all $x \in G$, or
 \[
-45 \cdot 2^{n-1} \le 32 |G| \qquad\Bigl(\text{i.e., } |G| \ge \frac{45}{32}\cdot 2^{n-1} = 1.40625\cdot 2^{n-1}\Bigr).
+23 \cdot 2^{n-1} \le 16 |G| \qquad\Bigl(\text{i.e., } |G| \ge \frac{23}{16}\cdot 2^{n-1} = 1.4375\cdot 2^{n-1}\Bigr).
 \]
 In particular:
 \begin{enumerate}[label=(\alph*),nosep]
-  \item Every valid $n$-element subset $A \subseteq \Z/N\Z$ ($n \ge 3$, $N > 0$) satisfies $N \ge \frac{45}{32}\cdot 2^{n-1}$.
-  \item Every odd-order finite abelian group $G$ carrying a valid $n$-tuple ($n \ge 2$) satisfies $|G| \ge \frac{45}{32}\cdot 2^{n-1}$.
+  \item Every valid $n$-element subset $A \subseteq \Z/N\Z$ ($n \ge 3$, $N > 0$) satisfies $N \ge \frac{23}{16}\cdot 2^{n-1}$.
+  \item Every odd-order finite abelian group $G$ carrying a valid $n$-tuple ($n \ge 2$) satisfies $|G| \ge \frac{23}{16}\cdot 2^{n-1}$.
   \item \textup{(Arbitrary-Difference Small-Order Ceilings)} If there exist $r \neq s$ with $\operatorname{ord}(g_r - g_s) \in \{3, 4\}$, then $3\cdot 2^{n-1} \le 2|G|$ ($|G| \ge \frac{3}{2}\cdot 2^{n-1}$); if $\operatorname{ord}(g_r - g_s) = 5$, then $15\cdot 2^{n-1} \le 8|G|$ ($|G| \ge \frac{15}{8}\cdot 2^{n-1} > \frac{3}{2}\cdot 2^{n-1}$).
   \item \textup{(Universal Local Subgroup Packing)} For any subset of directions $I \subseteq \operatorname{Fin}(n-1)$ and $H_I = \langle \{g_{j+1} - g_0 : j \in I\}\rangle$, if $|H_I| < 2^{|I|+1}$, then $|H_I|\cdot 2^{n-1-|I|} \le |G|$.
 \end{enumerate}
 \end{theorem}
 
-\begin{theorem}[Exact $\frac{3}{2}\cdot 2^{n-1}$ Ceiling and $t \le 6$ Infinite Family]\label{thm:threehalves}
+\begin{theorem}[Exact $\frac{3}{2}\cdot 2^{n-1}$ Ceiling and $t \le 7$ Infinite Family]\label{thm:threehalves}
 \leavevmode
 \begin{enumerate}[label=(\alph*),nosep]
   \item For every $n \ge 2$, the non-elementary-2 finite abelian group $G_n = \Z/3\Z \times (\Z/2\Z)^{n-2}$ of order $3 \cdot 2^{n-2} = \frac{3}{2}\cdot 2^{n-1}$ carries an explicit valid $n$-tuple. Consequently, no universal lower bound for general non-elementary-2 finite abelian groups can exceed $\frac{3}{2}\cdot 2^{n-1}$.
-  \item Conversely, if a finite abelian group $G$ carrying a valid $n$-tuple ($n \ge 2$) admits an iterated $2$-torsion quotient reduction $(V, h)$ of length $1 \le t \le 6$ with $|V| = 2^{n-t}$ and no order-$2$ differences in $G/V$, then either $G \cong (\Z/2\Z)^{n-1}$ or $|G| \ge 3 \cdot 2^{n-2}$.
-  \item For $n = 2, 3, 4, 5, 6$, the exact minimum order of a non-elementary-2 finite abelian group carrying a valid $n$-tuple is $3, 6, 12, 24, 48 = 3 \cdot 2^{n-2}$.
+  \item Conversely, if a finite abelian group $G$ carrying a valid $n$-tuple ($n \ge 2$) admits an iterated $2$-torsion quotient reduction $(V, h)$ of length $1 \le t \le 7$ with $|V| = 2^{n-t}$ and no order-$2$ differences in $G/V$, then either $G \cong (\Z/2\Z)^{n-1}$ or $|G| \ge 3 \cdot 2^{n-2}$.
+  \item For $n = 2, 3, 4, 5, 6, 7$, the exact minimum order of a non-elementary-2 finite abelian group carrying a valid $n$-tuple is $3, 6, 12, 24, 48, 96 = 3 \cdot 2^{n-2}$.
 \end{enumerate}
 \end{theorem}
 
@@ -129,7 +129,8 @@ Order-$4$ $\frac{3}{2}\cdot 2^{n-1}$ ceiling & \texttt{four\_smul\_eq\_zero\_thr
 Intermediate $\frac{9}{8}\cdot 2^{n-1}$ orbit-potential bound & \texttt{non\_elem2\_abelian\_nine\_eighths\_gap}, \texttt{cyclic\_min\_modulus\_nine\_eighths\_gap} & \texttt{MinModulusGapConst.lean} \\
 Bollob\'as--Hoeffding $\Omega(2^{n-1}/\sqrt{n-1})$ & \texttt{non\_elem2\_abelian\_bollobas\_hoeffding\_gap} & \texttt{MinModulusGapBollobas.lean} \\
 Theorem~\ref{thm:threehalves}(a) (exact ceiling) & \texttt{sharp\_three\_halves\_non\_elem2} & \texttt{MinModulusGapHighMult.lean} \\
-Theorem~\ref{thm:threehalves}(b) ($t \le 6$ family) & \texttt{two\_torsion\_reduced\_three\_halves\_gap\_le\_six} & \texttt{MinModulusGapT6.lean} \\
+Theorem~\ref{thm:threehalves}(b) ($t \le 7$ family) & \texttt{two\_torsion\_reduced\_three\_halves\_gap\_le\_seven} & \texttt{MinModulusGapT7.lean} \\
+Theorem~\ref{thm:threehalves}(c) ($n = 7$, order $96$) & \texttt{exact\_non\_elem2\_min\_order\_seven} & \texttt{MinModulusGapT7.lean} \\
 Theorem~\ref{thm:threehalves}(c) ($n \le 6$ abelian) & \texttt{exact\_non\_elem2\_min\_order\_le\_five}, \texttt{\_six} & \texttt{MinModulusGapUpper/T6.lean} \\
 Theorem~\ref{thm:exact}(a) (upper bounds) & \texttt{fonollosa\_upper\_bound\_sub\_four}, \texttt{\_eight} & \texttt{MinModulusGapUpper.lean} \\
 Theorem~\ref{thm:exact}(b) ($N_{\min}(3..6)$) & \texttt{exact\_min\_modulus\_three} .. \texttt{\_six} & \texttt{MinModulusGapUpper.lean} \\
@@ -137,7 +138,7 @@ Theorem~\ref{thm:fourier} (all-$m$ Fourier) & \texttt{fourier\_anticorrelation\_
 \bottomrule
 \end{tabular}%
 }
-\caption{Selected headline theorems and their kernel-verified Lean~4 declarations (134 audited declarations across 20 library modules).}
+\caption{Selected headline theorems and their kernel-verified Lean~4 declarations (152 audited declarations across 50 library modules).}
 \label{tab:map}
 \end{table}
 
@@ -222,7 +223,7 @@ In \texttt{MinModulusGapFortyFiveThirtySeconds.lean}, we push the single-directi
 
 Complementing the $(L, D)$ machinery, \texttt{MinModulusGapSubgroupPacking.lean} establishes three structural tools for multi-direction attacks toward $\frac{3}{2}$: (i)~arbitrary-difference re-anchoring (\texttt{reanchor\_difference}), lifting the $\operatorname{ord} \in \{3, 4, 5\}$ ceilings from $g_{i+1} - g_0$ to \emph{any} pair $g_r - g_s$ (Theorem~\ref{thm:fourthirds}(c)); (ii)~universal local subgroup packing (\texttt{local\_subgroup\_packing\_of\_lt\_two\_pow}: if $|H_I| < 2^{|I|+1}$, then every coset of $H_I$ intersects $\Sigma$ in at most $2^{|I|}$ points, forcing $|H_I|\cdot 2^{m-|I|} \le |G|$, Theorem~\ref{thm:fourthirds}(d)); and (iii)~minimal counterexample restrictions proving that any smallest-cardinality non-elementary-$2$ counterexample to $|G| \ge \frac{3}{2}\cdot 2^{n-1}$ satisfies $|H_I| \ge 2^{|I|+1}$ for every non-elementary-$2$ subset $I$, is generated by any $m-1$ directions up to index $2$, and has no fiber exceeding $2^{|I|}$. $\square$
 
-\section{Exact $\frac{3}{2}\cdot 2^{n-1}$ Algebraic Ceiling and the $t \le 6$ Infinite Family}
+\section{Exact $\frac{3}{2}\cdot 2^{n-1}$ Algebraic Ceiling and the $t \le 7$ Infinite Family}
 
 For every $n \ge 2$, define $G_n = \Z/3\Z \times (\Z/2\Z)^{n-2}$ and $g : \operatorname{Fin} n \to G_n$ by $g_0 = (0, 0)$, $g_1 = (1, 0)$, and $g_{j+2} = (0, e_j)$ for $0 \le j < n - 2$ (\texttt{threeHalvesTuple}). Checking the first coordinate modulo $3$ forces $k_1 \equiv 1 \pmod 3$, hence $k_1 \ge 1$; checking each $\Z/2\Z$ coordinate forces $k_{j+2}$ odd, hence $k_{j+2} \ge 1$. If any $i \ge 1$ had $k_i \ge 3$, then $\sum_{i=0}^{n-1} k_i \ge n + 1 > n$, contradiction; thus $k_i = 1$ for all $i \ge 1$ and $k_0 = 1$. This proves Theorem~\ref{thm:threehalves}(a) (\texttt{sharp\_three\_halves\_non\_elem2}): any bound exceeding $\frac{3}{2}\cdot 2^{n-1}$ must rule out large elementary-$2$ subgroups.
 
@@ -244,6 +245,12 @@ w_n(S) = 2\lfloor S/2^n \rfloor + \pop(S \bmod 2^n),
 prove that $w_n$ is subadditive ($w_n(a + b) \le w_n(a) + w_n(b)$) with $w_n(2^i) = 1$ for $i < n$, and deduce $w_n(\sum k_i 2^i) \le \sum k_i = n$. For any modulus $N = 2^n - 2^c$ with $2^c \le n$ and $n \cdot 2^{n-1} < 2^{n-c} N$, any positive multiple $S = (2^n - 1) + qN$ ($1 \le q < 2^{n-c}$) satisfies $w_n(S) = 2q + n - \pop(q) > n$, while negative multiples fail $S \ge n$. Instantiating $c = 1$ ($n = 3$), $c = 2$ ($n \ge 4$), and $c = 3$ ($n \ge 8$) proves Theorem~\ref{thm:exact}(a).
 
 For exact cyclic lower bounds, $n = 3$ ($N \ge 6$) and $n = 4$ ($N \ge 12$) follow conceptually from our iterated $2$-torsion reduction (\texttt{cyclic\_min\_modulus\_three}, \texttt{cyclic\_min\_modulus\_four}). For $n = 5$ ($N \ge 28$) and $n = 6$ ($N \ge 60$), we use translation invariance ($a_0 = 0$), unit-scaling symmetry reduction ($a_1 \mid N$), and pure-kernel refutation certificates (\texttt{MinModulusGapN5.lean}, \texttt{MinModulusGapN6Core.lean}, \texttt{MinModulusGapN6CertA/B/C.lean}) verified by \texttt{decide +kernel} with zero \texttt{native\_decide}. Combining these lower and upper bounds yields exact \texttt{IsLeast} equalities $N_{\min}(3) = 6$, $N_{\min}(4) = 12$, $N_{\min}(5) = 28$, and $N_{\min}(6) = 60$ (Theorem~\ref{thm:exact}(b)).
+
+\subsection{The case $t = 7$ and the exact order $96$}
+For $t = 7$, Theorem~\ref{thm:fourthirds} gives $|G| \ge \frac{23}{16}\cdot 64 = 92$. The order-$3$, $4$ and $5$ difference theorems show that if $|G| < 96$, every difference $g_r - g_s$ has order at least $6$. Every abelian group of order $92$--$95$ is isomorphic to one of $\Z/92\Z$, $\Z/2\Z\times\Z/2\Z\times\Z/23\Z$, $\Z/93\Z$, $\Z/94\Z$, $\Z/95\Z$, and each is ruled out by witness certificates checked by the Lean kernel with \texttt{decide +kernel}. The certificates are split into $77$ theorems of at most about $63{,}000$ search nodes each, so each module peaks at $4$--$8.5$\,GB of memory. This gives $96 \le |G|$ (\texttt{no\_two\_torsion\_diff\_seven\_ge\_96}), the $t \le 7$ family, and the exact $n = 7$ order $96$.
+
+\subsection{From $\frac{45}{32}$ to $\frac{23}{16}$}
+Per-state Bollob\'as conditioning together with a universal No-Swap lemma closes the final $1/32$ that the single-direction $(L, D)$ argument leaves for $k \in \{1, 2, 3\}$ $(2,2)$ pairs in $B(0,0)$, which yields $\frac{23}{16}$. An exact rational LP shows that single-direction $2\times 2$ Bollob\'as blocks cannot exceed $\frac{189}{128} < \frac{3}{2}$ even after eliminating all $(3,3)$ pairs. Natural next milestones are $\frac{93}{64}$ and $\frac{47}{32}$.
 
 \section{High-Multiplicity Packing, Fourier Reduction, and Barriers Past $\frac{45}{32}$}
 

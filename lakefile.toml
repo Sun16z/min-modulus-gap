@@ -1,7 +1,7 @@
 name = "min-modulus-gap"
 version = "0.1.0"
 keywords = ["math", "lean4", "additive-combinatorics", "fourier-analysis"]
-defaultTargets = ["MinModulusGap", "MinModulusGapDoubleCount", "MinModulusGapBollobas", "MinModulusGapConst", "MinModulusGapFiveFourths", "MinModulusGapFourThirds", "MinModulusGapElevenEighths", "MinModulusGapSubgroupPacking", "MinModulusGapFortyFiveThirtySeconds", "MinModulusGapHighMult", "MinModulusGapN5", "MinModulusGapN6", "MinModulusGapUpper", "MinModulusGapT6"]
+defaultTargets = ["MinModulusGap", "MinModulusGapDoubleCount", "MinModulusGapBollobas", "MinModulusGapConst", "MinModulusGapFiveFourths", "MinModulusGapFourThirds", "MinModulusGapElevenEighths", "MinModulusGapSubgroupPacking", "MinModulusGapFortyFiveThirtySeconds", "MinModulusGapTwentyThreeSixteenths", "MinModulusGapHighMult", "MinModulusGapN5", "MinModulusGapN6", "MinModulusGapUpper", "MinModulusGapT6", "MinModulusGapT7"]
 
 [leanOptions]
 pp.unicode.fun = true
@@ -41,6 +41,9 @@ name = "MinModulusGapSubgroupPacking"
 name = "MinModulusGapFortyFiveThirtySeconds"
 
 [[lean_lib]]
+name = "MinModulusGapTwentyThreeSixteenths"
+
+[[lean_lib]]
 name = "MinModulusGapHighMult"
 
 [[lean_lib]]
@@ -72,3 +75,90 @@ name = "MinModulusGapT6Cert"
 
 [[lean_lib]]
 name = "MinModulusGapT6"
+
+[[lean_lib]]
+name = "MinModulusGapT7Defs"
+
+[[lean_lib]]
+name = "MinModulusGapT7Core"
+
+[[lean_lib]]
+name = "MinModulusGapT7Wits"
+
+[[lean_lib]]
+name = "MinModulusGapT7Cert92_0"
+
+[[lean_lib]]
+name = "MinModulusGapT7Cert92_1"
+
+[[lean_lib]]
+name = "MinModulusGapT7Cert92_2"
+
+[[lean_lib]]
+name = "MinModulusGapT7Cert92"
+
+[[lean_lib]]
+name = "MinModulusGapT7Cert93_0"
+
+[[lean_lib]]
+name = "MinModulusGapT7Cert93_1"
+
+[[lean_lib]]
+name = "MinModulusGapT7Cert93_2"
+
+[[lean_lib]]
+name = "MinModulusGapT7Cert93_3"
+
+[[lean_lib]]
+name = "MinModulusGapT7Cert93"
+
+[[lean_lib]]
+name = "MinModulusGapT7Cert94_0"
+
+[[lean_lib]]
+name = "MinModulusGapT7Cert94_1"
+
+[[lean_lib]]
+name = "MinModulusGapT7Cert94_2"
+
+[[lean_lib]]
+name = "MinModulusGapT7Cert94_3"
+
+[[lean_lib]]
+name = "MinModulusGapT7Cert94_4"
+
+[[lean_lib]]
+name = "MinModulusGapT7Cert94"
+
+[[lean_lib]]
+name = "MinModulusGapT7Cert95_0"
+
+[[lean_lib]]
+name = "MinModulusGapT7Cert95_1"
+
+[[lean_lib]]
+name = "MinModulusGapT7Cert95_2"
+
+[[lean_lib]]
+name = "MinModulusGapT7Cert95"
+
+[[lean_lib]]
+name = "MinModulusGapT7CertG92_0_0"
+
+[[lean_lib]]
+name = "MinModulusGapT7CertG92_0_1"
+
+[[lean_lib]]
+name = "MinModulusGapT7CertG92_1_0"
+
+[[lean_lib]]
+name = "MinModulusGapT7CertG92_1_1"
+
+[[lean_lib]]
+name = "MinModulusGapT7CertG92_1_2"
+
+[[lean_lib]]
+name = "MinModulusGapT7CertG92"
+
+[[lean_lib]]
+name = "MinModulusGapT7"
