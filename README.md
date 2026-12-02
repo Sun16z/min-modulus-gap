@@ -4,7 +4,7 @@
 
 [![Lean 4 Verification CI](https://github.com/Sun16z/min-modulus-gap/actions/workflows/lean_ci.yml/badge.svg)](https://github.com/Sun16z/min-modulus-gap/actions/workflows/lean_ci.yml)
 
-This repository contains complete, **Lean 4 kernel-verified** proofs (**156 audited theorems/lemmas** across **54 library targets**, **0 `sorry`**, **0 `admit`**, **0 `native_decide`**, strictly `[propext, Classical.choice, Quot.sound]`) advancing **Conjecture 1** of José A. R. Fonollosa, *Minimum modulus for the unique multiset-sum problem* ([arXiv:2607.08366](https://arxiv.org/abs/2607.08366), July 2026), formalized in Google DeepMind's [`FormalConjectures/Arxiv/2607.08366/MinModulus.lean`](https://github.com/google-deepmind/formal-conjectures).
+This repository contains complete, **Lean 4 kernel-verified** proofs (**169 audited theorems/lemmas** across **59 library targets**, **0 `sorry`**, **0 `admit`**, **0 `native_decide`**, strictly `[propext, Classical.choice, Quot.sound]`) advancing **Conjecture 1** of José A. R. Fonollosa, *Minimum modulus for the unique multiset-sum problem* ([arXiv:2607.08366](https://arxiv.org/abs/2607.08366), July 2026), formalized in Google DeepMind's [`FormalConjectures/Arxiv/2607.08366/MinModulus.lean`](https://github.com/google-deepmind/formal-conjectures).
 
 ## Background & Scope
 
@@ -18,7 +18,14 @@ A subset $A \subseteq \mathbb{Z}/N\mathbb{Z}$ of size $|A| = n$ is **valid mod $
 > $$|G| \ge \frac{23}{16}\cdot 2^{n-1} = 1.4375 \cdot 2^{n-1} \qquad (\varepsilon = 7/16 = 0.4375)$$
 > across **all** non-elementary-2 finite abelian groups ($n \ge 2$) and **all** cyclic groups $\mathbb{Z}/N\mathbb{Z}$ ($n \ge 3$), capturing **87.5% of the entire gap** to the exact general-abelian ceiling $\frac{3}{2}\cdot 2^{n-1}$ (attained by $\mathbb{Z}/3\mathbb{Z} \times (\mathbb{Z}/2\mathbb{Z})^{n-2}$). It also establishes arbitrary-difference small-order ceilings for any pair $g_r - g_s$ of order $3$ ($\frac{3}{2}$), $4$ ($\frac{3}{2}$), or $5$ ($\frac{15}{8} > \frac{3}{2}$), the universal **local subgroup packing theorem** and **minimal counterexample structural restrictions**, matching cyclic upper bounds $N_{\min}(n) \le 2^n - 4$ ($n \ge 4$) and $N_{\min}(n) \le 2^n - 8$ ($n \ge 8$), **exact equalities** $N_{\min}(n) = 6, 12, 28, 60, 124$ for $n = 3..7$ with **zero `native_decide`**, and the exact $\frac{3}{2}\cdot 2^{n-1}$ bound for all $2$-torsion quotient lengths $1 \le t \le 7$, the **exact minimum order $96 = 3\cdot 2^5$** of a non-elementary-2 finite abelian group carrying a valid $7$-tuple. Both the full general-abelian ceiling $\frac{3}{2}\cdot 2^{n-1}$ for $t \ge 8$ and the full cyclic Conjecture 1 ($N_{\min}(n) = 2^n - 2^{\lfloor \log_2 n \rfloor}$ for $n \ge 8$) remain open.
 
-## Headline Theorems (156 Kernel-Verified Declarations, Zero `sorry`, Zero `native_decide`)
+## Headline Theorems (169 Kernel-Verified Declarations, Zero `sorry`, Zero `native_decide`)
+
+1. **Cyclic folding and the A-type conjecture (`MinModulusGapFold.lean`, `MinModulusGapAH*.lean`)** *(new in v9.0.0)*:
+   Every valid set either contains a **half-turn pair** ($a - b = N/2$, "B-type") or does not ("A-type").
+   * **Cyclic folding** (`cyclic_fold`, `cyclic_fold_ge`): a valid $(n+1)$-subset of $\mathbb{Z}/N\mathbb{Z}$ with a half-turn pair yields a valid $n$-subset of $\mathbb{Z}/(N/2)\mathbb{Z}$. Hence such sets have $N \ge 2\,N_{\min}(n)$. With $N_{\min}(7) = 124$ this settles the B-type half of $n = 8$: `eight_half_turn_ge` gives $N \ge 248 = N_{\min}(8)$.
+   * **A-type conjecture** (new): if a valid $n$-subset of $\mathbb{Z}/N\mathbb{Z}$ ($n \ge 3$) has no half-turn pair, then $N \ge 2^n - 2$ for even $n$ and $N \ge 2^n - 1$ for odd $n$. This is strictly above Conjecture 1's value $2^n - 2^{\lfloor \log_2 n\rfloor}$, so all extremal sets of Conjecture 1 are B-type. The bound is attained by $\{2^k - 1\}$ modulo $2^n - 1$ (odd $n$) and by $\{0, 1\} \cup \{2^{n-1} - 2^j : 1 \le j \le n-2\}$ modulo $2^n - 2$ (even $n$); these constructions were checked by computer for $3 \le n \le 11$.
+   * **Proved for $n = 3, \dots, 7$** (`typeA_three` … `typeA_seven`: $7, 14, 31, 62, 127$). The cases $n = 3, 4$ come from the existing no-order-2-difference theorems. For $n = 5, 6, 7$, the exact values $N_{\min}(n)$ are combined with kernel-checked half-turn-free searches at the remaining moduli (`MinModulusGapAHCert/`, 312 `decide +kernel` chunks, no `native_decide`).
+   * **Evidence for $n = 8$** (not a proof): an exhaustive C search finds no A-type valid 8-set for $N \le 253$ and one at $N = 254$.
 
 1. **Conjecture 1 at $n = 7$: $N_{\min}(7) = 124$ (`MinModulusGapC7*.lean`)** *(new in v8.0.0)*:
    `cyclic_min_modulus_seven`: every valid 7-subset of $\mathbb{Z}/N\mathbb{Z}$ ($N > 0$) has $N \ge 124 = 2^7 - 2^{\lfloor \log_2 7\rfloor}$, and `exact_min_modulus_seven : IsLeast (ValidModuli 7) 124`. This is the first proof at $n = 7$ checked entirely by the Lean kernel: no `native_decide` and no external certificates.
@@ -92,11 +99,12 @@ lake exe cache get
 for t in $(grep -oE 'MinModulusGapT7Cert(G92_[0-9]_[0-9]|9[2-5]_[0-9])' lakefile.toml | sort -u); do lake build "$t"; done
 # The 28 cyclic n = 7 certificate modules each peak at about 7 GB RAM; build them one at a time too
 for N in $(seq 96 123); do lake build $(printf "MinModulusGapC7Cert.N%03d" $N); done
+for m in T5N028 T5N029 T5N030 T6N060 T6N061 H7N124 H7N125 H7N126; do lake build MinModulusGapAHCert.$m; done
 lake build
 lake env lean CheckAxioms.lean
 ```
 
-All **156** audited theorems and lemmas depend strictly on the three standard Lean axioms `[propext, Classical.choice, Quot.sound]`, with 0 errors, 0 `sorry`/`admit`/`sorryAx`, and 0 `native_decide` (`Lean.ofReduceBool`).
+All **169** audited theorems and lemmas depend strictly on the three standard Lean axioms `[propext, Classical.choice, Quot.sound]`, with 0 errors, 0 `sorry`/`admit`/`sorryAx`, and 0 `native_decide` (`Lean.ofReduceBool`).
 
 ## Transparency & Multi-Model Adversarial Research Workflow
 

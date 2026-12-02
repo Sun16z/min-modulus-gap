@@ -15,6 +15,8 @@ import MinModulusGapUpper
 import MinModulusGapT6
 import MinModulusGapT7
 import MinModulusGapC7
+import MinModulusGapFold
+import MinModulusGapAH
 
 /-!
 # Transitive Axiom Audit for `MinModulusGap`
@@ -181,3 +183,16 @@ zero `Lean.ofReduceBool` (`native_decide`), and zero custom axioms.
 #print axioms MinModulusGap.C7Core.not_isValidMod_of_checks
 #print axioms MinModulusGap.cyclic_min_modulus_seven
 #print axioms MinModulusGap.exact_min_modulus_seven
+#print axioms MinModulusGap.Fold.cyclic_fold
+#print axioms MinModulusGap.Fold.cyclic_fold_ge
+#print axioms MinModulusGap.Fold.eight_half_turn_ge
+#print axioms MinModulusGap.Fold.four_half_turn_ge
+#print axioms MinModulusGap.AHCore.normalizeH
+#print axioms MinModulusGap.AHCore.not_isValidMod_T5
+#print axioms MinModulusGap.AHCore.not_isValidMod_T6
+#print axioms MinModulusGap.AHCore.not_isValidMod_H7
+#print axioms MinModulusGap.AH.typeA_three
+#print axioms MinModulusGap.AH.typeA_four
+#print axioms MinModulusGap.AH.typeA_five
+#print axioms MinModulusGap.AH.typeA_six
+#print axioms MinModulusGap.AH.typeA_seven

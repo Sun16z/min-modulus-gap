@@ -44,7 +44,7 @@ Advancing past our earlier $\frac{9}{8}$, $\frac{5}{4}$, $\frac{4}{3}$, and $\fr
 \[
 |G| \ge \frac{23}{16}\cdot 2^{n-1} = 1.4375\cdot 2^{n-1}
 \]
-for every non-elementary-$2$ finite abelian group ($n \ge 2$) and every cyclic group $\Z/N\Z$ ($n \ge 3$), capturing $87.5\%$ of the gap to the exact general-abelian ceiling $\frac{3}{2}\cdot 2^{n-1}$. We further prove arbitrary-difference small-order ceilings for any pair $g_r - g_s$ of order $3$, $4$, or $5$ ($\frac{3}{2}$, $\frac{3}{2}$, and $\frac{15}{8} > \frac{3}{2}$), together with a universal local subgroup packing theorem ($|H_I| < 2^{|I|+1} \Rightarrow |H_I|\cdot 2^{m-|I|} \le |G|$) and minimal counterexample structural restrictions. Second, we prove that $\frac{3}{2}\cdot 2^{n-1}$ is sharp via $\Z/3\Z \times (\Z/2\Z)^{n-2}$ and holds for all $n \ge 2$ with $2$-torsion quotient length $1 \le t \le 6$, establishing exact non-elementary-$2$ minimum orders $3, 6, 12, 24, 48$ ($n = 2..6$). Third, we establish matching cyclic upper bounds $N_{\min}(n) \le 2^n - 4$ ($n \ge 4$) and $N_{\min}(n) \le 2^n - 8$ ($n \ge 8$) and exact pure-kernel cyclic values $N_{\min}(n) = 6, 12, 28, 60$ ($n = 3..6$). Finally, we present an all-$m$ Fourier anti-correlation reduction, analyze remaining structural barriers past $\frac{45}{32}$ toward $\frac{23}{16}$, $\frac{3}{2}$, and $2$, and formulate two open conjectures.
+for every non-elementary-$2$ finite abelian group ($n \ge 2$) and every cyclic group $\Z/N\Z$ ($n \ge 3$), capturing $87.5\%$ of the gap to the exact general-abelian ceiling $\frac{3}{2}\cdot 2^{n-1}$. We further prove arbitrary-difference small-order ceilings for any pair $g_r - g_s$ of order $3$, $4$, or $5$ ($\frac{3}{2}$, $\frac{3}{2}$, and $\frac{15}{8} > \frac{3}{2}$), together with a universal local subgroup packing theorem ($|H_I| < 2^{|I|+1} \Rightarrow |H_I|\cdot 2^{m-|I|} \le |G|$) and minimal counterexample structural restrictions. Second, we prove that $\frac{3}{2}\cdot 2^{n-1}$ is sharp via $\Z/3\Z \times (\Z/2\Z)^{n-2}$ and holds for all $n \ge 2$ with $2$-torsion quotient length $1 \le t \le 7$, establishing exact non-elementary-$2$ minimum orders $3, 6, 12, 24, 48, 96$ ($n = 2..7$). Third, we establish matching cyclic upper bounds $N_{\min}(n) \le 2^n - 4$ ($n \ge 4$) and $N_{\min}(n) \le 2^n - 8$ ($n \ge 8$) and exact pure-kernel cyclic values $N_{\min}(n) = 6, 12, 28, 60, 124$ ($n = 3..7$). We prove a cyclic folding lemma, which gives $N \ge 248$ for $8$-sets containing a half-turn pair. We also propose an \emph{A-type conjecture}: valid sets with no half-turn pair need $N \ge 2^n - 2$ for even $n$ and $N \ge 2^n - 1$ for odd $n$. We prove it for $n \le 7$. Finally, we present an all-$m$ Fourier anti-correlation reduction, analyze remaining structural barriers past $\frac{45}{32}$ toward $\frac{23}{16}$, $\frac{3}{2}$, and $2$, and formulate two open conjectures.
 \end{abstract}
 
 \section{Introduction and Main Results}
@@ -138,7 +138,7 @@ Theorem~\ref{thm:fourier} (all-$m$ Fourier) & \texttt{fourier\_anticorrelation\_
 \bottomrule
 \end{tabular}%
 }
-\caption{Selected headline theorems and their kernel-verified Lean~4 declarations (156 audited declarations across 54 library targets).}
+\caption{Selected headline theorems and their kernel-verified Lean~4 declarations (169 audited declarations across 59 library targets).}
 \label{tab:map}
 \end{table}
 
@@ -254,6 +254,15 @@ Per-state Bollob\'as conditioning together with a universal No-Swap lemma closes
 
 \subsection{The cyclic case $n = 7$: $N_{\min}(7) = 124$}
 The non-elementary-$2$ bound gives $N \ge 96$ for every valid $7$-subset of $\Z/N\Z$. For $96 \le N \le 123$, we normalize a hypothetical valid set by an affine map $x \mapsto u(x - p)$ with $u$ a unit, and then sort it. If some difference is a unit, the set starts $0, 1, c$, where the third point $c$ is minimal over all affine maps that send two of its points to $0$ and $1$. Otherwise it starts $0, g$, where $g > 1$ is the least value of $\gcd(\text{difference}, N)$; this case uses the fact that every residue is a unit multiple of its $\gcd$ with $N$. A sorted depth-first search with bitset sumsets then prunes by hereditary invalidity, the canonical third point, and the minimal $\gcd$. Its soundness (\texttt{not\_isValidMod\_of\_checks}) is proved in Lean, and the $28$ searches (about $1.6\times 10^7$ nodes in $926$ theorems) are evaluated by the kernel with \texttt{decide +kernel}. Together with the construction at $2^7 - 4 = 124$, this gives \texttt{exact\_min\_modulus\_seven}.
+
+\subsection{Cyclic folding and the A-type conjecture}
+Call a valid set \emph{B-type} if two of its elements differ by $N/2$, and \emph{A-type} otherwise. Quotienting by the order-$2$ subgroup $\{0, N/2\}$ maps a valid $(n+1)$-subset of $\Z/N\Z$ of B-type to a valid $n$-subset of $\Z/(N/2)\Z$ (\texttt{cyclic\_fold}). Hence B-type sets have $N \ge 2N_{\min}(n)$, and $N_{\min}(7) = 124$ gives $N \ge 248$ for B-type $8$-sets (\texttt{eight\_half\_turn\_ge}). For A-type sets we propose:
+
+\begin{conjecture}[A-type conjecture]
+If $n \ge 3$ and $A \subseteq \Z/N\Z$ is a valid $n$-subset with no two elements differing by $N/2$, then $N \ge 2^n - 2$ for even $n$ and $N \ge 2^n - 1$ for odd $n$. Both bounds are attained.
+\end{conjecture}
+
+The bound exceeds $2^n - 2^{\lfloor \log_2 n \rfloor}$, so every extremal set for Conjecture~1 is B-type. The value is attained by $\{2^k - 1\}$ modulo $2^n - 1$ for odd $n$, and by $\{0, 1\} \cup \{2^{n-1} - 2^j : 1 \le j \le n-2\}$ modulo $2^n - 2$ for even $n$; we checked both families by computer for $3 \le n \le 11$. We prove the lower bound in Lean for $n = 3, \dots, 7$ (values $7, 14, 31, 62, 127$; \texttt{typeA\_three}--\texttt{typeA\_seven}) with kernel-checked half-turn-free searches. For $n = 8$, an exhaustive C search, which is not a proof, finds the minimum at $254$.
 
 \section{High-Multiplicity Packing, Fourier Reduction, and Barriers Past $\frac{45}{32}$}
 

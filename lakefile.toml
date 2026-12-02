@@ -1,7 +1,7 @@
 name = "min-modulus-gap"
 version = "0.1.0"
 keywords = ["math", "lean4", "additive-combinatorics", "fourier-analysis"]
-defaultTargets = ["MinModulusGap", "MinModulusGapDoubleCount", "MinModulusGapBollobas", "MinModulusGapConst", "MinModulusGapFiveFourths", "MinModulusGapFourThirds", "MinModulusGapElevenEighths", "MinModulusGapSubgroupPacking", "MinModulusGapFortyFiveThirtySeconds", "MinModulusGapTwentyThreeSixteenths", "MinModulusGapHighMult", "MinModulusGapN5", "MinModulusGapN6", "MinModulusGapUpper", "MinModulusGapT6", "MinModulusGapT7", "MinModulusGapC7"]
+defaultTargets = ["MinModulusGap", "MinModulusGapDoubleCount", "MinModulusGapBollobas", "MinModulusGapConst", "MinModulusGapFiveFourths", "MinModulusGapFourThirds", "MinModulusGapElevenEighths", "MinModulusGapSubgroupPacking", "MinModulusGapFortyFiveThirtySeconds", "MinModulusGapTwentyThreeSixteenths", "MinModulusGapHighMult", "MinModulusGapN5", "MinModulusGapN6", "MinModulusGapUpper", "MinModulusGapT6", "MinModulusGapT7", "MinModulusGapC7", "MinModulusGapFold", "MinModulusGapAH"]
 
 [leanOptions]
 pp.unicode.fun = true
@@ -175,3 +175,19 @@ globs = ["MinModulusGapC7Cert.*"]
 
 [[lean_lib]]
 name = "MinModulusGapC7"
+
+[[lean_lib]]
+name = "MinModulusGapFold"
+
+[[lean_lib]]
+name = "MinModulusGapAHDefs"
+
+[[lean_lib]]
+name = "MinModulusGapAHCore"
+
+[[lean_lib]]
+name = "MinModulusGapAHCert"
+globs = ["MinModulusGapAHCert.*"]
+
+[[lean_lib]]
+name = "MinModulusGapAH"

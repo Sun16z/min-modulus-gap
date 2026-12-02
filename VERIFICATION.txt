@@ -1,4 +1,4 @@
-=== Lake Build & Axiom Audit (v8.0.0; v7.0.0 sections below are unchanged) ===
+=== Lake Build & Axiom Audit (v9.0.0; earlier sections below are unchanged) ===
 Date: 2026-12-02T11:23:36Z
 Toolchain: leanprover/lean4:v4.37.0-rc1
 Mathlib: 8ec7bd8e5f837ab7e335374928e18341c4e9f385
@@ -257,7 +257,24 @@ ALL_DONE
 --- v8.0.0: full lake build ---
 Build completed successfully (18564 jobs).
 
---- lake env lean CheckAxioms.lean (156 declarations) ---
+--- v9.0.0: A-type certificate modules (built two at a time; peak RSS) ---
+MinModulusGapAHCert.T5N028 ok=1 peak=4.5GB
+MinModulusGapAHCert.T5N029 ok=1 peak=5.0GB
+MinModulusGapAHCert.T5N030 ok=1 peak=4.9GB
+MinModulusGapAHCert.T6N060 ok=1 peak=7.5GB
+MinModulusGapAHCert.T6N061 ok=1 peak=6.4GB
+MinModulusGapAHCert.H7N124 ok=1 peak=6.2GB
+MinModulusGapAHCert.H7N125 ok=1 peak=7.1GB
+MinModulusGapAHCert.H7N126 ok=1 peak=6.8GB
+AH OK
+ALL_DONE
+
+[exited with code 0]
+
+--- v9.0.0: full lake build ---
+Build completed successfully (18595 jobs).
+
+--- lake env lean CheckAxioms.lean (169 declarations) ---
 'MinModulusGap.level_drop' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MinModulusGap.layer_exit_sum_le' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MinModulusGap.erdos_moser_d_to_one' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -428,3 +445,16 @@ Build completed successfully (18564 jobs).
 'MinModulusGap.C7Core.not_isValidMod_of_checks' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MinModulusGap.cyclic_min_modulus_seven' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MinModulusGap.exact_min_modulus_seven' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.Fold.cyclic_fold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.Fold.cyclic_fold_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.Fold.eight_half_turn_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.Fold.four_half_turn_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.AHCore.normalizeH' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.AHCore.not_isValidMod_T5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.AHCore.not_isValidMod_T6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.AHCore.not_isValidMod_H7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.AH.typeA_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.AH.typeA_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.AH.typeA_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.AH.typeA_six' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinModulusGap.AH.typeA_seven' depends on axioms: [propext, Classical.choice, Quot.sound]
