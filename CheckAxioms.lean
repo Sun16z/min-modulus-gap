@@ -20,6 +20,7 @@ import MinModulusGapAH
 import MinModulusGapFoldObs
 import MinModulusGapMersenneLift
 import MinModulusGapTypeAStructure
+import MinModulusGapEvenBounds
 
 /-!
 # Transitive Axiom Audit for `MinModulusGap`
@@ -239,3 +240,16 @@ zero `Lean.ofReduceBool` (`native_decide`), and zero custom axioms.
 #print axioms MinModulusGap.TypeAStructure.even_modulus_cross_parity_disjoint
 #print axioms MinModulusGap.TypeAStructure.even_modulus_cross_parity_k_subset_disjoint
 #print axioms MinModulusGap.TypeAStructure.even_modulus_balanced_layer_inj
+#print axioms MinModulusGap.EvenBounds.delta_step_two
+#print axioms MinModulusGap.EvenBounds.valid_delta_card_ge_two_pow_pred
+#print axioms MinModulusGap.EvenBounds.valid_delta_card_ge_two_pow_pred_add_one
+#print axioms MinModulusGap.EvenBounds.even_modulus_cross_parity_card_bounds
+#print axioms MinModulusGap.EvenBounds.even_modulus_balanced_two_pow_sum_bound
+#print axioms MinModulusGap.EvenBounds.even_modulus_balanced_binom_bound
+#print axioms MinModulusGap.EvenBounds.even_modulus_balanced_central_binom_bound
+#print axioms MinModulusGap.EvenBounds.even_modulus_two_sigma_card_identity
+#print axioms MinModulusGap.EvenBounds.even_modulus_typeA_halfturn_card_ge_two
+#print axioms MinModulusGap.EvenBounds.even_modulus_typeA_halfturn_two_layer_bollobas
+#print axioms MinModulusGap.EvenBounds.even_modulus_typeA_halfturn_two_layer_01_density
+#print axioms MinModulusGap.EvenBounds.even_modulus_typeA_halfturn_layer0_density
+#print axioms MinModulusGap.EvenBounds.even_modulus_typeA_halfturn_pair20_rigidity
