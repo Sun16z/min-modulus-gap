@@ -19,6 +19,7 @@ import MinModulusGapFold
 import MinModulusGapAH
 import MinModulusGapFoldObs
 import MinModulusGapMersenneLift
+import MinModulusGapTypeAStructure
 
 /-!
 # Transitive Axiom Audit for `MinModulusGap`
@@ -220,3 +221,21 @@ zero `Lean.ofReduceBool` (`native_decide`), and zero custom axioms.
 #print axioms MinModulusGap.MersenneLift.mersenne_step0_to_step1_affine
 #print axioms MinModulusGap.MersenneLift.iterated_valid_lift_affine_canonical
 #print axioms MinModulusGap.MersenneLift.mersenne_no_overfold
+#print axioms MinModulusGap.TypeAStructure.order3_doubling_mem_quotient_imp
+#print axioms MinModulusGap.TypeAStructure.order3_at_most_one_doubling_hit
+#print axioms MinModulusGap.TypeAStructure.order3_no_two_torsion_diff_super_ceiling
+#print axioms MinModulusGap.TypeAStructure.even_modulus_valid_parity_decomposition
+#print axioms MinModulusGap.TypeAStructure.even_modulus_valid_same_parity_super_bound
+#print axioms MinModulusGap.TypeAStructure.even_modulus_valid_unbalanced_reduction
+#print axioms MinModulusGap.TypeAStructure.even_modulus_valid_unbalanced_from_prev_bound
+#print axioms MinModulusGap.TypeAStructure.even_modulus_parity_decomposition
+#print axioms MinModulusGap.TypeAStructure.even_modulus_same_parity_super_bound
+#print axioms MinModulusGap.TypeAStructure.even_modulus_unbalanced_parity_reduction
+#print axioms MinModulusGap.TypeAStructure.even_modulus_unbalanced_parity_from_prev_bound
+#print axioms MinModulusGap.TypeAStructure.doubling_hit_card_bound
+#print axioms MinModulusGap.TypeAStructure.doubling_edge_weight_nonincreasing
+#print axioms MinModulusGap.TypeAStructure.even_modulus_odd_diff_no_order3
+#print axioms MinModulusGap.TypeAStructure.even_modulus_even_M_odd_diff_no_order2
+#print axioms MinModulusGap.TypeAStructure.even_modulus_cross_parity_disjoint
+#print axioms MinModulusGap.TypeAStructure.even_modulus_cross_parity_k_subset_disjoint
+#print axioms MinModulusGap.TypeAStructure.even_modulus_balanced_layer_inj
