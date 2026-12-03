@@ -17,6 +17,8 @@ import MinModulusGapT7
 import MinModulusGapC7
 import MinModulusGapFold
 import MinModulusGapAH
+import MinModulusGapFoldObs
+import MinModulusGapMersenneLift
 
 /-!
 # Transitive Axiom Audit for `MinModulusGap`
@@ -196,3 +198,25 @@ zero `Lean.ofReduceBool` (`native_decide`), and zero custom axioms.
 #print axioms MinModulusGap.AH.typeA_five
 #print axioms MinModulusGap.AH.typeA_six
 #print axioms MinModulusGap.AH.typeA_seven
+#print axioms MinModulusGap.FoldObs.mersenne_coin_rigidity
+#print axioms MinModulusGap.FoldObs.binary_tuple_valid
+#print axioms MinModulusGap.FoldObs.odd_candidate_valid
+#print axioms MinModulusGap.FoldObs.mersenne_construction
+#print axioms MinModulusGap.FoldObs.crt_tuple_valid
+#print axioms MinModulusGap.FoldObs.even_candidate_valid
+#print axioms MinModulusGap.FoldObs.even_candidate_no_half_turn
+#print axioms MinModulusGap.FoldObs.even_construction
+#print axioms MinModulusGap.FoldObs.even_gap_only_at_endpoint
+#print axioms MinModulusGap.FoldObs.graded_interval_endpoint
+#print axioms MinModulusGap.FoldObs.four_point_doubling_obstruction
+#print axioms MinModulusGap.FoldObs.zmod_four_point_doubling_obstruction
+#print axioms MinModulusGap.FoldObs.crtEvenSet_no_lift
+#print axioms MinModulusGap.FoldObs.even_construction_no_lift
+#print axioms MinModulusGap.FoldObs.even_construction_affine_no_lift
+#print axioms MinModulusGap.FoldObs.canonical_binary_not_valid_of_lt_two_pow
+#print axioms MinModulusGap.FoldObs.canonical_binary_shifted_not_valid_of_lt_two_pow
+#print axioms MinModulusGap.FoldObs.mersenne_one_step_lift_rigid
+#print axioms MinModulusGap.MersenneLift.canonical_binary_step_rigid
+#print axioms MinModulusGap.MersenneLift.mersenne_step0_to_step1_affine
+#print axioms MinModulusGap.MersenneLift.iterated_valid_lift_affine_canonical
+#print axioms MinModulusGap.MersenneLift.mersenne_no_overfold
