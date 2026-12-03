@@ -1201,6 +1201,632 @@ theorem even_modulus_typeA_halfturn_pair20_rigidity (hM : 0 < M)
     · intro hq; exact hsat 2 (Finset.mem_union_left _ hA₀) q (Finset.mem_union_left _ hq)
     · rintro rfl; exact hA₀
 
+private lemma choose_diff_two_le_quarter_aux : ∀ k : ℕ, 4 * Nat.choose (2 * k + 2) k ≤ 2 ^ (2 * k + 2) := by
+  intro k
+  induction k with
+  | zero => decide
+  | succ k ih =>
+    have hstep : (k + 1) * (k + 3) * Nat.choose (2 * (k + 1) + 2) (k + 1) =
+        2 * (k + 2) * (2 * k + 3) * Nat.choose (2 * k + 2) k := by
+      have h1 : (k + 1) * Nat.choose (2 * k + 2) (k + 1) = (k + 2) * Nat.choose (2 * k + 2) k := by
+        have := Nat.choose_succ_right_eq (2 * k + 2) k
+        have hsub : 2 * k + 2 - k = k + 2 := by omega
+        rw [hsub] at this; linarith
+      have h2 : Nat.choose (2 * k + 3) (k + 1) = Nat.choose (2 * k + 2) k + Nat.choose (2 * k + 2) (k + 1) := by
+        rw [Nat.choose_succ_succ]
+      have h5 : Nat.choose (2 * (k + 1) + 2) (k + 1) =
+          Nat.choose (2 * k + 3) k + Nat.choose (2 * k + 3) (k + 1) := by
+        rw [show 2 * (k + 1) + 2 = (2 * k + 3) + 1 by omega, Nat.choose_succ_succ]
+      have h6 : (k + 1) * Nat.choose (2 * k + 3) (k + 1) = (k + 3) * Nat.choose (2 * k + 3) k := by
+        have := Nat.choose_succ_right_eq (2 * k + 3) k
+        have hsub : 2 * k + 3 - k = k + 3 := by omega
+        rw [hsub] at this; linarith
+      have h7 : (k + 1) * Nat.choose (2 * k + 3) (k + 1) = (2 * k + 3) * Nat.choose (2 * k + 2) k := by
+        nlinarith
+      calc (k + 1) * (k + 3) * Nat.choose (2 * (k + 1) + 2) (k + 1)
+          = (k + 1) * ((k + 3) * Nat.choose (2 * k + 3) k) +
+            (k + 3) * ((k + 1) * Nat.choose (2 * k + 3) (k + 1)) := by rw [h5]; ring
+        _ = (k + 1) * ((k + 1) * Nat.choose (2 * k + 3) (k + 1)) +
+            (k + 3) * ((k + 1) * Nat.choose (2 * k + 3) (k + 1)) := by rw [← h6]
+        _ = 2 * (k + 2) * ((k + 1) * Nat.choose (2 * k + 3) (k + 1)) := by ring
+        _ = 2 * (k + 2) * (2 * k + 3) * Nat.choose (2 * k + 2) k := by rw [h7]; ring
+    have hpow : 2 ^ (2 * (k + 1) + 2) = 4 * 2 ^ (2 * k + 2) := by
+      rw [show 2 * (k + 1) + 2 = (2 * k + 2) + 2 by omega, pow_add]; ring
+    have hcoeff : 2 * (k + 2) * (2 * k + 3) ≤ 4 * ((k + 1) * (k + 3)) := by nlinarith
+    have hmul : (k + 1) * (k + 3) * (4 * Nat.choose (2 * (k + 1) + 2) (k + 1)) ≤
+        (k + 1) * (k + 3) * 2 ^ (2 * (k + 1) + 2) := by
+      calc (k + 1) * (k + 3) * (4 * Nat.choose (2 * (k + 1) + 2) (k + 1))
+          = 4 * ((k + 1) * (k + 3) * Nat.choose (2 * (k + 1) + 2) (k + 1)) := by ring
+        _ = 2 * (k + 2) * (2 * k + 3) * (4 * Nat.choose (2 * k + 2) k) := by rw [hstep]; ring
+        _ ≤ 4 * ((k + 1) * (k + 3)) * 2 ^ (2 * k + 2) := Nat.mul_le_mul hcoeff ih
+        _ = (k + 1) * (k + 3) * 2 ^ (2 * (k + 1) + 2) := by rw [hpow]; ring
+    exact Nat.le_of_mul_le_mul_left hmul (by positivity)
+
+private lemma choose_le_of_le_half (n : ℕ) : ∀ j k : ℕ, j ≤ k → 2 * k ≤ n →
+    Nat.choose n j ≤ Nat.choose n k := by
+  intro j k hjk hk
+  induction hjk with
+  | refl => exact le_rfl
+  | @step m hjm ih =>
+    have h1 := ih (by omega)
+    have h2 : Nat.choose n m ≤ Nat.choose n (m + 1) := by
+      have heq := Nat.choose_succ_right_eq n m
+      have hle : m + 1 ≤ n - m := by omega
+      have hmul : Nat.choose n m * (m + 1) ≤ Nat.choose n m * (n - m) :=
+        Nat.mul_le_mul_left _ hle
+      rw [← heq] at hmul
+      exact Nat.le_of_mul_le_mul_right hmul (by omega)
+    exact le_trans h1 h2
+
+private lemma choose_le_quarter_pow_of_diff_ge_two (a b : ℕ) (h : b + 2 ≤ a) :
+    4 * Nat.choose (a + b) a ≤ 2 ^ (a + b) := by
+  have hsym : Nat.choose (a + b) a = Nat.choose (a + b) b := by
+    have := Nat.choose_symm (Nat.le_add_right a b)
+    have hsub : a + b - a = b := by omega
+    rw [hsub] at this; exact this.symm
+  rw [hsym]
+  rcases Nat.even_or_odd (a + b) with ⟨s, hs⟩ | ⟨s, hs⟩
+  · have h2s : a + b = 2 * s := by omega
+    have hs1 : 1 ≤ s := by omega
+    rw [h2s]
+    have hle : Nat.choose (2 * s) b ≤ Nat.choose (2 * s) (s - 1) :=
+      choose_le_of_le_half (2 * s) b (s - 1) (by omega) (by omega)
+    have hq := choose_diff_two_le_quarter_aux (s - 1)
+    rw [show 2 * (s - 1) + 2 = 2 * s by omega] at hq
+    omega
+  · have h2s : a + b = 2 * s + 1 := by omega
+    have hs1 : 1 ≤ s := by omega
+    rw [h2s]
+    have hle : Nat.choose (2 * s + 1) b ≤ Nat.choose (2 * s + 1) (s - 1) :=
+      choose_le_of_le_half (2 * s + 1) b (s - 1) (by omega) (by omega)
+    have hq := choose_diff_two_le_quarter_aux (s - 1)
+    rw [show 2 * (s - 1) + 2 = 2 * s by omega] at hq
+    have hpow : 2 ^ (2 * s + 1) = 2 * 2 ^ (2 * s) := by rw [pow_succ]; ring
+    rcases eq_or_lt_of_le hs1 with rfl | hs2
+    · have hb0 : b = 0 := by omega
+      subst hb0; decide
+    · have hpas : Nat.choose (2 * s + 1) (s - 1) =
+          Nat.choose (2 * s) (s - 2) + Nat.choose (2 * s) (s - 1) := by
+        obtain ⟨t, ht⟩ : ∃ t, s - 1 = t + 1 := ⟨s - 2, by omega⟩
+        rw [ht, Nat.choose_succ_succ]
+        have : s - 2 = t := by omega
+        rw [this]
+      have hmon : Nat.choose (2 * s) (s - 2) ≤ Nat.choose (2 * s) (s - 1) :=
+        choose_le_of_le_half (2 * s) (s - 2) (s - 1) (by omega) (by omega)
+      omega
+
+/-- **High-Layer Two-Layer Half-Turn Density Bound (`≤ 1/4` for all `d ≥ 2`)**:
+Unconditionally (even without `NoTwoTorsionDiff`), for every `M > 0`, every valid tuple
+`g : Fin (m + 1) → ZMod (2 * M)`, and every `d : ℤ` with `2 ≤ d`:
+`4 * |{S : ∃ T, (|T| - |S| ∈ {d, d + 1}) ∧ ssum g S + M = ssum g T}| ≤ 2^m`. -/
+theorem even_modulus_halfturn_two_layer_ge2_density (hM : 0 < M)
+    (g : Fin (m + 1) → ZMod (2 * M)) (hg : ValidTuple g) (d : ℤ) (hd : 2 ≤ d) :
+    4 * (Finset.univ.filter fun S : Finset (Fin m) =>
+      ∃ T : Finset (Fin m),
+        ((T.card : ℤ) - (S.card : ℤ) = d ∨ (T.card : ℤ) - (S.card : ℤ) = d + 1) ∧
+        ssum g S + (M : ZMod (2 * M)) = ssum g T).card ≤
+    2 ^ m := by
+  classical
+  set Hd := Finset.univ.filter fun S : Finset (Fin m) =>
+    ∃ T : Finset (Fin m),
+      ((T.card : ℤ) - (S.card : ℤ) = d ∨ (T.card : ℤ) - (S.card : ℤ) = d + 1) ∧
+      ssum g S + (M : ZMod (2 * M)) = ssum g T
+  set Fd := HalfTurnDiffPairs g d ∪ HalfTurnDiffPairs g (d + 1)
+  have hcov : Hd ⊆ Fd.biUnion fun p => Finset.univ.filter fun S : Finset (Fin m) =>
+      p.2 ⊆ S ∧ Disjoint p.1 S := by
+    intro S hS
+    obtain ⟨T, hSTc, hSTeq⟩ := (Finset.mem_filter.mp hS).2
+    refine Finset.mem_biUnion.mpr ⟨(T \ S, S \ T), ?_, ?_⟩
+    · have hdisj : Disjoint (T \ S) (S \ T) :=
+        Finset.disjoint_left.mpr fun z h1 h2 => (Finset.mem_sdiff.mp h1).2 (Finset.mem_sdiff.mp h2).1
+      have hss : ssum g (T \ S) - ssum g (S \ T) = (M : ZMod (2 * M)) := by
+        have hT : ssum g T = ssum g (T ∩ S) + ssum g (T \ S) := by
+          unfold ssum
+          rw [← Finset.sum_union (Finset.disjoint_left.mpr fun z h1 h2 =>
+            (Finset.mem_sdiff.mp h2).2 (Finset.mem_inter.mp h1).2),
+            show (T ∩ S) ∪ (T \ S) = T by ext z; simp]
+        have hS' : ssum g S = ssum g (T ∩ S) + ssum g (S \ T) := by
+          unfold ssum
+          rw [Finset.inter_comm, ← Finset.sum_union (Finset.disjoint_left.mpr fun z h1 h2 =>
+            (Finset.mem_sdiff.mp h2).2 (Finset.mem_inter.mp h1).2),
+            show (S ∩ T) ∪ (S \ T) = S by ext z; simp]
+        linear_combination hT.symm + hS' - hSTeq
+      have h1 := Finset.card_sdiff_add_card_inter T S
+      have h2 := Finset.card_sdiff_add_card_inter S T
+      rw [Finset.inter_comm] at h2
+      rcases hSTc with hEq | hSucc
+      · refine Finset.mem_union_left _ (Finset.mem_filter.mpr
+          ⟨Finset.mem_product.mpr ⟨Finset.mem_univ _, Finset.mem_univ _⟩, hdisj, hss, ?_⟩)
+        dsimp only; omega
+      · refine Finset.mem_union_right _ (Finset.mem_filter.mpr
+          ⟨Finset.mem_product.mpr ⟨Finset.mem_univ _, Finset.mem_univ _⟩, hdisj, hss, ?_⟩)
+        dsimp only; omega
+    · refine Finset.mem_filter.mpr ⟨Finset.mem_univ S, Finset.sdiff_subset,
+        Finset.disjoint_left.mpr fun z h1 h2 => (Finset.mem_sdiff.mp h1).2 h2⟩
+  have hsubcube : ∀ p ∈ Fd,
+      (Finset.univ.filter fun S : Finset (Fin m) => p.2 ⊆ S ∧ Disjoint p.1 S).card =
+      2 ^ (m - p.1.card - p.2.card) := by
+    intro p hp
+    have hD : Disjoint p.1 p.2 := by
+      rcases Finset.mem_union.mp hp with h | h <;> exact (Finset.mem_filter.mp h).2.1
+    let R := Finset.univ \ (p.1 ∪ p.2)
+    have hRc : R.card = m - p.1.card - p.2.card := by
+      rw [Finset.card_sdiff_of_subset (Finset.subset_univ _), Finset.card_union_of_disjoint hD,
+        Finset.card_univ, Fintype.card_fin]
+      omega
+    rw [← hRc, ← Finset.card_powerset R]
+    refine Finset.card_bij (fun S _ => S \ p.2) ?_ ?_ ?_
+    · intro S hS
+      have ⟨h2S, h1S⟩ := (Finset.mem_filter.mp hS).2
+      rw [Finset.mem_powerset]
+      intro z hz
+      have ⟨hzS, hzp2⟩ := Finset.mem_sdiff.mp hz
+      refine Finset.mem_sdiff.mpr ⟨Finset.mem_univ z, ?_⟩
+      rw [Finset.mem_union]; rintro (h1 | h2)
+      · exact Finset.disjoint_left.mp h1S h1 hzS
+      · exact hzp2 h2
+    · intro S₁ h1 S₂ h2 heq
+      rw [← Finset.sdiff_union_of_subset (Finset.mem_filter.mp h1).2.1,
+          ← Finset.sdiff_union_of_subset (Finset.mem_filter.mp h2).2.1, heq]
+    · intro Q hQ
+      have hQR : Q ⊆ R := Finset.mem_powerset.mp hQ
+      refine ⟨Q ∪ p.2, Finset.mem_filter.mpr ⟨Finset.mem_univ _, Finset.subset_union_right,
+        Finset.disjoint_union_right.mpr ⟨Finset.disjoint_left.mpr fun z hz1 hzQ =>
+          (Finset.mem_sdiff.mp (hQR hzQ)).2 (Finset.mem_union_left _ hz1), hD⟩⟩, ?_⟩
+      exact Finset.union_sdiff_cancel_right (Finset.disjoint_left.mpr fun z hzQ hz2 =>
+        (Finset.mem_sdiff.mp (hQR hzQ)).2 (Finset.mem_union_right _ hz2))
+  have hHd_le : (Hd.card : ℝ) ≤ ∑ p ∈ Fd, (2 : ℝ) ^ (m - p.1.card - p.2.card) := by
+    have hnat : Hd.card ≤ ∑ p ∈ Fd, 2 ^ (m - p.1.card - p.2.card) := by
+      calc Hd.card ≤ (Fd.biUnion fun p => Finset.univ.filter fun S : Finset (Fin m) =>
+            p.2 ⊆ S ∧ Disjoint p.1 S).card := Finset.card_le_card hcov
+        _ ≤ ∑ p ∈ Fd, (Finset.univ.filter fun S : Finset (Fin m) => p.2 ⊆ S ∧ Disjoint p.1 S).card :=
+            Finset.card_biUnion_le
+        _ = ∑ p ∈ Fd, 2 ^ (m - p.1.card - p.2.card) := Finset.sum_congr rfl hsubcube
+    exact_mod_cast hnat
+  have hbold : ∑ p ∈ Fd, (1 : ℝ) / (Nat.choose (p.1.card + p.2.card) p.1.card : ℝ) ≤ 1 :=
+    even_modulus_typeA_halfturn_two_layer_bollobas hM g hg d
+  have hsum_le : ∑ p ∈ Fd, (2 : ℝ) ^ (m - p.1.card - p.2.card) ≤
+      (1 / 4 : ℝ) * (2 : ℝ) ^ m * ∑ p ∈ Fd, (1 : ℝ) / (Nat.choose (p.1.card + p.2.card) p.1.card : ℝ) := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_le_sum fun p hp => ?_
+    have hD : Disjoint p.1 p.2 := by
+      rcases Finset.mem_union.mp hp with h | h <;> exact (Finset.mem_filter.mp h).2.1
+    have hdiff_ge2 : p.2.card + 2 ≤ p.1.card := by
+      rcases Finset.mem_union.mp hp with h | h
+      · have := (Finset.mem_filter.mp h).2.2.2; omega
+      · have := (Finset.mem_filter.mp h).2.2.2; omega
+    have hch : (4 : ℝ) * (Nat.choose (p.1.card + p.2.card) p.1.card : ℝ) ≤
+        (2 : ℝ) ^ (p.1.card + p.2.card) := by
+      exact_mod_cast choose_le_quarter_pow_of_diff_ge_two p.1.card p.2.card hdiff_ge2
+    have hpm : p.1.card + p.2.card ≤ m := by
+      have hc := Finset.card_le_univ (p.1 ∪ p.2)
+      rw [Finset.card_union_of_disjoint hD, Fintype.card_fin] at hc; exact hc
+    have hpow : (2 : ℝ) ^ m = (2 : ℝ) ^ (m - p.1.card - p.2.card) * (2 : ℝ) ^ (p.1.card + p.2.card) := by
+      rw [← pow_add]; congr 1; omega
+    have hch_pos : (0 : ℝ) < (Nat.choose (p.1.card + p.2.card) p.1.card : ℝ) := by
+      exact_mod_cast Nat.choose_pos (Nat.le_add_right _ _)
+    rw [mul_one_div, le_div_iff₀ hch_pos, hpow]
+    nlinarith [show (0 : ℝ) ≤ (2 : ℝ) ^ (m - p.1.card - p.2.card) by positivity]
+  have hR : (4 : ℝ) * (Hd.card : ℝ) ≤ (2 : ℝ) ^ m := by
+    have h2m : (0 : ℝ) ≤ (2 : ℝ) ^ m := by positivity
+    nlinarith
+  exact_mod_cast hR
+
+private lemma halfturn_layer_symm_card (_hM : 0 < M)
+    (g : Fin (m + 1) → ZMod (2 * M)) (hg : ValidTuple g) (d : ℤ) :
+    (Finset.univ.filter fun S : Finset (Fin m) =>
+      ∃ T : Finset (Fin m),
+        ((T.card : ℤ) - (S.card : ℤ) = d ∨ (T.card : ℤ) - (S.card : ℤ) = d + 1) ∧
+        ssum g S + (M : ZMod (2 * M)) = ssum g T).card =
+    (Finset.univ.filter fun S : Finset (Fin m) =>
+      ∃ T : Finset (Fin m),
+        ((T.card : ℤ) - (S.card : ℤ) = -d - 1 ∨ (T.card : ℤ) - (S.card : ℤ) = -d) ∧
+        ssum g S + (M : ZMod (2 * M)) = ssum g T).card := by
+  classical
+  have hM2 : (M : ZMod (2 * M)) + (M : ZMod (2 * M)) = 0 := by
+    have : ((2 * M : ℕ) : ZMod (2 * M)) = 0 := ZMod.natCast_self (2 * M)
+    push_cast at this; linear_combination this
+  refine Finset.card_bij
+    (fun S hS => Classical.choose (Finset.mem_filter.mp hS).2) ?_ ?_ ?_
+  · intro S hS
+    have hspec := Classical.choose_spec (Finset.mem_filter.mp hS).2
+    refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, S, ?_, ?_⟩
+    · rcases hspec.1 with h | h
+      · exact Or.inr (by omega)
+      · exact Or.inl (by omega)
+    · linear_combination -hspec.2 + hM2
+  · intro S₁ h1 S₂ h2 heq
+    have h1s := Classical.choose_spec (Finset.mem_filter.mp h1).2
+    have h2s := Classical.choose_spec (Finset.mem_filter.mp h2).2
+    have hss : ssum g S₁ = ssum g S₂ := by
+      have : ssum g S₁ + (M : ZMod (2 * M)) = ssum g S₂ + (M : ZMod (2 * M)) := by
+        rw [h1s.2, heq, ← h2s.2]
+      linear_combination this
+    exact ssum_injective g hg hss
+  · intro T hT
+    obtain ⟨S, hSTc, hSTeq⟩ := (Finset.mem_filter.mp hT).2
+    have hSin : S ∈ Finset.univ.filter fun S' : Finset (Fin m) =>
+        ∃ T' : Finset (Fin m),
+          ((T'.card : ℤ) - (S'.card : ℤ) = d ∨ (T'.card : ℤ) - (S'.card : ℤ) = d + 1) ∧
+          ssum g S' + (M : ZMod (2 * M)) = ssum g T' := by
+      refine Finset.mem_filter.mpr ⟨Finset.mem_univ S, T, ?_, by linear_combination -hSTeq + hM2⟩
+      rcases hSTc with h | h
+      · exact Or.inr (by omega)
+      · exact Or.inl (by omega)
+    refine ⟨S, hSin, ?_⟩
+    have hspec := Classical.choose_spec (Finset.mem_filter.mp hSin).2
+    exact ssum_injective g hg (by linear_combination -hspec.2 - hSTeq + hM2)
+
+/-- **Two-Layer `{-1, 0}` Type-A Half-Turn Density Bound (`≤ 3/8`)**:
+Symmetry counterpart to `even_modulus_typeA_halfturn_two_layer_01_density`. -/
+theorem even_modulus_typeA_halfturn_two_layer_neg10_density (hM : 0 < M)
+    (g : Fin (m + 1) → ZMod (2 * M)) (hg : ValidTuple g)
+    (hno2 : ∀ r s : Fin (m + 1), r ≠ s → 2 • (g r - g s) ≠ 0) :
+    8 * (Finset.univ.filter fun S : Finset (Fin m) =>
+      ∃ T : Finset (Fin m), (S.card = T.card ∨ S.card = T.card + 1) ∧
+        ssum g S + (M : ZMod (2 * M)) = ssum g T).card ≤
+    3 * 2 ^ m := by
+  classical
+  have h1 : (Finset.univ.filter fun S : Finset (Fin m) =>
+      ∃ T : Finset (Fin m), (S.card = T.card ∨ S.card = T.card + 1) ∧
+        ssum g S + (M : ZMod (2 * M)) = ssum g T) =
+    (Finset.univ.filter fun S : Finset (Fin m) =>
+      ∃ T : Finset (Fin m),
+        ((T.card : ℤ) - (S.card : ℤ) = -1 ∨ (T.card : ℤ) - (S.card : ℤ) = 0) ∧
+        ssum g S + (M : ZMod (2 * M)) = ssum g T) := by
+    ext S; simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    constructor <;> rintro ⟨T, h, heq⟩ <;> exact ⟨T, by omega, heq⟩
+  have h2 : (Finset.univ.filter fun S : Finset (Fin m) =>
+      ∃ T : Finset (Fin m), (T.card = S.card ∨ T.card = S.card + 1) ∧
+        ssum g S + (M : ZMod (2 * M)) = ssum g T) =
+    (Finset.univ.filter fun S : Finset (Fin m) =>
+      ∃ T : Finset (Fin m),
+        ((T.card : ℤ) - (S.card : ℤ) = 0 ∨ (T.card : ℤ) - (S.card : ℤ) = 0 + 1) ∧
+        ssum g S + (M : ZMod (2 * M)) = ssum g T) := by
+    ext S; simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    constructor <;> rintro ⟨T, h, heq⟩ <;> exact ⟨T, by omega, heq⟩
+  rw [h1]
+  have hsym := halfturn_layer_symm_card hM g hg 0
+  have h01 := even_modulus_typeA_halfturn_two_layer_01_density hM g hg hno2
+  rw [h2] at h01
+  simpa using hsym ▸ h01
+
+/-- **Negative High-Layer Two-Layer Half-Turn Density Bound (`≤ 1/4` for all `d ≤ -3`)**:
+Symmetry counterpart to `even_modulus_halfturn_two_layer_ge2_density`. -/
+theorem even_modulus_halfturn_two_layer_le_neg3_density (hM : 0 < M)
+    (g : Fin (m + 1) → ZMod (2 * M)) (hg : ValidTuple g) (d : ℤ) (hd : d ≤ -3) :
+    4 * (Finset.univ.filter fun S : Finset (Fin m) =>
+      ∃ T : Finset (Fin m),
+        ((T.card : ℤ) - (S.card : ℤ) = d ∨ (T.card : ℤ) - (S.card : ℤ) = d + 1) ∧
+        ssum g S + (M : ZMod (2 * M)) = ssum g T).card ≤
+    2 ^ m := by
+  have hsym := halfturn_layer_symm_card hM g hg (-d - 1)
+  have hpos := even_modulus_halfturn_two_layer_ge2_density hM g hg (-d - 1) (by omega)
+  have heq : (Finset.univ.filter fun S : Finset (Fin m) =>
+      ∃ T : Finset (Fin m),
+        ((T.card : ℤ) - (S.card : ℤ) = d ∨ (T.card : ℤ) - (S.card : ℤ) = d + 1) ∧
+        ssum g S + (M : ZMod (2 * M)) = ssum g T) =
+    (Finset.univ.filter fun S : Finset (Fin m) =>
+      ∃ T : Finset (Fin m),
+        ((T.card : ℤ) - (S.card : ℤ) = -(-d - 1) - 1 ∨ (T.card : ℤ) - (S.card : ℤ) = -(-d - 1)) ∧
+        ssum g S + (M : ZMod (2 * M)) = ssum g T) := by
+    ext S; simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    constructor <;> rintro ⟨T, h, heq⟩ <;> exact ⟨T, by omega, heq⟩
+  rw [heq, ← hsym]
+  exact hpos
+
 end TypeAHalfTurnBollobas
+
+section EvenSubgroupUnionIdentity
+
+variable {m M : ℕ}
+
+/-- Doubling-hit subsets `D(g) = {S ⊆ Fin m : ∃ T, 2 • ssum g S = ssum g T}`. -/
+def DoublingHitSubsets (g : Fin (m + 1) → ZMod (2 * M)) : Finset (Finset (Fin m)) :=
+  Finset.univ.filter fun S => ∃ T : Finset (Fin m), 2 • ssum g S = ssum g T
+
+/-- Even subset sums `Σ_even(g) = {ssum g S : (ssum g S).val % 2 = 0}`. -/
+def EvenSigma (g : Fin (m + 1) → ZMod (2 * M)) : Finset (ZMod (2 * M)) :=
+  (Finset.univ.filter fun S : Finset (Fin m) => (ssum g S).val % 2 = 0).image (ssum g)
+
+/-- Doubled subset-sum image `2 • Σ(g) = {2 • ssum g S : S ⊆ Fin m}`. -/
+def TwoSigma (g : Fin (m + 1) → ZMod (2 * M)) : Finset (ZMod (2 * M)) :=
+  Finset.univ.image fun S : Finset (Fin m) => 2 • ssum g S
+
+private lemma zmod_two_mul_add_val_mod_two (hM : 0 < M) (x y : ZMod (2 * M)) :
+    (x + y).val % 2 = (x.val + y.val) % 2 := by
+  have : NeZero (2 * M) := ⟨by omega⟩
+  rw [ZMod.val_add]
+  exact Nat.mod_mod_of_dvd (x.val + y.val) ⟨M, rfl⟩
+
+private lemma zmod_two_smul_val_mod_two (hM : 0 < M) (x : ZMod (2 * M)) :
+    (2 • x).val % 2 = 0 := by
+  have : NeZero (2 * M) := ⟨by omega⟩
+  rw [two_nsmul, zmod_two_mul_add_val_mod_two hM]
+  omega
+
+private lemma even_subgroup_card_le_M (hM : 0 < M) (X : Finset (ZMod (2 * M)))
+    (hX : ∀ x ∈ X, x.val % 2 = 0) : X.card ≤ M := by
+  have : NeZero (2 * M) := ⟨by omega⟩
+  have hsub : X ⊆ (Finset.range M).image (fun k : ℕ => ((2 * k : ℕ) : ZMod (2 * M))) := by
+    intro y hy
+    have h2v := hX y hy
+    have hlt : y.val / 2 < M := by have := ZMod.val_lt y; omega
+    refine Finset.mem_image.mpr ⟨y.val / 2, Finset.mem_range.mpr hlt, ?_⟩
+    have h2 : 2 * (y.val / 2) = y.val := by omega
+    rw [h2, ZMod.natCast_zmod_val]
+  calc X.card ≤ ((Finset.range M).image (fun k : ℕ => ((2 * k : ℕ) : ZMod (2 * M)))).card :=
+        Finset.card_le_card hsub
+    _ ≤ (Finset.range M).card := Finset.card_image_le
+    _ = M := Finset.card_range M
+
+/-- **Exact Parity Balance of Subset Sums in `ZMod (2 * M)`**:
+Whenever `g : Fin (m + 1) → ZMod (2 * M)` has at least one odd difference `diff g i₀`,
+exactly half of all subset sums are even and half are odd:
+`2 * #{S : (ssum g S).val % 2 = 0} = 2^m` and `2 * #{S : (ssum g S).val % 2 = 1} = 2^m`. -/
+theorem even_modulus_even_odd_subset_sum_balanced (hM : 0 < M)
+    (g : Fin (m + 1) → ZMod (2 * M))
+    (hodd : ∃ i₀ : Fin m, (diff g i₀).val % 2 = 1) :
+    2 * (Finset.univ.filter fun S : Finset (Fin m) => (ssum g S).val % 2 = 0).card = 2 ^ m ∧
+    2 * (Finset.univ.filter fun S : Finset (Fin m) => (ssum g S).val % 2 = 1).card = 2 ^ m := by
+  classical
+  obtain ⟨i₀, hi₀⟩ := hodd
+  set ESub := Finset.univ.filter fun S : Finset (Fin m) => (ssum g S).val % 2 = 0
+  set OSub := Finset.univ.filter fun S : Finset (Fin m) => (ssum g S).val % 2 = 1
+  let toggle : Finset (Fin m) → Finset (Fin m) := fun S =>
+    if i₀ ∈ S then S.erase i₀ else insert i₀ S
+  have hinv : ∀ S : Finset (Fin m), toggle (toggle S) = S := by
+    intro S; dsimp only [toggle]
+    by_cases h : i₀ ∈ S
+    · simp [h, Finset.insert_erase h]
+    · simp [h, Finset.erase_insert h]
+  have hflip : ∀ S : Finset (Fin m), (ssum g (toggle S)).val % 2 = 1 - (ssum g S).val % 2 := by
+    intro S; dsimp only [toggle]
+    by_cases h : i₀ ∈ S
+    · simp only [h, ↓reduceIte]
+      have hsp : ssum g S = diff g i₀ + ssum g (S.erase i₀) := by
+        unfold ssum; rw [← Finset.add_sum_erase _ _ h]
+      have hmod := zmod_two_mul_add_val_mod_two hM (diff g i₀) (ssum g (S.erase i₀))
+      rw [← hsp] at hmod
+      omega
+    · simp only [h, ↓reduceIte]
+      have hsp : ssum g (insert i₀ S) = diff g i₀ + ssum g S := by
+        unfold ssum; rw [Finset.sum_insert h]
+      have hmod := zmod_two_mul_add_val_mod_two hM (diff g i₀) (ssum g S)
+      rw [← hsp] at hmod
+      omega
+  have heq : ESub.card = OSub.card := by
+    refine Finset.card_bij (fun S _ => toggle S) ?_ ?_ ?_
+    · intro S hS
+      have h0 := (Finset.mem_filter.mp hS).2
+      refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
+      rw [hflip S, h0]
+    · intro S₁ _ S₂ _ h
+      have := congrArg toggle h
+      rwa [hinv, hinv] at this
+    · intro T hT
+      have h1 := (Finset.mem_filter.mp hT).2
+      refine ⟨toggle T, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩, hinv T⟩
+      rw [hflip T, h1]
+  have hsum : ESub.card + OSub.card = 2 ^ m := by
+    have hdisj : Disjoint ESub OSub := by
+      rw [Finset.disjoint_left]; intro S h1 h2
+      have := (Finset.mem_filter.mp h1).2
+      have := (Finset.mem_filter.mp h2).2
+      omega
+    have hunion : ESub ∪ OSub = Finset.univ := by
+      ext S; simp only [ESub, OSub, Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and, iff_true]
+      omega
+    rw [← Finset.card_union_of_disjoint hdisj, hunion, Finset.card_univ, Fintype.card_finset,
+      Fintype.card_fin]
+  omega
+
+/-- **Exact Even-Subgroup Doubling–Half-Turn Union Identity**:
+For any `M > 0` and any valid `g : Fin (m + 1) → ZMod (2 * M)` with at least one odd difference:
+1. `2 * |(Σ_even) ∪ (2 • Σ)| + |D| + |D ∪ ℋ| = 3 * 2^m`,
+2. `3 * 2^m ≤ 2 * M + |D| + |D ∪ ℋ|`,
+3. `2^(m + 1) ≤ 2 * M + |D|`. -/
+theorem even_modulus_even_union_two_sigma_identity (hM : 0 < M)
+    (g : Fin (m + 1) → ZMod (2 * M)) (hg : ValidTuple g)
+    (hodd : ∃ i₀ : Fin m, (diff g i₀).val % 2 = 1) :
+    2 * (EvenSigma g ∪ TwoSigma g).card +
+      (DoublingHitSubsets g).card +
+      (DoublingHitSubsets g ∪ HalfTurnHitSubsets g).card = 3 * 2 ^ m ∧
+    3 * 2 ^ m ≤ 2 * M + (DoublingHitSubsets g).card +
+      (DoublingHitSubsets g ∪ HalfTurnHitSubsets g).card ∧
+    2 ^ (m + 1) ≤ 2 * M + (DoublingHitSubsets g).card := by
+  classical
+  have : NeZero (2 * M) := ⟨by omega⟩
+  set D := DoublingHitSubsets g
+  set H := HalfTurnHitSubsets g
+  set Es := EvenSigma g
+  set Ts := TwoSigma g
+  have hM_ne : (M : ZMod (2 * M)) ≠ 0 := by
+    intro h0; have := Nat.le_of_dvd hM ((ZMod.natCast_eq_zero_iff M (2 * M)).mp h0); omega
+  have hM2 : (M : ZMod (2 * M)) + (M : ZMod (2 * M)) = 0 := by
+    have : ((2 * M : ℕ) : ZMod (2 * M)) = 0 := ZMod.natCast_self (2 * M)
+    push_cast at this; linear_combination this
+  have hEs_card : 2 * Es.card = 2 ^ m := by
+    have hinj := ssum_injective g hg
+    have hc : Es.card = (Finset.univ.filter fun S : Finset (Fin m) => (ssum g S).val % 2 = 0).card :=
+      Finset.card_image_of_injective _ hinj
+    rw [hc]
+    exact (even_modulus_even_odd_subset_sum_balanced hM g hodd).1
+  have hTs_id : 2 * Ts.card + H.card = 2 ^ (m + 1) :=
+    (even_modulus_two_sigma_card_identity hM g hg).1
+  -- Identify `Es ∩ Ts = D.image (fun S => 2 • ssum g S)`.
+  have hinter_eq : Es ∩ Ts = D.image (fun S => 2 • ssum g S) := by
+    ext y
+    simp only [Es, Ts, D, EvenSigma, TwoSigma, DoublingHitSubsets,
+      Finset.mem_inter, Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and]
+    constructor
+    · rintro ⟨⟨T, _, rfl⟩, ⟨S, hST⟩⟩
+      exact ⟨S, ⟨T, hST⟩, hST⟩
+    · rintro ⟨S, ⟨T, hST⟩, rfl⟩
+      refine ⟨⟨T, ?_, hST.symm⟩, ⟨S, rfl⟩⟩
+      rw [← hST]; exact zmod_two_smul_val_mod_two hM (ssum g S)
+  -- Fiber count on `D`: `2 * #(D.image (2 • ssum g ·)) + #(D ∩ H) = 2 * #D`.
+  have hinter_id : 2 * (Es ∩ Ts).card + (D ∩ H).card = 2 * D.card := by
+    rw [hinter_eq]
+    set I := D.image (fun S => 2 • ssum g S)
+    let isHitD : ZMod (2 * M) → Prop := fun y => ∃ S ∈ D, 2 • ssum g S = y ∧ S ∈ H
+    have hfib : ∀ y ∈ I,
+        (D.filter fun S => 2 • ssum g S = y).card + (if isHitD y then 0 else 1) = 2 := by
+      intro y hy
+      obtain ⟨S₀, hS₀D, rfl⟩ := Finset.mem_image.mp hy
+      by_cases hS₀H : S₀ ∈ H
+      · have hex : isHitD (2 • ssum g S₀) := ⟨S₀, hS₀D, rfl, hS₀H⟩
+        simp only [hex, ↓reduceIte, add_zero]
+        obtain ⟨T₀, hT₀⟩ := (Finset.mem_filter.mp hS₀H).2
+        have hT₀D : T₀ ∈ D := by
+          obtain ⟨U, hU⟩ := (Finset.mem_filter.mp hS₀D).2
+          refine Finset.mem_filter.mpr ⟨Finset.mem_univ T₀, U, ?_⟩
+          have h2eq : 2 • ssum g T₀ = 2 • ssum g S₀ :=
+            ((two_mul_eq_iff_sub_eq_M hM (ssum g S₀) (ssum g T₀)).mpr (Or.inr hT₀)).symm
+          rw [h2eq, hU]
+        have hne : S₀ ≠ T₀ := by
+          intro hEq; subst hEq; exact hM_ne (by linear_combination hT₀)
+        have hset : (D.filter fun S => 2 • ssum g S = 2 • ssum g S₀) = {S₀, T₀} := by
+          ext S
+          simp only [Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton]
+          constructor
+          · rintro ⟨_, h2⟩
+            rcases (two_mul_eq_iff_sub_eq_M hM _ _).mp h2 with h | h
+            · exact Or.inl (ssum_injective g hg h)
+            · exact Or.inr (ssum_injective g hg (by linear_combination h + hT₀ - hM2))
+          · rintro (rfl | rfl)
+            · exact ⟨hS₀D, rfl⟩
+            · exact ⟨hT₀D, ((two_mul_eq_iff_sub_eq_M hM _ _).mpr (Or.inr hT₀)).symm⟩
+        rw [hset, Finset.card_pair hne]
+      · have hnot : ¬ isHitD (2 • ssum g S₀) := by
+          rintro ⟨S, _, h2, hSH⟩
+          rcases (two_mul_eq_iff_sub_eq_M hM _ _).mp h2 with h | h
+          · exact hS₀H (ssum_injective g hg h ▸ hSH)
+          · exact hS₀H (Finset.mem_filter.mpr ⟨Finset.mem_univ S₀, S, by linear_combination -h + hM2⟩)
+        simp only [hnot, ↓reduceIte]
+        have hset : (D.filter fun S => 2 • ssum g S = 2 • ssum g S₀) = {S₀} := by
+          ext S
+          simp only [Finset.mem_filter, Finset.mem_singleton]
+          constructor
+          · rintro ⟨_, h2⟩
+            rcases (two_mul_eq_iff_sub_eq_M hM _ _).mp h2 with h | h
+            · exact ssum_injective g hg h
+            · exfalso
+              exact hS₀H (Finset.mem_filter.mpr ⟨Finset.mem_univ S₀, S, by linear_combination -h + hM2⟩)
+          · rintro rfl; exact ⟨hS₀D, rfl⟩
+        rw [hset, Finset.card_singleton]
+    have hsum_all : ∑ y ∈ I, (D.filter fun S => 2 • ssum g S = y).card = D.card := by
+      rw [← Finset.card_eq_sum_card_image (fun S => 2 • ssum g S) D]
+    have hsum_nonH : ∑ y ∈ I, (if isHitD y then 0 else 1) = D.card - (D ∩ H).card := by
+      have hcomp : (D \ (D ∩ H)).card = D.card - (D ∩ H).card :=
+        Finset.card_sdiff_of_subset Finset.inter_subset_left
+      rw [← hcomp]
+      have hfilt : ∑ y ∈ I, (if isHitD y then 0 else 1) = (I.filter fun y => ¬ isHitD y).card := by
+        rw [Finset.card_filter]; refine Finset.sum_congr rfl fun y _ => by split_ifs <;> rfl
+      rw [hfilt]
+      symm
+      refine Finset.card_bij (fun S _ => 2 • ssum g S) ?_ ?_ ?_
+      · intro S hS
+        have hSD : S ∈ D := (Finset.mem_sdiff.mp hS).1
+        have hSnotH : S ∉ H := fun hSH => (Finset.mem_sdiff.mp hS).2 (Finset.mem_inter.mpr ⟨hSD, hSH⟩)
+        refine Finset.mem_filter.mpr ⟨Finset.mem_image.mpr ⟨S, hSD, rfl⟩, ?_⟩
+        rintro ⟨S', _, h2, hS'H⟩
+        rcases (two_mul_eq_iff_sub_eq_M hM _ _).mp h2 with h | h
+        · exact hSnotH (ssum_injective g hg h ▸ hS'H)
+        · exact hSnotH (Finset.mem_filter.mpr ⟨Finset.mem_univ S, S', by linear_combination -h + hM2⟩)
+      · intro S₁ h1 S₂ h2 heq
+        have h1D : S₁ ∈ D := (Finset.mem_sdiff.mp h1).1
+        have h1notH : S₁ ∉ H := fun h => (Finset.mem_sdiff.mp h1).2 (Finset.mem_inter.mpr ⟨h1D, h⟩)
+        rcases (two_mul_eq_iff_sub_eq_M hM _ _).mp heq with h | h
+        · exact ssum_injective g hg h
+        · exfalso; exact h1notH (Finset.mem_filter.mpr ⟨Finset.mem_univ S₁, S₂, h⟩)
+      · intro y hy
+        obtain ⟨hyI, hnot⟩ := Finset.mem_filter.mp hy
+        obtain ⟨S, hSD, rfl⟩ := Finset.mem_image.mp hyI
+        exact ⟨S, Finset.mem_sdiff.mpr ⟨hSD, fun h => hnot ⟨S, hSD, rfl, (Finset.mem_inter.mp h).2⟩⟩, rfl⟩
+    have hsum_two : ∑ y ∈ I, ((D.filter fun S => 2 • ssum g S = y).card + (if isHitD y then 0 else 1)) =
+        2 * I.card := by
+      rw [Finset.sum_congr rfl hfib, Finset.sum_const, smul_eq_mul, mul_comm]
+    rw [Finset.sum_add_distrib, hsum_all, hsum_nonH] at hsum_two
+    have hle : (D ∩ H).card ≤ D.card := Finset.card_le_card Finset.inter_subset_left
+    omega
+  have hu_card := Finset.card_union_add_card_inter Es Ts
+  have hDH_card := Finset.card_union_add_card_inter D H
+  have hpow : 2 ^ (m + 1) = 2 * 2 ^ m := by rw [pow_succ]; ring
+  have hid : 2 * (Es ∪ Ts).card + D.card + (D ∪ H).card = 3 * 2 ^ m := by omega
+  have hU_le_M : (Es ∪ Ts).card ≤ M := by
+    refine even_subgroup_card_le_M hM (Es ∪ Ts) fun x hx => ?_
+    rcases Finset.mem_union.mp hx with hE | hT
+    · obtain ⟨S, hS, rfl⟩ := Finset.mem_image.mp hE
+      exact (Finset.mem_filter.mp hS).2
+    · obtain ⟨S, _, rfl⟩ := Finset.mem_image.mp hT
+      exact zmod_two_smul_val_mod_two hM (ssum g S)
+  have hDH_le : (D ∪ H).card ≤ 2 ^ m := by
+    have := Finset.card_le_univ (D ∪ H); simpa using this
+  exact ⟨hid, by omega, by omega⟩
+
+/-- **Double-Weight Excess Bound for `2 • Σ \ Σ` in `ZMod (2 * M)` (All Cases)**:
+For every `M > 0` and every valid tuple `g : Fin (m + 1) → ZMod (2 * M)` (with no parity
+assumption):
+1. Either `2^(m + 1) ≤ 2 * M` (all-even differences), or every element of `(2 • Σ) \ Σ`
+   contributes weight `2` to `2 * M - 2^m`: `2^m + 2 * |(2 • Σ) \ Σ| ≤ 2 * M`.
+2. Unconditionally, `2^(m + 1) ≤ 2 * M + |DoublingHitSubsets g|`. -/
+theorem even_modulus_doubling_excess_double_weight (hM : 0 < M)
+    (g : Fin (m + 1) → ZMod (2 * M)) (hg : ValidTuple g) :
+    (2 ^ (m + 1) ≤ 2 * M ∨ 2 ^ m + 2 * (TwoSigma g \ SigmaSet g).card ≤ 2 * M) ∧
+    2 ^ (m + 1) ≤ 2 * M + (DoublingHitSubsets g).card := by
+  classical
+  by_cases hodd : ∃ i₀ : Fin m, (diff g i₀).val % 2 = 1
+  · have hres := even_modulus_even_union_two_sigma_identity hM g hg hodd
+    have hEs_card : 2 * (EvenSigma g).card = 2 ^ m := by
+      have hc : (EvenSigma g).card =
+          (Finset.univ.filter fun S : Finset (Fin m) => (ssum g S).val % 2 = 0).card :=
+        Finset.card_image_of_injective _ (ssum_injective g hg)
+      rw [hc]; exact (even_modulus_even_odd_subset_sum_balanced hM g hodd).1
+    have hsdiff : TwoSigma g \ SigmaSet g = TwoSigma g \ EvenSigma g := by
+      ext y
+      simp only [Finset.mem_sdiff, TwoSigma, SigmaSet, EvenSigma, Finset.mem_image,
+        Finset.mem_filter, Finset.mem_univ, true_and]
+      constructor
+      · rintro ⟨⟨S, rfl⟩, hnot⟩
+        exact ⟨⟨S, rfl⟩, fun ⟨T, _, hEq⟩ => hnot ⟨T, hEq⟩⟩
+      · rintro ⟨⟨S, rfl⟩, hnot⟩
+        refine ⟨⟨S, rfl⟩, fun ⟨T, hEq⟩ => hnot ⟨T, ?_, hEq⟩⟩
+        rw [hEq]; exact zmod_two_smul_val_mod_two hM (ssum g S)
+    have hu : (EvenSigma g ∪ TwoSigma g).card =
+        (EvenSigma g).card + (TwoSigma g \ EvenSigma g).card := by
+      rw [← Finset.union_sdiff_self_eq_union,
+        Finset.card_union_of_disjoint Finset.disjoint_sdiff]
+    have hU_le_M : (EvenSigma g ∪ TwoSigma g).card ≤ M := by
+      refine even_subgroup_card_le_M hM _ fun x hx => ?_
+      rcases Finset.mem_union.mp hx with hE | hT
+      · obtain ⟨S, hS, rfl⟩ := Finset.mem_image.mp hE
+        exact (Finset.mem_filter.mp hS).2
+      · obtain ⟨S, _, rfl⟩ := Finset.mem_image.mp hT
+        exact zmod_two_smul_val_mod_two hM (ssum g S)
+    refine ⟨Or.inr ?_, hres.2.2⟩
+    rw [hsdiff]; omega
+  · push Not at hodd
+    have hall_even : ∀ S : Finset (Fin m), (ssum g S).val % 2 = 0 := by
+      intro S
+      induction S using Finset.induction_on with
+      | empty => simp [ssum]
+      | @insert a s ha ih =>
+        have hsp : ssum g (insert a s) = diff g a + ssum g s := by
+          unfold ssum; rw [Finset.sum_insert ha]
+        rw [hsp, zmod_two_mul_add_val_mod_two hM]
+        have ha0 : (diff g a).val % 2 = 0 := by have := hodd a; omega
+        omega
+    have hSig_le_M : (SigmaSet g).card ≤ M := by
+      refine even_subgroup_card_le_M hM (SigmaSet g) fun x hx => ?_
+      obtain ⟨S, _, rfl⟩ := Finset.mem_image.mp hx
+      exact hall_even S
+    have hSig_card : (SigmaSet g).card = 2 ^ m := by
+      rw [SigmaSet, Finset.card_image_of_injective _ (ssum_injective g hg),
+        Finset.card_univ, Fintype.card_finset, Fintype.card_fin]
+    have hpow : 2 ^ (m + 1) = 2 * 2 ^ m := by rw [pow_succ]; ring
+    exact ⟨Or.inl (by omega), by omega⟩
+
+end EvenSubgroupUnionIdentity
 
 end MinModulusGap.EvenBounds

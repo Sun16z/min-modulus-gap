@@ -253,3 +253,9 @@ zero `Lean.ofReduceBool` (`native_decide`), and zero custom axioms.
 #print axioms MinModulusGap.EvenBounds.even_modulus_typeA_halfturn_two_layer_01_density
 #print axioms MinModulusGap.EvenBounds.even_modulus_typeA_halfturn_layer0_density
 #print axioms MinModulusGap.EvenBounds.even_modulus_typeA_halfturn_pair20_rigidity
+#print axioms MinModulusGap.EvenBounds.even_modulus_halfturn_two_layer_ge2_density
+#print axioms MinModulusGap.EvenBounds.even_modulus_typeA_halfturn_two_layer_neg10_density
+#print axioms MinModulusGap.EvenBounds.even_modulus_halfturn_two_layer_le_neg3_density
+#print axioms MinModulusGap.EvenBounds.even_modulus_even_odd_subset_sum_balanced
+#print axioms MinModulusGap.EvenBounds.even_modulus_even_union_two_sigma_identity
+#print axioms MinModulusGap.EvenBounds.even_modulus_doubling_excess_double_weight
