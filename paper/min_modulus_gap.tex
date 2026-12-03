@@ -256,13 +256,13 @@ Per-state Bollob\'as conditioning together with a universal No-Swap lemma closes
 The non-elementary-$2$ bound gives $N \ge 96$ for every valid $7$-subset of $\Z/N\Z$. For $96 \le N \le 123$, we normalize a hypothetical valid set by an affine map $x \mapsto u(x - p)$ with $u$ a unit, and then sort it. If some difference is a unit, the set starts $0, 1, c$, where the third point $c$ is minimal over all affine maps that send two of its points to $0$ and $1$. Otherwise it starts $0, g$, where $g > 1$ is the least value of $\gcd(\text{difference}, N)$; this case uses the fact that every residue is a unit multiple of its $\gcd$ with $N$. A sorted depth-first search with bitset sumsets then prunes by hereditary invalidity, the canonical third point, and the minimal $\gcd$. Its soundness (\texttt{not\_isValidMod\_of\_checks}) is proved in Lean, and the $28$ searches (about $1.6\times 10^7$ nodes in $926$ theorems) are evaluated by the kernel with \texttt{decide +kernel}. Together with the construction at $2^7 - 4 = 124$, this gives \texttt{exact\_min\_modulus\_seven}.
 
 \subsection{Cyclic folding and the A-type conjecture}
-Call a valid set \emph{B-type} if two of its elements differ by $N/2$, and \emph{A-type} otherwise. Quotienting by the order-$2$ subgroup $\{0, N/2\}$ maps a valid $(n+1)$-subset of $\Z/N\Z$ of B-type to a valid $n$-subset of $\Z/(N/2)\Z$ (\texttt{cyclic\_fold}). Hence B-type sets have $N \ge 2N_{\min}(n)$, and $N_{\min}(7) = 124$ gives $N \ge 248$ for B-type $8$-sets (\texttt{eight\_half\_turn\_ge}). For A-type sets we propose:
+Call a valid set \emph{B-type} if two of its elements differ by $N/2$, and \emph{A-type} otherwise. Sitjar~\cite{sitjar2026} already uses this split: an antipodal pair reduces a valid set to a smaller one. We give a kernel-checked form of that reduction. Quotienting by the order-$2$ subgroup $\{0, N/2\}$ maps a valid $(n+1)$-subset of $\Z/N\Z$ of B-type to a valid $n$-subset of $\Z/(N/2)\Z$ (\texttt{cyclic\_fold}). Hence B-type sets have $N \ge 2N_{\min}(n)$, and $N_{\min}(7) = 124$ gives $N \ge 248$ for B-type $8$-sets (\texttt{eight\_half\_turn\_ge}). For A-type sets we propose:
 
 \begin{conjecture}[A-type conjecture]
 If $n \ge 3$ and $A \subseteq \Z/N\Z$ is a valid $n$-subset with no two elements differing by $N/2$, then $N \ge 2^n - 2$ for even $n$ and $N \ge 2^n - 1$ for odd $n$. Both bounds are attained.
 \end{conjecture}
 
-The bound exceeds $2^n - 2^{\lfloor \log_2 n \rfloor}$, so every extremal set for Conjecture~1 is B-type. The value is attained by $\{2^k - 1\}$ modulo $2^n - 1$ for odd $n$, and by $\{0, 1\} \cup \{2^{n-1} - 2^j : 1 \le j \le n-2\}$ modulo $2^n - 2$ for even $n$; we checked both families by computer for $3 \le n \le 11$. We prove the lower bound in Lean for $n = 3, \dots, 7$ (values $7, 14, 31, 62, 127$; \texttt{typeA\_three}--\texttt{typeA\_seven}) with kernel-checked half-turn-free searches. For $n = 8$, an exhaustive C search, which is not a proof, finds the minimum at $254$.
+The bound exceeds $2^n - 2^{\lfloor \log_2 n \rfloor}$, so every extremal set for Conjecture~1 is B-type. For odd $N$ the A-type condition holds automatically. In that case the bound $2^n - 1$ is the cyclic case of the odd-order conjecture $|G| \ge 2^n - 1$ of~\cite{leaning2026}. The conjecture above extends it to even $N$ without an antipodal pair. The value is attained by $\{2^k - 1\}$ modulo $2^n - 1$ for odd $n$, and by $\{0, 1\} \cup \{2^{n-1} - 2^j : 1 \le j \le n-2\}$ modulo $2^n - 2$ for even $n$; we checked both families by computer for $3 \le n \le 11$. We prove the lower bound in Lean for $n = 3, \dots, 7$ (values $7, 14, 31, 62, 127$; \texttt{typeA\_three}--\texttt{typeA\_seven}) with kernel-checked half-turn-free searches. For $n = 8$, an exhaustive C search, which is not a proof, finds the minimum at $254$. Independent exhaustive searches~\cite{sitjar2026,nadeaujonny2026,leaning2026} report $N_{\min}(8) = 248$, and \cite{sitjar2026} also reports $N_{\min}(9) = 504$. A Lean development of $N_{\min}(8) = 248$ that relies on \texttt{native\_decide} appears in~\cite{hrfueinade2026}.
 
 \section{High-Multiplicity Packing, Fourier Reduction, and Barriers Past $\frac{45}{32}$}
 
@@ -304,7 +304,7 @@ All proofs are formalized in Lean~4 (\texttt{leanprover/lean4:v4.37.0-rc1}, Math
 \paragraph{Transparency statement.}
 The mathematical exploration, proof engineering, and Lean~4 formalization were developed using an AI-assisted, multi-model adversarial research workflow directed and reviewed by the author (incorporating cross-model strategic feedback and dedicated counterexample hunting prior to formalization); complete logical soundness is independently guaranteed by the Lean~4 kernel.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
 
 \bibitem{fonollosa2026}
 J.~A.~R.~Fonollosa,
@@ -323,6 +323,24 @@ T.~N.~Sitjar,
 \emph{A Lower Bound and the Cases $N = 8, 9$ of Fonollosa's Minimum-Modulus Conjecture},
 alphaXiv preprint, November 2026.
 \url{https://www.alphaxiv.org/abs/2611.fonollosa-minimum-modulus-conjecture.pdf}
+
+\bibitem{nadeaujonny2026}
+nadeaujonny,
+\emph{Conjecture 1 checked exhaustively for $n = 8$ (least valid modulus 248), with uniqueness at the minimum for $n \le 8$},
+issue \#1 in \texttt{jarfo/min-modulus}, December 2026.
+\url{https://github.com/jarfo/min-modulus/issues/1}
+
+\bibitem{leaning2026}
+\texttt{ndesmo/leaning},
+\emph{P3: Minimum modulus for valid residue sets (Fonollosa)},
+GitHub project notes, November 2026.
+\url{https://github.com/ndesmo/leaning/issues/23}
+
+\bibitem{hrfueinade2026}
+\texttt{hrfueinade-pixel},
+\emph{Cyclic multiset sums: the eight-point minimum},
+GitHub repository, 2026.
+\url{https://github.com/hrfueinade-pixel/Cyclic-multiset-sum-proof-test}
 
 \bibitem{formalconjectures}
 Google DeepMind,
