@@ -886,3 +886,41 @@ target being true and the binary set being the bottleneck.
 where all of `E`, `F`, `F_k` and `C` are weighted counts of reduced relations in `L ∩ Δ`-type
 shapes. The binary margin is about 0.22. What is missing is still a proof of an upper bound
 on `C` (or on `2C/N − (m²/4)(2 − 4f + 3f²)`) valid for every valid set.
+
+### 6.18 Fifth-round proposal: first-order Johnson projection (checked)
+
+**Lemma (reviewer 5a; checked by hand and by brute force at `m = 6`).** Fix a layer `k` with
+`1 ≤ k ≤ m − 1`, and let `g(T) = d_in(Σ(T))` on the `n_k = C(m,k)` subsets `T` of size `k`.
+Put `F_k = Σ g`, `F_{k,i} = Σ_{T ∋ i} g(T)` and `B_{k,i} = F_{k,i} − (k/m) F_k` (so
+`Σ_i B_{k,i} = 0`). Then
+  `Q_in,k = Σ g² ≥ F_k²/n_k + m(m−1)/(n_k k(m−k)) · Σ_i B_{k,i}²`.
+
+*Proof.* The functions `X_i(T) = 1[i ∈ T] − k/m` have Gram matrix
+`n_k · k(m−k)/(m(m−1)) · (I − J/m)`. The vector `(B_{k,i})` is `(⟨g, X_i⟩)` and is orthogonal to
+the all-ones vector. So the squared norm of the projection of `g` onto `span(X_i)` is
+`m(m−1)/(n_k k(m−k)) Σ B²`. Bessel's inequality for `1 ⊕ span(X_i)` gives the bound.
+Equality holds exactly when `g` is affine in the indicators `1[i ∈ T]`; this was checked
+numerically for every `k`. Like `F_k`, each `F_{k,i}` is a binomially weighted count of reduced
+fallback relations.
+
+Combined per layer, `Q_in,k ≥ max(F_k, projection bound, integer bound)`. On the binary sets
+the projection bound already dominates, so adding the integer correction changes nothing.
+
+**Measured (binary set, anchor 0; `toolC.c`, column `proj`; the reviewer's `s ≤ 18` values are
+reproduced).**
+
+| `s` | 8 | 10 | 12 | 14 | 16 | 18 | 20 | 22 | 24 | 26 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| layered + integer (§6.17) | 1.776 | 1.757 | 1.747 | 1.739 | 1.734 | 1.730 | 1.726 | 1.724 | 1.722 | 1.720 |
+| projection | 1.796 | 1.785 | 1.781 | 1.778 | 1.776 | 1.7756 | 1.7751 | 1.7749 | 1.7749 | 1.7749 |
+| true second moment (ceiling of the method) | 1.816 | 1.807 | 1.801 | 1.797 | 1.794 | 1.792 | 1.791 | 1.789 | 1.789 | 1.788 |
+
+The projection bound levels off at about 1.775, within 0.014 of the exact Cauchy–Schwarz
+value. Further projections (second order, pairs `i, j`) can gain at most that 0.014. The inner
+subtraction is therefore essentially solved. The remaining difficulty is entirely a universal
+upper bound on `C`.
+
+**The `f`-free condition at larger `s`.** On the binary set, `2C/N − (m²/6 − m/2)` is
+0.36 at `s = 22`, **+0.033 at `s = 24`** and **−0.355 at `s = 26`**. So the outside
+extrapolation "negative from `s = 24`" was off by one step: the condition holds on the binary
+set from `s = 26` on (as far as measured), but not at `s = 24`.

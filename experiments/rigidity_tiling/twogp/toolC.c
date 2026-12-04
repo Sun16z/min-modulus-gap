@@ -21,10 +21,11 @@ int main(int argc, char **argv) {
   long *d = calloc(M, sizeof(long));
   for (long mask = 0; mask < N; mask++) for (int i = 0; i < m; i++) if (!(mask >> i & 1)) d[(sum[mask] - D[i] + M) % M]++;
   double E = 0, F = 0, C = 0, QY = 0, Qin = 0, Fk[64] = {0}; double nk[64];
+  double (*Fki)[64] = calloc(64, sizeof *Fki);
   nk[0] = 1; for (int j = 1; j <= m; j++) nk[j] = nk[j - 1] * (m - j + 1) / j;
   for (long y = 0; y < M; y++) {
     double t = d[y]; if (!t) continue; C += t * (t - 1) / 2;
-    if (who[y] >= 0) { F += t; Qin += t * t; Fk[__builtin_popcount(who[y])] += t; } else { E += t; QY += t * t; }
+    if (who[y] >= 0) { F += t; Qin += t * t; int kk = __builtin_popcount(who[y]); Fk[kk] += t; for (int i = 0; i < m; i++) if (who[y] >> i & 1) Fki[kk][i] += t; } else { E += t; QY += t * t; }
   }
   double h = N, glob = F * F / h - F, lay = -F, layI = -F;
   if (glob < 0) glob = 0;
@@ -33,11 +34,22 @@ int main(int argc, char **argv) {
     double q = (double)(long)(Fk[j] / nk[j]), r = Fk[j] - q * nk[j];
     layI += (nk[j] - r) * q * q + r * (q + 1) * (q + 1);
   }
+  /* first-order Johnson projection (reviewer 5a): Q_in,k >= F_k^2/n_k + m(m-1)/(n_k k(m-k)) Σ_i B_ki^2;
+     per layer also >= integer bound and >= F_k; 'best' takes the max of the three per layer */
+  double proj = -F, best = -F;
+  for (int j = 0; j <= m; j++) {
+    double p = Fk[j] * Fk[j] / nk[j];
+    if (j >= 1 && j <= m - 1) { double sb = 0; for (int i = 0; i < m; i++) { double B = Fki[j][i] - (double)j / m * Fk[j]; sb += B * B; }
+      p += (double)m * (m - 1) / (nk[j] * j * (m - j)) * sb; }
+    double q = (double)(long)(Fk[j] / nk[j]), r = Fk[j] - q * nk[j], in = (nk[j] - r) * q * q + r * (q + 1) * (q + 1);
+    proj += p; best += (p > in ? p : in) > Fk[j] ? (p > in ? p : in) : Fk[j];
+  }
+  if (proj < 0) proj = 0;
   if (lay < 0) lay = 0;
   double base = E + 2 * C;
   double f = F / (m * h / 2), twoCN = 2 * C / h, ffree = m * m / 6.0 - m / 2.0;
-  printf("s=%2d M=%ld b=%d f=%.4f 2C/N=%.3f (m^2/6-m/2=%.3f) | CS true %.4f  all-pairs %.4f  global %.4f  layered %.4f  layered+int %.4f\n",
+  printf("s=%2d M=%ld b=%d f=%.4f 2C/N=%.3f (m^2/6-m/2=%.3f) | CS true %.4f  all-pairs %.4f  global %.4f  layered %.4f  layered+int %.4f  proj %.4f  proj|int %.4f  [Q_in true %.4f]\n",
          s, M, b, f, twoCN, ffree, 1 + E * E / QY / h, 1 + E * E / base / h, 1 + E * E / (base - glob) / h,
-         1 + E * E / (base - lay) / h, 1 + E * E / (base - layI) / h);
+         1 + E * E / (base - lay) / h, 1 + E * E / (base - layI) / h, 1 + E * E / (base - proj) / h, 1 + E * E / (base - best) / h, 1 + E * E / (base - (Qin - F)) / h);
   return 0;
 }
