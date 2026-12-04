@@ -28,9 +28,10 @@ static void anchor(long *A, int a) {
     G[a][id[x]][id[y]] = G[a][id[y]][id[x]] = (double)r / Q;
   }
 }
-typedef struct { double minRF, avgRF, maxW, avgW, maxf; } R;
+typedef struct { double minRF, avgRF, maxW, avgW, maxf, maxWa; int tW[3], tWa[3]; } R;
+static double Wpart(int a, int b, int c) { return 4 * G[a][b][c] + 2 * (Fx[a][b] + Fx[a][c]); }
 static R summarize(void) {
-  R o = {9, 0, 0, 0, 0}; double P = m * (m - 1) / 2.0;
+  R o = {9, 0, 0, 0, 0, 0, {0,0,0}, {0,0,0}}; double P = m * (m - 1) / 2.0;
   for (int a = 0; a < s; a++) { double g = 0, f = 0;
     for (int b = 0; b < s; b++) if (b != a) { f += Fx[a][b]; if (Fx[a][b] > o.maxf) o.maxf = Fx[a][b];
       for (int c = b + 1; c < s; c++) if (c != a) g += G[a][b][c]; }
@@ -38,8 +39,18 @@ static R summarize(void) {
   double n = 0;
   for (int a = 0; a < s; a++) for (int b = a + 1; b < s; b++) for (int c = b + 1; c < s; c++) {
     double W = 4 * (G[a][b][c] + G[b][a][c] + G[c][a][b]) + 2 * (Fx[a][b] + Fx[a][c] + Fx[b][a] + Fx[b][c] + Fx[c][a] + Fx[c][b]);
-    if (W > o.maxW) o.maxW = W; o.avgW += W; n++; }
+    if (W > o.maxW) { o.maxW = W; o.tW[0] = a; o.tW[1] = b; o.tW[2] = c; } o.avgW += W; n++;
+    int tr[3][3] = {{a,b,c},{b,a,c},{c,a,b}};
+    for (int j = 0; j < 3; j++) { double w = Wpart(tr[j][0], tr[j][1], tr[j][2]);
+      if (w > o.maxWa) { o.maxWa = w; o.tWa[0] = tr[j][0]; o.tWa[1] = tr[j][1]; o.tWa[2] = tr[j][2]; } } }
   o.avgW /= n; return o;
+}
+static void detail(const char *tag, int a, int b, int c) {
+  int tr[3][3] = {{a,b,c},{b,a,c},{c,a,b}};
+  printf("  %s triple (%d,%d,%d):", tag, a, b, c);
+  for (int j = 0; j < 3; j++) { int p = tr[j][0], q = tr[j][1], r = tr[j][2];
+    printf(" [anchor %d: gamma=%.4f f_%d=%.4f f_%d=%.4f W_a=%.4f]", p, G[p][q][r], q, Fx[p][q], r, Fx[p][r], Wpart(p, q, r)); }
+  printf("\n");
 }
 static int valid(long *A) {
   long tot = 0; for (int i = 0; i < s; i++) tot += A[i]; tot %= M;
@@ -62,23 +73,26 @@ int main(int argc, char **argv) {
         for (int c = 0; c < s; c++) G[a][b][c] = G[0][(b - a + s) % s][(c - a + s) % s]; } }
     else for (int a = 0; a < s; a++) anchor(A, a);
     R o = summarize();
-    printf("s=%d M=%ld: min_a(r+f)=%.4f avg_a(r+f)=%.4f | W: avg %.4f (=12*avg %.4f) max %.4f | max f_x %.4f\n", s, M, o.minRF, o.avgRF, o.avgW, 12 * o.avgRF, o.maxW, o.maxf);
+    printf("s=%d M=%ld: min_a(r+f)=%.4f avg_a(r+f)=%.4f | W: avg %.4f (=12*avg %.4f) max %.4f | max f_x %.4f | max W_a %.4f\n", s, M, o.minRF, o.avgRF, o.avgW, 12 * o.avgRF, o.maxW, o.maxf, o.maxWa);
+    detail("max W", o.tW[0], o.tW[1], o.tW[2]); detail("max W_a", o.tWa[0], o.tWa[1], o.tWa[2]);
     return 0;
   }
   s = atoi(argv[2]); m = s - 1; long lo = atol(argv[3]), hi = atol(argv[4]);
   for (M = lo | 1; M <= hi; M += 2) {
-    alloc(); long A[32]; A[0] = 0; int idx[32]; long nv = 0; double wMin = 0, wAvg = 0, wMaxW = 0, wAvgW = 0, wf = 0; long wA[32] = {0};
+    alloc(); long A[32]; A[0] = 0; int idx[32]; long nv = 0; double wMin = 0, wAvg = 0, wMaxW = 0, wAvgW = 0, wf = 0, wWa = 0; long wA[32] = {0}, wAW[32] = {0}, wAWa[32] = {0};
     for (int i = 1; i < s; i++) idx[i] = i;
     for (;;) {
       for (int i = 1; i < s; i++) A[i] = idx[i];
       if (valid(A)) { nv++; for (int a = 0; a < s; a++) anchor(A, a); R o = summarize();
         if (o.minRF > wMin) wMin = o.minRF; if (o.avgRF > wAvg) { wAvg = o.avgRF; memcpy(wA, A, sizeof A); }
-        if (o.maxW > wMaxW) wMaxW = o.maxW; if (o.avgW > wAvgW) wAvgW = o.avgW; if (o.maxf > wf) wf = o.maxf; }
+        if (o.maxW > wMaxW) { wMaxW = o.maxW; memcpy(wAW, A, sizeof A); } if (o.maxWa > wWa) { wWa = o.maxWa; memcpy(wAWa, A, sizeof A); } if (o.avgW > wAvgW) wAvgW = o.avgW; if (o.maxf > wf) wf = o.maxf; }
       int i = s - 1; while (i >= 1 && idx[i] == M - s + i) i--; if (i < 1) break;
       idx[i]++; for (int j = i + 1; j < s; j++) idx[j] = idx[j - 1] + 1;
     }
     if (nv) { printf("s=%d M=%ld valid=%ld | max over sets: min_a(r+f) %.4f, avg_a(r+f) %.4f, avg W %.4f, max W %.4f, max f_x %.4f | worst avg set:",
-                     s, M, nv, wMin, wAvg, wAvgW, wMaxW, wf); for (int i = 0; i < s; i++) printf(" %ld", wA[i]); printf("\n"); }
+                     s, M, nv, wMin, wAvg, wAvgW, wMaxW, wf); for (int i = 0; i < s; i++) printf(" %ld", wA[i]);
+      printf(" | max W_a %.4f | max-W set:", wWa); for (int i = 0; i < s; i++) printf(" %ld", wAW[i]);
+      printf(" | max-W_a set:"); for (int i = 0; i < s; i++) printf(" %ld", wAWa[i]); printf("\n"); }
     fflush(stdout); free(sum); free(Bl); free(inB); free(inS);
   }
 }

@@ -1108,3 +1108,58 @@ nine terms depend on `A \ {a, b, c}` only through its subset sums, so a *per-tri
   imply `|U_b| > 3N/2` at some anchor. Its margin is 0.46 on the binary set.
 * Not done this round: the support-length decomposition and the random-deletion survival
   identities (reviewer 8a, items 2–3). Both are described too briefly to reproduce as stated.
+
+### 6.22 Ninth round: `W` in terms of one autocorrelation; single anchors are not enough
+
+Tools: `cap2.c`, now printing the nine-term breakdown of the maximal triple and the largest
+single-anchor part. Also `blocks_check.py` and `wa_formula_check.py` (exact checks on binary,
+tight and random valid sets). Outputs: `cap2_s4.txt` (odd `M` 15…101), `cap2_s5.txt`,
+`cap2_s6.txt`.
+
+**Four-block split of a fallback count (reviewer 9a; checked, with two labels swapped).**
+Fix an anchor and directions `x ≠ y`, and put `B = Σ(D \ {x, y})`, `R(t) = |B ∩ (B + t)|`.
+Split the fallbacks `Σ(S) − x = Σ(T)` (recall `x ∈ T`) by whether `y ∈ S` and whether `y ∈ T`:
+* neither: `R(2x)`;
+* both: also `R(2x)`;
+* `y ∈ S` only: `R(2x − y)`, which is the one-sided collision term of the pair;
+* `y ∈ T` only: `R(2x + y)`.
+The reviewer has the last two labels the other way round. Hence
+`2f_x = (2R(2x) + R(2x − y) + R(2x + y)) / (N/4)`. Together with §6.19 and `R(t) = R(−t)`,
+the single-anchor part `W_a = 4γ_{xy} + 2f_x + 2f_y` is
+  `(N/4) · W_a = 5R(2x − y) + 5R(2y − x) + 4R(2x − 2y) + 2R(2x) + 2R(2y) + R(2x + y) + R(2y + x)`.
+So `W(a,b,c)` is a fixed combination of autocorrelations of the three sets `B_a, B_b, B_c`.
+Each of them is the subset-sum set of `A \ {a,b,c}` seen from a different anchor. The formula
+was checked exactly on 420 (anchor, pair) cases.
+
+**Breakdown of the extremes.**
+
+| set | max `W` | its triple | anchor parts `W_a` | max single `W_a` |
+|---|---|---|---|---|
+| binary `s = 8` | 11.78 | exponents (0, 1, 5) | 3.06 / 5.03 / 3.69 | 5.031 |
+| binary `s = 12` | 12.97 | (0, 3, 8) | 4.14 / 4.37 / 4.47 | 5.047 |
+| binary `s = 20` | 13.036 | (0, 3, 16) | 4.20 / 4.37 / 4.47 | 5.047 |
+| all valid `s = 4` (`M ≤ 101`) | 10.5 | | | 5.000 |
+| all valid `s = 5` (`M ≤ 61`) | 12.5 | | | 5.000 |
+| all valid `s = 6` (`M ≤ 95`) | 12.5 | | | **5.125** |
+
+* The maximal binary triple is *not* a doubling triple. In exponent terms it is `{0, 3, −4}`
+  (gaps 3 and 4), and its three anchor parts are nearly balanced (about 4.2–4.5 each).
+* Single anchors can exceed 5: 5.047 on the binary set and 5.125 at `s = 6`. Since
+  `12K_m < 15`, a single-anchor bound `W_a < 4K_m` is false. The proof must couple the three
+  anchors of a triple. When one anchor is large, the other two drop: at `W_a = 5.05` they are
+  3.06 and 3.65.
+
+**Reviewer 9b (weighted-hypergraph MILP; arithmetic checked, MILP not rerun).**
+* The three-relation obstruction is correct: `z₁ = (2,1,−2,−1)`, `z₂ = (1,−2,2,−1)`,
+  `z₃ = (2,−2,−1,1)` all lie in the zero-sum lattice, and `z₁ + z₂ − z₃ = (1,1,1,−3) ∈ −Δ`.
+  So pairwise exclusion rules are not enough, in line with §6.20.
+* Its reported optima agree with the exhaustive maxima here. With triple exclusions, one outer
+  coordinate (`s = 4`) has MILP optimum 10.5, and `max W = 10.5` exactly over all valid
+  4-sets with `M ≤ 101`. Two outer coordinates (`s = 5`): the reviewer's best feasible
+  solution is 12.5 (dual bound 14.75); the exhaustive maximum is 12.5. The exhaustive sweeps
+  cover only the listed `M` ranges.
+
+**Open local statement (unchanged, sharper form).** For every valid odd set and every triple,
+`Σ_{a ∈ {a,b,c}} [5R_a(2x−y) + 5R_a(2y−x) + 4R_a(2x−2y) + 2R_a(2x) + 2R_a(2y) + R_a(2x+y) + R_a(2y+x)] ≤ 12K_m · N/4`,
+where `(x, y)` are the other two elements seen from anchor `a`. Observed maximum:
+`13.036 · N/4`. The target is `13.5 · N/4` for `m ≥ 12`, tending to `15 · N/4`.
