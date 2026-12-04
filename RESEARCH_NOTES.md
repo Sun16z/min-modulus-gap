@@ -1163,3 +1163,64 @@ was checked exactly on 420 (anchor, pair) cases.
 `Σ_{a ∈ {a,b,c}} [5R_a(2x−y) + 5R_a(2y−x) + 4R_a(2x−2y) + 2R_a(2x) + 2R_a(2y) + R_a(2x+y) + R_a(2y+x)] ≤ 12K_m · N/4`,
 where `(x, y)` are the other two elements seen from anchor `a`. Observed maximum:
 `13.036 · N/4`. The target is `13.5 · N/4` for `m ≥ 12`, tending to `15 · N/4`.
+
+### 6.23 Tenth round: the lifted autocorrelation and why a pure autocorrelation SDP fails
+
+Tools (`experiments/rigidity_tiling/twogp/`):
+* `lift_check.py`: exact checks of the lift on every triple of six valid `s = 6` sets, and on
+  the binary maxima;
+* `lift_lp.py` and `lift_sdp.py`: LP and SDP relaxations (scipy/HiGHS, cvxpy/Clarabel).
+
+**Lift (reviewers 10a and 10b; checked).** Fix a triple `{a, b, c}` and put
+`S = A \ {a, b, c}`, `k = |S| = s − 3`. For `v = (α, β, γ) ∈ Z³` let
+`R̃(v) = #{(T₁, T₂) ⊆ S : Σ T₁ − Σ T₂ = αa + βb + γc, |T₁| − |T₂| = α + β + γ}`.
+Then:
+* *Lift identity.* `R_a(βx + γy) = Σ_α R̃(α, β, γ)` with `x = b − a`, `y = c − a`, and
+  likewise for anchors `b` and `c` along the other two axes. So all three autocorrelations
+  in §6.22 are line sums of the single function `R̃`. The reviewers' layered version `K_kl` is
+  the same object.
+* *Zero pattern.* A nonzero `R̃(v)` is a relation `(1_{T₁} − 1_{T₂}, −α, −β, −γ) ∈ L`. So
+  `R̃(v) = 0` unless `max v ≥ 2` and `min v ≤ −2`. Also `R̃(v) = 0` when `|α + β + γ| > k`.
+* *Positivity.* `R̃` is positive definite on `Z³`, being the Gram function of the translates of
+  the lifted set `{(Σ T, |T|)}` pulled back along `v ↦ (αa + βb + γc, α + β + γ)`.
+
+All three statements hold exactly on every triple tested. Where the objective's mass sits:
+on the extremal binary triple at `s = 12`, 59% of the weight lies on points whose free
+coordinate is at offset 0 and 96% within offset 4. The offsets reach `k`, so the mass is
+concentrated but not bounded independently of `s`.
+
+**Relaxation test (new).** Maximize `W` over functions `R̃ ≥ 0` subject only to proved facts:
+* symmetry, `R̃(0) = 1` and the zero pattern;
+* every line sum `≤ 1` for each anchor;
+* every 2×2 block of lines `≤ 1` for each anchor, the "disjoint translates" generalization of
+  the pair-capacity lemma (§6.19);
+* optionally, Bochner positivity `[R̃(u − v)]_{u,v ∈ V} ⪰ 0` on the window `V = {−r…r}³`.
+
+| outer size `k` (`s`) | LP | SDP, `r = 1` (27 points) | SDP, `r = 2` (125 points) | true max (exhaustive) |
+|---|---|---|---|---|
+| 1 (4) | 24 | 24 | 24 | 10.5 |
+| 2 (5) | 24 | 24 | 24 | 12.5 |
+| 3 (6) | 24 | 24 | — | 12.5 |
+| 4–12 (7–15) | 24 | 24 (`k ≤ 6`) | 24 (`k = 4`) | ≤ 13.04 observed |
+
+The relaxation is stuck at `24 = 3 × 8` (8 per anchor: 5 + 2 + 1 from three non-adjacent
+lines) even at `s = 4`. Positivity does not help, because the optimizer spreads small values
+along the lines, and positive definiteness barely constrains small values. **Conclusion:** at
+the autocorrelation level, the proposed "s-independent SDP certificate" cannot reach 15. The
+missing information is that `R̃` comes from a *cube* of subset sums. The relation-level model
+of reviewer 9b keeps this information: it weights each relation by `2^{−support}`, and its MILP
+reaches 10.5 at `s = 4`. Any certificate should therefore be built on relation-level variables
+(possibly with higher-order positivity), not on `R̃` alone.
+
+**Odd-group realizability (reviewer 10b; checked by hand).** Let `M` be the lattice spanned by
+a family of sum-zero relations, and `M₍₂₎ = {w : 2^j w ∈ M for some j}`. The family is realized
+by a valid set in some finite abelian group of odd order iff `M₍₂₎ ∩ Δ = {0}`.
+* *Necessity:* in an odd group the relation lattice is 2-saturated.
+* *Sufficiency:* `Λ₀/M₍₂₎` (sum-zero lattice) has no 2-torsion. Write it as `Z^r ⊕ T_odd`
+  and map it onto `(Z/p)^r ⊕ T_odd` for an odd prime `p` larger than every coordinate of `Δ`.
+  `Δ` is finite (its positive parts sum to at most `s`), so no nonzero element of `Δ` dies.
+  Then take `a_i` to be the image of `e_i − e₁`.
+
+Cyclic realizability needs more: `T_odd` must be cyclic and the free part must be mapped
+generically. This gives an exact oracle for the relation-level cutting-plane loop the reviewer
+proposes. It is not implemented here.
