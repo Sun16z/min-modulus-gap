@@ -4,11 +4,11 @@
 
 [![Lean 4 Verification CI](https://github.com/Sun16z/min-modulus-gap/actions/workflows/lean_ci.yml/badge.svg)](https://github.com/Sun16z/min-modulus-gap/actions/workflows/lean_ci.yml)
 
-This repository contains complete, **Lean 4 kernel-verified** proofs (**253 audited theorems/lemmas** across **67 library targets**, **0 `sorry`**, **0 `admit`**, **0 `native_decide`**, strictly `[propext, Classical.choice, Quot.sound]`) advancing **Conjecture 1** of José A. R. Fonollosa, *Minimum modulus for the unique multiset-sum problem* ([arXiv:2607.08366](https://arxiv.org/abs/2607.08366), July 2026), formalized in Google DeepMind's [`FormalConjectures/Arxiv/2607.08366/MinModulus.lean`](https://github.com/google-deepmind/formal-conjectures).
+This repository contains complete, **Lean 4 kernel-verified** proofs (**258 audited theorems/lemmas** across **68 library targets**, **0 `sorry`**, **0 `admit`**, **0 `native_decide`**, strictly `[propext, Classical.choice, Quot.sound]`) advancing **Conjecture 1** of José A. R. Fonollosa, *Minimum modulus for the unique multiset-sum problem* ([arXiv:2607.08366](https://arxiv.org/abs/2607.08366), July 2026), formalized in Google DeepMind's [`FormalConjectures/Arxiv/2607.08366/MinModulus.lean`](https://github.com/google-deepmind/formal-conjectures).
 
 ## Current research at the even-modulus coupling bound
 
-The axiom audit now lists 253 declarations. The newer structural modules and the
+The axiom audit now lists 258 declarations. The newer structural modules and the
 coupling obstruction below extend the v9 results described in the historical overview.
 
 **Reduction to the A-type conjecture (`MinModulusGapReduction.lean`).**
@@ -54,6 +54,16 @@ search: there is exactly one affine class at `2^s − 1` for `s = 5, 6, 7, 8, 9`
 `2^s − 2` for `s = 4, 6, 8`, and none for `s = 5, 7, 9` (the `s = 9` runs at 511 and 510 explored
 about 3.4·10^10 and 1.2·10^11 search nodes). So Conjecture 1 now rests on the A-type
 conjecture together with the uniqueness of its extremal sets.
+
+**The two-chain construction (`MinModulusGapTwoChain.lean`).** For every `m ≥ 2` the set
+`{2, 4} ∪ 5·{1, 2, …, 2^(m−1)}` is a valid `(m + 2)`-subset of `Z/5(2^m − 1)`
+(`chainSet_valid`). Up to `x ↦ 5 − x` it is `{0, 1, 3} ∪ {−5(2^k − 1) : 1 ≤ k ≤ m − 1}`.
+Exhaustive searches find no valid `s`-set at any odd modulus strictly between `2^s − 1` and
+`5(2^(s−2) − 1)` for `s = 5, …, 8`, and this set as the unique class at `5(2^(s−2) − 1)` for
+`s = 7, 8`. So the theorem shows that the end of this gap is attained for every `s`. The proof
+reduces the multiplicities of 2 and 4 mod 5, then uses a cyclic binary-carry lemma in
+`Z/(2^m − 1)` (`merge`): `T` powers of two merge into at most `T` distinct powers with the same
+residue.
 
 A kernel-checked counterexample in `MinModulusGapCouplingObstruction.lean` rules out
 using dissociation, no order-two differences, and only the singleton conditions

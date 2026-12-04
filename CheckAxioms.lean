@@ -25,6 +25,7 @@ import MinModulusGapCouplingObstruction
 import MinModulusGapMultipleHits
 import MinModulusGapReduction
 import MinModulusGapRigidity
+import MinModulusGapTwoChain
 
 /-!
 # Transitive Axiom Audit for `MinModulusGap`
@@ -292,3 +293,8 @@ zero `Lean.ofReduceBool` (`native_decide`), and zero custom axioms.
 #print axioms MinModulusGap.Rigidity.chain
 #print axioms MinModulusGap.Rigidity.lt_two_pow_sub_five
 #print axioms MinModulusGap.Rigidity.conjecture_of_typeA_and_rigidity
+#print axioms MinModulusGap.TwoChain.merge
+#print axioms MinModulusGap.TwoChain.zero_case
+#print axioms MinModulusGap.TwoChain.pos_case
+#print axioms MinModulusGap.TwoChain.core
+#print axioms MinModulusGap.TwoChain.chainSet_valid
