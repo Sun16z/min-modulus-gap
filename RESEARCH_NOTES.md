@@ -615,3 +615,71 @@ between several of them are constrained.
 
 *s = 9 exhaustive gap run:* `N = 619 … 631` all carry no valid set. Only `N = 633` is still
 running.
+
+### 6.13 Second-round outside proposals (checked)
+
+Both replies to `experiments/handoff/BRIEF_round2.md` were checked by hand and by
+`twogp/verify_round2.py`. The check covers the binary set and the two-chain set for
+`s = 5 … 10`, plus the modulus-157 example: 13 sets, every anchor.
+
+**Theorem (fallback is an exact Kraft sum).** For each direction `x`, `f_x = Σ_r 2^(−w(r))`.
+*Proof.* Let `r₁ ≠ r₂` be reduced relations. Then `Σ(T₁) + Σ(S₂) = Σ(S₁) + Σ(T₂)`. If both
+`T₁ ∩ S₂` and `S₁ ∩ T₂` were empty, both sides would be subsets with equal sums, hence equal,
+which forces `r₁ = r₂`. So the cylinders `E_r = {U : T_r ⊆ U, S_r ∩ U = ∅}` are pairwise
+disjoint. Every `U ∈ E_r` falls back, and every fallback lies in the cylinder of its own reduced
+relation. ∎ (Both reviewers proved this.)
+
+**Laws between relations of one direction** (reviewer 1; proofs checked). Put `Δ(r) = |T₀| − |S₀| ≥ 0`.
+* L1: if `Δ(r₁) ≤ Δ(r₂)`, then `S₁ ∩ T₂ ≠ ∅`. Otherwise `S₁ ∪ T₂` would be a subset whose sum
+  equals that of a different multiset of size `≤ |S₁| + |T₂|`.
+* L2: if `|Δ(r₁) − Δ(r₂)| ≤ 1`, then also `T₁ ∩ S₂ ≠ ∅`.
+
+Consequences:
+* A doubling triple through the anchor, `({y}, ∅)`, excludes every other relation of its
+  direction, so `f_x = 1/2` exactly.
+* A relation `({y, z}, ∅)` leaves only `Δ = 0` relations.
+* The layers `Δ ∈ {0, 1}` form a Bollobás pair family, so their Kraft sum is `≤ 1/2`.
+* *Dead zone:* if `r₁` has the least `Δ`, then `f_x ≤ 1 − 2^(−|S₁|)(1 − 2^(−|T₁|))`.
+
+No violation of L1 or L2 occurs in the data.
+
+**Abstract test** (`twogp/abstract_kraft.py`, max-weight clique). Keep only the laws L1 and L2,
+plus, for odd moduli, the rule that `(T, S)` and `(S, T)` cannot both occur (that would give
+`4x = 0`). The largest Kraft sum on an `n`-element ground set is then:
+
+| `n` | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|
+| L1 + L2 | 1/2 | 1/2 | 11/16 | 11/16 | 11/16 |
+| L1 + L2 + no swapped pair | 1/2 | 1/2 | 5/8 | 5/8 | 5/8 |
+
+Valid sets reach `9/16`. So, as far as `n = 6`, these purely combinatorial laws already give
+`f_x ≤ 5/8` for odd moduli. The extremal abstract families are not realizable: for example,
+`({0, 1}, ∅)` together with `({1}, {0})` forces `2y₀ = 0`. Even a uniform bound `f_x ≤ 5/8`
+does not pass `3/2` in the Cauchy–Schwarz formula by itself, so direction (B) is still needed.
+
+**Counting identities across anchors** (reviewer 2; verified exactly on all 13 sets).
+Edges are `(S, x)` with `x ∉ S` and endpoint `Σ(S) − x`, endpoints inside `Σ(D)` included.
+* I1 (per anchor): the number of one-sided colliding pairs equals
+  `Σ_{fallbacks (T, x, R)} |R \ T|`. The bijection sends a fallback and `z ∈ R \ T` to the pair
+  of edges `(T ∪ {x}, z)` and `(R \ {z}, x)`.
+* I2 (summed over anchors): `4 · #{two-sided pairs with layer gap ≤ 1}` equals
+  `Σ_{fallbacks with |T| = |R|} (s − 2 + |T Δ R|)`. Rewritten in `A`, such a collision has
+  exactly one coefficient `+2` and one `−2`. Moving the anchor to either of them turns the
+  collision into an equal-layer fallback.
+
+So one-sided collisions and two-sided collisions of layer gap `≤ 1` are both weighted fallback
+counts. Only the two-sided collisions with layer gap `≥ 2` remain unaccounted for. Their share in
+`Y` grows with `s`:
+
+| set | one-sided | two-sided, gap ≤ 1 | two-sided, gap ≥ 2 |
+|---|---|---|---|
+| binary `s = 7` | 273 | 329 | 42 |
+| binary `s = 10` | 6160 | 9370 | 2780 |
+| `M = 157` | 212 | 257 | 52 |
+| two-chain `s = 9` | 1886 | 2601 | 692 |
+| two-chain `s = 10` | 5153 | 7681 | 2308 |
+
+Reviewer 2 reports that, with these identities and the measured third column, Cauchy–Schwarz
+still gives `|U_b| / 2^(s−1) ≥ 1.5902` on the binary set at `s = 18`. We have not reproduced that
+figure. The remaining task is a joint upper bound for the weighted fallback total and the
+gap-`≥ 2` collisions.
