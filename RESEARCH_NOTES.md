@@ -707,9 +707,15 @@ The largest `B` (exact max-clique search, `lattice/packing.py`, scales `j ≤ 3`
 | 3 | 4 | **7** | 7 |
 | 4 | 8 | **15** | 15 |
 | 5 | 16 | **25** | 31 |
+| 6 | 32 | 43 | 63 |
 
 So for odd groups this purely combinatorial packing gives the exact values `|G| ≥ 7` (`s = 3`)
 and `|G| ≥ 15` (`s = 4`), and `|G| ≥ 25 = 1.5625·2^(s−1)` at `s = 5`. The 2-adic scales are
 essential: the optimal sets (`lattice/show_clique.py`) use differences from `Δ`, `2Δ`, `4Δ` and
-`8Δ` together. Whether `max |B| / 2^(s−1)` stays above `3/2` as `s` grows, and whether there is an
-explicit family `B_s`, is the next question (`s = 6` running).
+`8Δ` together. **It does not.** At `s = 6` the maximum is 43 (`lattice/packing6.py`, exact, with the same value
+for `j ≤ 2` and `j ≤ 3`). That is `1.34·2^(s−1)`, below the proved `23/16`. The ratios
+`1.75, 1.875, 1.5625, 1.34` fall with `s`. A single fixed set `B` must separate cosets for
+*every* odd valid configuration at once, and that is too strong for large `s`. The lattice form
+is still a clean restatement. A stronger version would replace the 0/1 packing by a weighted
+(Delsarte-type linear programming) bound over `L`-cosets, or would use extra information about
+`L` beyond `L ∩ C₁ = {0}`.
