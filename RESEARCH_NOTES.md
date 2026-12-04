@@ -434,3 +434,8 @@ that subsets of a valid set sit at a modulus far above their own extremal size, 
 is much larger than `2^(s−1) − 1`. An inductive proof needs a hypothesis that keeps track of the
 modulus, or a different decomposition (for example splitting `D_b` into two halves and bounding
 `|U(D₁ ∪ D₂)|` through `U(D₁) + Σ(D₂)` and `Σ(D₁) + U(D₂)`).
+
+*s = 9 gap run (partial, `casea_w11`).* `N = 635 = 5(2^7 − 1)` carries exactly one canonical
+class, `{0, 1, 3, 320, 480, 560, 600, 620, 630}`. This is the two-chain set (635 minus 315, 155, 75,
+35, 15, 5), as predicted. Every odd `N` finished so far in `513 … 633` carries none
+(`cover/gap9/`); the rest is still running.

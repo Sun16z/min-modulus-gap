@@ -1,0 +1,1 @@
+n=9 N=537 caseA=0 nodes=68522772968 valid_canonical=0
