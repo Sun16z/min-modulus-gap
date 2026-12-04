@@ -1,0 +1,17 @@
+s=6 M=63 valid=36  worst(best-anchor avg ratio)=0.4625  worst(best-anchor max pair)=0.6250  max pair anywhere=0.6250  worst set: 0 1 3 7 15 31
+s=6 M=65 no valid sets
+s=6 M=67 no valid sets
+s=6 M=69 no valid sets
+s=6 M=71 no valid sets
+s=6 M=73 no valid sets
+s=6 M=75 valid=240  worst(best-anchor avg ratio)=0.3250  worst(best-anchor max pair)=0.5000  max pair anywhere=1.0000  worst set: 0 1 3 40 60 70
+s=6 M=77 valid=720  worst(best-anchor avg ratio)=0.3250  worst(best-anchor max pair)=0.6250  max pair anywhere=0.7500  worst set: 0 1 3 7 52 64
+s=6 M=79 valid=936  worst(best-anchor avg ratio)=0.3000  worst(best-anchor max pair)=0.5000  max pair anywhere=1.0000  worst set: 0 1 3 7 15 31
+s=6 M=81 valid=3240  worst(best-anchor avg ratio)=0.3250  worst(best-anchor max pair)=0.6250  max pair anywhere=1.0000  worst set: 0 1 3 33 43 60
+s=6 M=83 valid=3444  worst(best-anchor avg ratio)=0.3375  worst(best-anchor max pair)=0.6250  max pair anywhere=1.0000  worst set: 0 1 3 44 62 75
+s=6 M=85 valid=6144  worst(best-anchor avg ratio)=0.3250  worst(best-anchor max pair)=0.7500  max pair anywhere=1.0000  worst set: 0 1 3 13 21 45
+s=6 M=87 valid=20832  worst(best-anchor avg ratio)=0.3250  worst(best-anchor max pair)=0.6250  max pair anywhere=1.0000  worst set: 0 1 3 35 46 65
+s=6 M=89 valid=12672  worst(best-anchor avg ratio)=0.3250  worst(best-anchor max pair)=0.6250  max pair anywhere=1.0000  worst set: 0 1 3 11 56 72
+s=6 M=91 valid=22248  worst(best-anchor avg ratio)=0.3250  worst(best-anchor max pair)=0.7500  max pair anywhere=1.0000  worst set: 0 1 3 48 68 82
+s=6 M=93 valid=60552  worst(best-anchor avg ratio)=0.3250  worst(best-anchor max pair)=0.6250  max pair anywhere=1.0000  worst set: 0 1 3 14 23 49
+s=6 M=95 valid=56592  worst(best-anchor avg ratio)=0.3125  worst(best-anchor max pair)=0.6250  max pair anywhere=1.0000  worst set: 0 1 3 38 50 71

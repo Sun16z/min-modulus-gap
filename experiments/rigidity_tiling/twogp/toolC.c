@@ -51,5 +51,26 @@ int main(int argc, char **argv) {
   printf("s=%2d M=%ld b=%d f=%.4f 2C/N=%.3f (m^2/6-m/2=%.3f) | CS true %.4f  all-pairs %.4f  global %.4f  layered %.4f  layered+int %.4f  proj %.4f  proj|int %.4f  [Q_in true %.4f]\n",
          s, M, b, f, twoCN, ffree, 1 + E * E / QY / h, 1 + E * E / base / h, 1 + E * E / (base - glob) / h,
          1 + E * E / (base - lay) / h, 1 + E * E / (base - layI) / h, 1 + E * E / (base - proj) / h, 1 + E * E / (base - best) / h, 1 + E * E / (base - (Qin - F)) / h);
+  {
+    uint8_t *inB = calloc(M, 1); long Q = N / 4; double sumr = 0, maxr = 0, sumb = 0, maxb = 0, sum1 = 0, Ctot = 0; long viol = 0;
+    long *Bl = malloc(Q * sizeof(long));
+    for (int x = 0; x < m; x++) for (int y = x + 1; y < m; y++) {
+      long cnt = 0;
+      for (long mask = 0; mask < N; mask++) if (!(mask >> x & 1) && !(mask >> y & 1)) { Bl[cnt++] = sum[mask]; inB[sum[mask]] = 1; }
+      long t1 = ((2 * D[x] - D[y]) % M + M) % M, t2 = ((D[x] - 2 * D[y]) % M + 2 * M) % M, t3 = ((2 * D[x] - 2 * D[y]) % M + 2 * M) % M, t0 = ((D[x] - D[y]) % M + M) % M;
+      long r0 = 0, r1 = 0, r2 = 0, r3 = 0;
+      for (long i = 0; i < cnt; i++) { long b = Bl[i];
+        r0 += inB[(b - t0 + M) % M]; r1 += inB[(b - t1 + M) % M]; r2 += inB[(b - t2 + M) % M]; r3 += inB[(b - t3 + M) % M]; }
+      if (r0) viol++;
+      double c = (double)(r1 + r2 + r3) / Q; sumr += c; if (c > maxr) maxr = c; if (c > 1) viol++;
+      double bb = (double)r3 / Q; sumb += bb; if (bb > maxb) maxb = bb; sum1 += (double)(r1 + r2) / Q; Ctot += r1 + r2 + r3;
+      for (long i = 0; i < cnt; i++) inB[Bl[i]] = 0;
+    }
+    double P = m * (m - 1) / 2.0, cap = P * Q;
+    double allowG = (2 * E * E / h - E - F + (glob + F)) / 2, allowP = (2 * E * E / h - E - F + (proj + F)) / 2;
+    printf("   pairs: C check %s (sum %.0f vs C %.0f), lemma violations %ld | C_xy/(N/4): avg %.4f max %.4f | two-sided beta avg %.4f max %.4f | one-sided avg %.4f"
+           " | allowed avg ratio: global %.4f, proj %.4f, f-free %.4f\n",
+           Ctot == C ? "ok" : "MISMATCH", Ctot, C, viol, sumr / P, maxr, sumb / P, maxb, sum1 / P, allowG / cap, allowP / cap, (1 - (m / 3.0 + 1) / (m - 1)));
+  }
   return 0;
 }

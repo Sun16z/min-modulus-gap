@@ -924,3 +924,75 @@ upper bound on `C`.
 0.36 at `s = 22`, **+0.033 at `s = 24`** and **−0.355 at `s = 26`**. So the outside
 extrapolation "negative from `s = 24`" was off by one step: the condition holds on the binary
 set from `s = 26` on (as far as measured), but not at `s = 24`.
+
+### 6.19 Sixth round: the pair-capacity lemma `C_{x,y} ≤ N/4` (checked)
+
+**Lemma (reviewer 6a; checked by hand).** Fix an anchor and two directions `x ≠ y`. Put
+`B = Σ(D \ {x, y})`, so `|B| = N/4`, and `R(t) = |B ∩ (B + t)|`. Then `C = Σ_{x<y} C_{x,y}` with
+`C_{x,y} = |H_x ∩ H_y|`, where `H_x = Σ(D \ {x}) − x`, and
+  `C_{x,y} = R(x − y) + R(2x − y) + R(x − 2y) + R(2x − 2y)`.
+
+* The four terms come from writing `H_x = (B − x) ⊔ (B + y − x)` and
+  `H_y = (B − y) ⊔ (B + x − y)`.
+* `R(x − y) = 0` by distinct subset sums.
+* The other three intersections are pairwise disjoint subsets of `B`. Their pairwise shifts
+  are `x + y`, `y` and `x`, and each coincidence would give two distinct subsets of `D` with
+  equal sums.
+* Hence `C_{x,y} ≤ N/4` and `2C/N ≤ m(m − 1)/4`.
+
+Only distinct subset sums are used, so the lemma holds in every group. The trivial bound is
+`N/2`. `toolC.c` confirms numerically that the decomposition sums exactly to `C` (binary
+`s = 6 … 18`) and finds no violations.
+
+**The bound is attained.** Take `M = 35`, `A = {0, 1, 3, 20, 30}`, anchor 1, so
+`D = {34, 2, 19, 29}`, and the pair `(2, 19)`. Then `B = {0, 28, 29, 34}` and the three terms
+are `0 + 2 + 2 = |B|`. In the exhaustive sweeps (`cs_pairs.c`, `cs_pairs_s5.txt`,
+`cs_pairs_s6.txt`), the ratio `C_{x,y}/(N/4) = 1` occurs at many odd `M` for `s = 5` and
+`s = 6`. A *single-pair* bound below 1 therefore needs the anchor to be chosen. With the best
+anchor, the worst maximum pair ratio is `3/4` for `s ≤ 6`. On the binary sets the maximum pair
+ratio is `25/32 = 0.781` for `s = 8 … 18`. All anchors are equivalent there under `×2`, so the
+reviewer's hope "max pair `< 3/4`" fails for the binary sets.
+
+**Consequences (algebra checked).**
+* *Conditional 3/2.* With the global inner subtraction, `C ≤ C(m,2)N/4` gives `|U_b| > 3N/2`
+  whenever `f < (2 − √(1 + 3/m))/3` (→ 1/3). The binary sets have `f ≈ 0.35–0.42`, so this
+  does not apply to them.
+* *Deficit form.* Put `δ = 1 − (avg pair ratio)`. The target becomes
+  `δ > (1 + m(4f − 3f² − 1))/(m − 1)`. The `f`-free version is `δ > (m/3 + 1)/(m − 1)`, that is,
+  an average pair ratio below `2(m − 3)/(3(m − 1))` → 2/3.
+* *Sidon shifts (reviewer 6b).* In an odd group the `m(m − 1)` shifts `2(x₁ − x₂)` are pairwise
+  distinct. Equality would give `x₁ + x₄ = x₂ + x₃` or `2x₁ = x₂ + x₃` inside `D`, and validity
+  forbids both. *Parseval (reviewer 6b).* For odd `|G|`, `1 + χ(x) ≠ 0`, so
+  `Q_all = |G|⁻¹ Σ_χ |1̂_{Σ(D)}(χ)|² · |Σ_x χ(−x)/(1 + χ(x))|²` is exact. The principal
+  character gives `m²N²/(4|G|)`. If `|G| ≤ 3N/2`, the non-principal mass of `|1̂_Σ|²/|G|` is at
+  most `N/3`. Both statements are correct. The reviewer's third direction (a tail Kraft sum
+  per pair) has not been checked yet.
+
+**Measured: average pair ratio against what the target allows.** "Allowed" is the largest
+average pair ratio for which the target inequality still holds, given the set's own `E` and
+`F` and the stated inner subtraction.
+
+| set | avg ratio | max pair | two-sided part | one-sided part | allowed: global | allowed: projection | allowed: `f`-free |
+|---|---|---|---|---|---|---|---|
+| binary `s = 6` | 0.463 | 0.625 | 0.263 | 0.200 | 0.838 | 0.914 | 0.333 |
+| binary `s = 10` | 0.551 | 0.781 | 0.374 | 0.176 | 0.799 | 0.876 | 0.500 |
+| binary `s = 14` | 0.581 | 0.781 | 0.438 | 0.143 | 0.798 | 0.865 | 0.556 |
+| binary `s = 18` | 0.595 | 0.781 | 0.478 | 0.117 | 0.798 | 0.861 | 0.583 |
+| two-chain `s = 14`, anchor 0 | 0.454 | 0.613 | 0.346 | 0.108 | 0.989 | **1.042** | 0.556 |
+| two-chain `s = 14`, anchor 2 | 0.509 | 0.781 | 0.391 | 0.118 | 0.855 | 0.922 | 0.556 |
+
+* On the binary sets the average ratio is about 0.6, and its increments are shrinking. The
+  `f`-aware thresholds are about 0.8 (global) and 0.86 (projection), so the margin is
+  comfortable. The `f`-free threshold is not met yet; its excess is the one already seen in
+  §6.18.
+* For two-chain anchor 0, the projection threshold exceeds 1. The lemma alone therefore
+  already proves the target for that set and anchor.
+* Exhaustive, best anchor per valid set: the worst average ratio is 0.417 at `s = 5` and 0.463
+  at `s = 6`, both on the binary set. Every other valid set stays at or below 0.34.
+
+So the open problem can now be stated as a **capacity question**: show that the `C(m,2)`
+translates `B_{x,y}` cannot, on average, be more than about 4/5 filled by their three
+admissible shifts, with the threshold allowed to depend on `f`.
+
+*Background run.* The abstract Kraft search at `n = 7` (`abstract_kraft.py`, §6.13) did not
+finish within one hour (`abstract_n7.txt` is empty). That table stays at `n ≤ 6`.
