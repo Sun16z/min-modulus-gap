@@ -744,7 +744,7 @@ for 14%.
 
 **Relation shapes.** Every quantity in the Cauchy–Schwarz formula is a weighted count of integer
 relations `z` of `A` (`Σz = 0`, `Σ z_i a_i = 0`, i.e. vectors of the lattice `L` of §6.14). A
-relation with support `w` is realised by `2^(s−1−w)` edge configurations. Classified by their
+relation `z` on `A` whose support has `w` elements (anchor included) is realised, at a fixed anchor in its support, by `2^(s−w)` edge configurations. *(Corrected: the first version wrote `2^(s−1−w)` without saying whether the anchor counts; reviewer 3 caught this and confirmed the corrected weights by direct enumeration for `s = 7, 8, 9`.)* Classified by their
 coefficients of absolute value `≥ 2`:
 * a fallback in direction `x` at anchor `b` is `{+2 at x, −(2 + Δ) at b}`, with all other
   coefficients `±1`;
@@ -763,3 +763,56 @@ That is the next thing to try.
 
 *s = 9 exhaustive gap run, complete:* every odd `N = 513 … 633` carries no valid 9-set, and
 `N = 635` carries exactly the two-chain class (`cover/gap9/summary_513_635.txt`).
+
+### 6.16 Third-round outside proposals (checked)
+
+Both replies to `experiments/handoff/BRIEF_round3.md` were checked by hand. The numbers come
+from `twogp/toolB.c`, on the binary set for `s = 8 … 16` and the two-chain set for
+`s = 8 … 14` (two anchors).
+
+**Proved (hand-checked).**
+1. *Same-triple Bollobás* (reviewer 3a). Fix the three `±2` positions `(u; v, b)`. Two gap-2
+   relations `2e_u − 2e_v − 2e_b + 1_P − 1_Q` have difference `1_{P₁} − 1_{Q₁} − 1_{P₂} + 1_{Q₂}`.
+   This difference avoids `Δ ∪ −Δ` iff `Q₁ ∩ P₂ ≠ ∅` and `P₁ ∩ Q₂ ≠ ∅`. So the pairs `(P, Q)`
+   form a Bollobás family, `Σ C(|P| + |Q|, |Q|)^(−1) ≤ 1`. Since
+   `max_q C(2q+2, q)/2^(2q+2) = 1/4`, the Kraft sum is at most `1/4`. Gaps 2 and 3 can be put
+   in one family, because their `b`-coefficients differ by 1. For gap 3 the ratio is at most
+   `≈ 0.164`.
+2. *Injection `Φ_{b,v}`* (reviewer 3a). Suppose two gap-2 partners `u₁, u₂ ∈ U` hit the same
+   edge `(U, v)`. Then they give two edges `(R₁, u₁)`, `(R₂, u₂)` of equal size at the same
+   endpoint. By the grading lemma (§6.11) this pair is two-sided, of gap 0, and `U` is recovered
+   from `Σ(U) = y + 2v`. Hence `Σ_U C(N(U), 2) ≤ C₀(b, v)`.
+3. *Parity-support uniqueness* (reviewer 3b; odd groups). Let `z` be a gap-2 relation
+   (`{+2, −2, −2}`, other coefficients `0, ±1`), and `z'` a gap-2 or fallback relation
+   (`{+2, −k}`) with the same set of odd coordinates. Then `(z ∓ z')/2` are integral and lie in
+   `L` (by 2-saturation). If the `+2` sits at the same position, `(z − z')/2 ≥ −1`, so `z = z'`.
+   Otherwise `(z + z')/2 ≤ 1`, which forces `z' = −z`, and `−z` has the wrong shape. So the
+   independence model must also exclude sums and half-sums, not only differences. For example,
+   `z = (2, −2, −2, 1, 1, 0)` and `z' = (−2, 2, 0, 1, 1, −2)` have `(z + z')/2 ∈ Δ`.
+4. *Subtracting forced inner collisions* (reviewer 3b). At inner endpoints the fallback edges
+   satisfy `Σ deg² ≥ F²/|Σ|`, so `2C_in ≥ F²/N − F`. Hence
+   `Q_Y ≤ E + 2C − max(0, F²/N − F)`, where `C` counts all colliding pairs.
+
+**Measured.**
+
+| set | `S₂ / C₀` (tightness of `Φ`) | `ρ` (active fraction) | CS, all pairs | CS, all pairs minus forced inner |
+|---|---|---|---|---|
+| binary `s = 8` | 0 | 0.027 | 1.673 | 1.697 |
+| binary `s = 10` | 0.002 | 0.079 | 1.633 | 1.692 |
+| binary `s = 12` | 0.007 | 0.140 | 1.604 | 1.689 |
+| binary `s = 14` | 0.012 | 0.202 | 1.584 | 1.687 |
+| binary `s = 16` | 0.017 | 0.258 | 1.570 | **1.687** |
+| two-chain `s = 14` (anchors 0 / 2) | 0.020 / 0.019 | 0.23 / 0.21 | 1.93 / 1.72 | 2.01 / 1.83 |
+
+* The injection `Φ` is very loose: its image is only 0.2–2% of the gap-0 pairs. Tool B as
+  stated loses a factor of 50–500, and `ρ` grows with `s`.
+* Subtracting forced inner collisions is the strongest refinement so far. With *all*
+  collisions counted, no identities needed, the bound stays at `1.687–1.697` on the binary set
+  for `s = 8 … 16` and hardly moves. The earlier route (identities plus gap `≥ 2` in `Y`) gave
+  `1.59` at `s = 18`.
+
+So the cleanest form of the target is now a single inequality between three counts that are
+all weighted relation counts:
+  `E + 2C − (F²/N − F) < 2E²/N`  (`C` = all colliding pairs, `F` = fallbacks, `E = m·2^(m−1) − F`),
+for at least one anchor, uniformly in `s`. On the binary set the margin is about
+`1.687 − 1.5`.
