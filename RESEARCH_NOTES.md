@@ -234,3 +234,38 @@ shape: an index-`q` subgroup decomposition (compare `MinModulusGapMultipleHits`:
 in which one coset carries a smaller extremal set. The extremal examples are exactly sets with a
 binary chain in a subgroup of small index (`q = 1` for the Mersenne set, `q = 5` for the two-chain
 set). That suggests an induction on `s` through subgroups.
+
+### 6.4 Near-extremal valid sets are made of very few doubling progressions
+
+A *doubling progression* is a set `c + u·{1, 2, 4, …, 2^(L−1)}`, i.e. a chain of the affine map
+`x ↦ 2x − c`. Affine maps send doubling progressions to doubling progressions. Any two points
+form one (`c = 2a − b`, `u = b − a`), so every `s`-set splits into at most `⌈s/2⌉` of them. Write
+`P(A)` for the least number of doubling progressions that partition `A`
+(`experiments/rigidity_tiling/cover/gp_pieces.py`, which reads the canonical classes produced by
+`casea_all.c`).
+
+| `s` | `M` | classes | `P(A)` histogram | trivial bound `⌈s/2⌉` |
+|---|---|---|---|---|
+| 7 | 127, 128 | 1, 1 | 1 | 4 |
+| 7 | 144 | 4 | 1: 1, 2: 3 | 4 |
+| 7 | 155, 157, 161, 163 | 1, 4, 5, 4 | all 2 | 4 |
+| 7 | 159 | 5 | all 1 | 4 |
+| 8 | 255, 256 | 1, 1 | 1 | 4 |
+| 8 | 315, 317 | 1, 5 | all 2 | 4 |
+| 8 | 319 | 7 | all 1 | 4 |
+
+(For `s = 6` the bound 3 is reached at `M = 70` and from `M = 81` on.)
+
+So up to about `1.25·2^s`, every valid set we have found is one or two doubling progressions. That
+includes prime moduli such as 157, 163 and 317, where no subgroup decomposition exists. For example
+`{0, 1, 3, 7, 15, 94, 125}` mod 157 is `−1 + ({1, 2, 4, 8, 16} ∪ −31·{1, 2})`. A single
+progression is valid at `M = 2^s + 2^(s−2) − 1` (79, 159, 319; all 5 classes at 159 and all 7 at
+319). The two-chain set of §6.3 is `(−1 + {1, 2, 4}) ∪ (5 − 10·{1, 2, …, 2^(s−4)})`.
+
+**Structural conjecture.** There is `c > 0` such that every valid `s`-set modulo `M < (1 + c)·2^s`
+is a union of at most two doubling progressions. For a modulus this small, the A-type bound and
+both rigidity statements would then reduce to explicit, finite-parameter checks on one- and
+two-progression sets.
+
+**Overnight check in progress.** `s = 9`, odd `M = 513 … 635`. The prediction from §6.3 is that
+`M = 513 … 633` carry no valid set and `M = 635` carries exactly one class (the two-chain set).
