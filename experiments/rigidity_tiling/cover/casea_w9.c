@@ -38,6 +38,7 @@ static void rec(int m,int last,int T,B*Sig){
 }
 int main(int argc,char**argv){
   n=atoi(argv[1]); N=atoi(argv[2]); CASEA=atoi(argv[3]);
+  if (N > 64*W) { fprintf(stderr, "N=%d too large for W=%d (max %d)\n", N, W, 64*W); return 2; }
   MASK=bz(); for(int r=0;r<N;r++) MASK=bor(MASK,bit(r));
   for(int d=0;d<N;d++){ inv[d]=0; if(gcd(d,N)==1) for(int e=1;e<N;e++) if((long)d*e%N==1){inv[d]=e;break;} }
   B s0[16],s1[16];

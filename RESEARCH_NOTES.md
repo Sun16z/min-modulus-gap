@@ -312,3 +312,8 @@ Near-extremal sets are saturated with the allowed low-order coincidences, and th
 `M` grows. This is the shape of an *inverse theorem* (in the spirit of Freiman): small modulus ⇒
 many allowed coincidences ⇒ doubling structure. That is a plausible route to the structural
 conjecture of §6.4.
+
+*Correction (s = 9 gap run).* `casea_w9` holds residues in 576-bit sets, so its results for
+`N > 576` are invalid. A first run reported a spurious 1.3·10^8 classes at `N = 635`. The programs
+now refuse `N > 64·W`. The results for `N = 513 … 547` (all 0) are within range and stand. The rest,
+including 635, is being rerun with `casea_w11` (704 bits).
