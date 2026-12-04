@@ -24,6 +24,7 @@ import MinModulusGapEvenBounds
 import MinModulusGapCouplingObstruction
 import MinModulusGapMultipleHits
 import MinModulusGapReduction
+import MinModulusGapRigidity
 
 /-!
 # Transitive Axiom Audit for `MinModulusGap`
@@ -281,3 +282,13 @@ zero `Lean.ofReduceBool` (`native_decide`), and zero custom axioms.
 #print axioms MinModulusGap.Reduction.reduction
 #print axioms MinModulusGap.Reduction.conjecture_of_typeA_and_sparse
 #print axioms MinModulusGap.Reduction.conjecture_of_typeA_and_critical
+
+#print axioms MinModulusGap.Rigidity.eq_zero_or_eq_half_of_dvd
+#print axioms MinModulusGap.Rigidity.proj_eq_zero_iff
+#print axioms MinModulusGap.Rigidity.half_add_half
+#print axioms MinModulusGap.Rigidity.eq_half_of_two_smul
+#print axioms MinModulusGap.Rigidity.not_swap
+#print axioms MinModulusGap.Rigidity.fold_proj
+#print axioms MinModulusGap.Rigidity.chain
+#print axioms MinModulusGap.Rigidity.lt_two_pow_sub_five
+#print axioms MinModulusGap.Rigidity.conjecture_of_typeA_and_rigidity

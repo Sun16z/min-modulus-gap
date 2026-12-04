@@ -100,7 +100,8 @@ theorem conjecture_of_typeA_and_sparse
 
 /-- **Critical-modulus form.** Under the weak A-type conjecture, Conjecture 1 holds for every `n`
 as soon as no valid `n`-subset exists at the single *critical* modulus
-`N = 2^n − 2^(⌊log₂ n⌋ + 1)`.
+`N = 2^n − 2^(⌊log₂ n⌋ + 1)`; this is only needed when `⌊log₂(n − 1)⌋ = ⌊log₂ n⌋`, i.e. when `n`
+is not a power of two.
 
 Proof by strong induction on `n`. A half-turn-free set is handled by the A-type bound. Otherwise
 one fold and the induction hypothesis give `N ≥ 2^n − 2^(⌊log₂(n−1)⌋ + 1)`, while `reduction`
@@ -110,7 +111,7 @@ theorem conjecture_of_typeA_and_critical
     (hA : ∀ (s M : ℕ) (E : Finset (ZMod M)), 0 < M → #E = s → IsValidMod E →
       HalfTurnFree E → 2 ^ s ≤ M + 2)
     (hC : ∀ (n N : ℕ) (A : Finset (ZMod N)), 0 < N → #A = n → IsValidMod A →
-      N + 2 ^ (Nat.log 2 n + 1) = 2 ^ n → False) :
+      N + 2 ^ (Nat.log 2 n + 1) = 2 ^ n → Nat.log 2 (n - 1) = Nat.log 2 n → False) :
     ∀ (n N : ℕ) (A : Finset (ZMod N)), 0 < N → #A = n → IsValidMod A →
       2 ^ n ≤ N + 2 ^ Nat.log 2 n := by
   intro n
@@ -146,6 +147,6 @@ theorem conjecture_of_typeA_and_critical
           have : 2 ^ j ≤ 2 ^ (Nat.log 2 m + 1) := by omega
           exact (Nat.pow_le_pow_iff_right (by norm_num)).mp this
         have hjeq : j = Nat.log 2 (m + 1) + 1 := by omega
-        exact hC (m + 1) N A hN hcard hval (hjeq ▸ hNj)
+        exact hC (m + 1) N A hN hcard hval (hjeq ▸ hNj) (by rw [Nat.add_sub_cancel]; omega)
 
 end MinModulusGap.Reduction

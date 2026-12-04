@@ -59,6 +59,9 @@ jobs:
       - name: Build reduction to the A-type conjecture
         run: lake build MinModulusGapReduction
 
+      - name: Build Conjecture 1 from A-type and rigidity
+        run: lake build MinModulusGapRigidity
+
       - name: Build all Lean targets (strict zero-error check)
         run: lake build
 
@@ -81,7 +84,7 @@ jobs:
                   print(f"ERROR: {name} uses non-standard axioms: {axs}")
                   sys.exit(1)
           print(f"Verified standard-axiom theorems/lemmas: {len(matches)}")
-          if len(matches) != 244:
-              print(f"ERROR: expected 244 verified theorems/lemmas, got {len(matches)}")
+          if len(matches) != 253:
+              print(f"ERROR: expected 253 verified theorems/lemmas, got {len(matches)}")
               sys.exit(1)
           PY

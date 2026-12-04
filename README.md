@@ -8,7 +8,7 @@ This repository contains complete, **Lean 4 kernel-verified** proofs (**169 audi
 
 ## Current research at the even-modulus coupling bound
 
-The axiom audit now lists 244 declarations. The newer structural modules and the
+The axiom audit now lists 253 declarations. The newer structural modules and the
 coupling obstruction below extend the v9 results described in the historical overview.
 
 **Reduction to the A-type conjecture (`MinModulusGapReduction.lean`).**
@@ -35,6 +35,24 @@ that never exceed what Conjecture 1 allows. For `s = 7` there is no half-turn-fr
 means the critical moduli 496 (`n = 9`) and 1008 (`n = 10`) can only be reached by a
 half-turn-free set at the top level, so (by computer, not yet in Lean) Conjecture 1 for
 `n ≤ 10` follows from the A-type conjecture for `s = 8, 9, 10` alone.
+
+**Conjecture 1 from the A-type conjecture and rigidity (`MinModulusGapRigidity.lean`).**
+`fold_proj` shows that folding is literally reduction mod `N/2`: the projection of a valid set with
+a half-turn pair is again valid, with one fewer element. This connects the folding reduction to the
+lift theorems of `MinModulusGapMersenneLift` and `MinModulusGapFoldObs`.
+`conjecture_of_typeA_and_rigidity` proves Conjecture 1 for **every** `n` from three hypotheses:
+1. the weak A-type conjecture (half-turn-free valid `s`-sets have `2^s ≤ M + 2`);
+2. *Mersenne rigidity*: for `s ≥ 5`, every valid `s`-subset of `ZMod (2^s − 1)` is an affine image
+   of `{1, 2, 4, …, 2^(s−1)}`;
+3. *even rigidity*: for `m ≥ 5`, every half-turn-free valid `(m + 1)`-subset of `ZMod (2(2^m − 1))`
+   is an affine image of the even construction.
+
+For `n ≥ 9` a critical set is forced (`chain`) to be an iterated lift of the binary set, which
+`mersenne_no_overfold` forbids. An even endpoint is excluded by `even_construction_affine_no_lift`.
+For `n ≤ 8` the exact values of `N_min` do the work. Hypotheses 2 and 3 are supported by exhaustive
+search: there is exactly one affine class for `s = 5, 6, 7` at `2^s − 1`, exactly one class at
+`2^s − 2` for `s = 4, 6`, and none for `s = 5, 7`. So Conjecture 1 now rests on the A-type
+conjecture together with the uniqueness of its extremal sets.
 
 A kernel-checked counterexample in `MinModulusGapCouplingObstruction.lean` rules out
 using dissociation, no order-two differences, and only the singleton conditions
