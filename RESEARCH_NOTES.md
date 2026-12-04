@@ -683,3 +683,33 @@ Reviewer 2 reports that, with these identities and the measured third column, Ca
 still gives `|U_b| / 2^(s−1) ≥ 1.5902` on the binary set at `s = 18`. We have not reproduced that
 figure. The remaining task is a joint upper bound for the weighted fallback total and the
 gap-`≥ 2` collisions.
+
+### 6.14 Validity as a lattice condition, and a packing bound that uses oddness
+
+Let `H = {z ∈ Z^s : Σ z_i = 0}`. For a valid `s`-set `A = {a_1, …, a_s}` in an abelian group `G`,
+let `L = {z ∈ H : Σ z_i a_i = 0}`. Then `H/L ≅ ⟨A − A⟩`. Let
+`Δ = {z ∈ H : z_i ≥ −1 ∀i}`, the size-`s` multisets minus `A`. This is a lattice simplex with
+`C(2s−1, s)` points, and `0` is its only interior point. Then
+  **`A` is valid  ⇔  `L ∩ Δ = {0}`.**
+
+*Packing bound.* Let `B ⊆ H` be a set whose pairwise differences lie in a set `C` with
+`C ∩ L = {0}`. Then the points of `B` lie in distinct cosets of `L`, so `|G| ≥ |B|`.
+* `C₀ = Δ ∪ −Δ` works in every group. Inal's `2^(s−1)` is
+  `B = {1_S − |S|e_0 : S ⊆ {1, …, s−1}}`. In fact `2^(s−1)` is the most `C₀` can give, because
+  `(Z/2)^(s−1)` carries valid `s`-tuples.
+* If `|G|` is odd, then `2w ∈ L ⇒ w ∈ L`. So `C₁ = ∪_j 2^j (Δ ∪ −Δ)` also satisfies
+  `C₁ ∩ L = {0}`. This is the first place where oddness enters.
+
+The largest `B` (exact max-clique search, `lattice/packing.py`, scales `j ≤ 3`) is:
+
+| `s` | `C₀` (any group) | `C₁` (odd groups) | true odd minimum `2^s − 1` |
+|---|---|---|---|
+| 3 | 4 | **7** | 7 |
+| 4 | 8 | **15** | 15 |
+| 5 | 16 | **25** | 31 |
+
+So for odd groups this purely combinatorial packing gives the exact values `|G| ≥ 7` (`s = 3`)
+and `|G| ≥ 15` (`s = 4`), and `|G| ≥ 25 = 1.5625·2^(s−1)` at `s = 5`. The 2-adic scales are
+essential: the optimal sets (`lattice/show_clique.py`) use differences from `Δ`, `2Δ`, `4Δ` and
+`8Δ` together. Whether `max |B| / 2^(s−1)` stays above `3/2` as `s` grows, and whether there is an
+explicit family `B_s`, is the next question (`s = 6` running).
