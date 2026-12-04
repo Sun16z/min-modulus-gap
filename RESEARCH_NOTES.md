@@ -397,3 +397,40 @@ residues mod 5 needed to absorb `6 ≡ 1 (mod 5)`. Mod-5 counting forces `(n₂,
 binary weight forces the chain. The same scheme should give a family `{a, b} ∪ q·{2^k}` for other
 small moduli `q`; this is not yet explored. Checks: `two_chain_proof_check.py` (normalisation,
 validity for `m ≤ 6`, the weight lemma for `m ≤ 7`).
+
+### 6.8 The one-negative sumset `U_b`: a modulus-free strengthening of the A-type bound
+
+For a valid `A` and an anchor `b ∈ A`, let `D_b = (A − b) \ {0}` and
+  `U_b = Σ(D_b) ∪ ⋃_{x ∈ D_b} (Σ(D_b) − x)`,
+the subset sums of `D_b` with at most one element subtracted. `Σ(D_b)` has exactly `2^(s−1)`
+elements (§6.6), which is the source of the classical `2^(s−1)` bound. Since `U_b ⊆ Z/M`, any
+lower bound `|U_b| ≥ L` gives `M ≥ L`.
+
+**Data** (`one_negative.py`, all canonical valid classes, every anchor):
+
+| `s` | moduli tested | `min_b |U_b|` | `2^s − 1` |
+|---|---|---|---|
+| 5 | 31; 32–40; 35–61 (odd) | 31 at 31, 31 at 32, otherwise ≥ 32 | 31 |
+| 6 | 63; 62–80 (even); 75–121 (odd) | 63 at 63 and 64, **62 at 62**, otherwise ≥ 65 | 63 |
+| 7 | 127, 128, 144, 155, 157, 159, 163, 171 | 127 at 127 and 128, otherwise ≥ 138 | 127 |
+
+At `s = 4` the bound fails only at `M = 14` (the even construction, `|U_b| = 14`) and at one
+anchor of the exceptional class `{0, 1, 3, 10}` mod 15 (`|U_b| = 14`).
+
+**Conjecture (U-bound).** For `s ≥ 5` and every half-turn-free valid `s`-set and every anchor,
+`|U_b| ≥ 2^s − 2`, with `|U_b| ≥ 2^s − 1` unless `A` is the even construction at `2^s − 2`.
+
+This implies the weak A-type conjecture, and its odd-modulus form gives the odd A-type bound
+`M ≥ 2^s − 1`. Unlike the A-type statement, it is a bound on the size of a sumset, the same for
+every modulus. That opens sumset methods (Plünnecke, Kneser-type and Cauchy–Davenport-type
+arguments) and induction on `s`. Induction is natural because every subset of a valid set is
+valid modulo the same `M`: if `T ⊆ A \ {a}` has the right size and sum, then `T + a` competes
+with `A`.
+
+**The naive induction fails.** Write `δ(x) = |U_b(A)| − 2|U_b(A \ {x})|`
+(`u_doubling.py`). We have `δ(x) < 1` for every choice of `x`, for almost all (set, anchor) pairs.
+Even the best `x` gives `δ = −2` (s = 5), down to `−8` (s = 6) and `−23` (s = 7). The reason is
+that subsets of a valid set sit at a modulus far above their own extremal size, so `|U_b(A \ {x})|`
+is much larger than `2^(s−1) − 1`. An inductive proof needs a hypothesis that keeps track of the
+modulus, or a different decomposition (for example splitting `D_b` into two halves and bounding
+`|U(D₁ ∪ D₂)|` through `U(D₁) + Σ(D₂)` and `Σ(D₁) + U(D₂)`).
