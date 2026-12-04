@@ -317,3 +317,43 @@ conjecture of §6.4.
 `N > 576` are invalid. A first run reported a spurious 1.3·10^8 classes at `N = 635`. The programs
 now refuse `N > 64·W`. The results for `N = 513 … 547` (all 0) are within range and stand. The rest,
 including 635, is being rerun with `casea_w11` (704 bits).
+
+### 6.6 Outside reviews (Gemini, Codex) and what survived checking
+
+Both reviews worked from `experiments/handoff/BRIEF_gap_structure.md`. We checked their claims.
+
+**Confirmed.**
+* *One-variable methods cannot see validity* (Gemini). `{1, 2, 4, 8}` and `{1, 2, 4, 7}` mod 15
+  have the same subset-sum distribution up to translation by 7, but only the first is valid. So
+  `∏(1 + x^a)`, character sums and Riesz products alone cannot prove Mersenne rigidity. The size of
+  the multiset has to be tracked, with a second variable `y`.
+* *Binary-carry identity* (Codex). With `F_A(y, x) = ∏(1 + y x^a)` and
+  `H_A(y, x) = ∏(1 − y x^a)^(−1)` in `Z[Z/M][[y]]`,
+  `H_A(y, x) = F_A(y, x) · H_A(y², x²)`. Iterating this writes each multiplicity in binary.
+  Validity becomes: the only solution of `Σ_j 2^j |S_j| = s`, `Σ_j 2^j ΣS_j ≡ ΣA`
+  (`S_j ⊆ A`) is `S_0 = A`, `S_j = ∅` for `j ≥ 1`. This keeps doubling, multiplicity and length
+  together, which matches the doubling-chain structure. It is a reformulation, not yet a bound.
+* *Anchor subset sums* (Gemini). For `b ∈ A`, the subset sums `Σ_b` of `D_b = (A − b) \ {0}` are
+  pairwise distinct (`2^(s−1)` of them). Padding the smaller subset with copies of `b` would give a
+  forbidden coincidence. If `x, y ∈ D_b` with `2x + y = 0` (a doubling triple), then half of the
+  translates `Σ(S) − x`, `S ⊆ D_b \ {x}`, fall back into `Σ_b`. Two relations `2x + y₁ + z₁ = 0`
+  and `2x + y₂ + z₂ = 0` with the same `x` cannot coexist, because `y₁ + z₁ = y₂ + z₂` is forbidden.
+* *Scope of the two-progression conjecture* (Codex). `s = 6`, `M = 70 < 1.25·2^6` needs 3
+  progressions, so the conjecture of §6.4 must be stated for odd `M` (or for `s ≥ 7`, or with
+  `c ≤ 3/32`).
+
+**Refuted by data.** Gemini's dichotomy "fallback ratio `|E_b(x)|/2^(s−2) ≥ 1/2` iff `x` is in a
+doubling triple, and `≤ 1/4` otherwise" is false (`anchor_fallback.py`). With a triple the ratio is
+always exactly `1/2`. Without one it reaches `0.469`, and even `0.562` (s = 6, M = 64, 95;
+s = 7, M = 157; s = 8, M = 317). So fallback mass does not detect doubling triples. The one-step
+signed union `Σ_b ∪ ⋃_x (Σ_b − x)` covers `0.93–1.00` of `Z/M` near the extremum (all of it at
+`M = 2^s − 1`), but a lower bound for its size would already be the hard part.
+
+**Agreed next targets.**
+1. Prove that the two-chain set `{0, 1, 3} ∪ {−5(2^k − 1)}` is valid modulo `5(2^(s−2) − 1)` for
+   every `s ≥ 4`. Use reduction mod 5 to fix the numbers `(n₁, n₃)` of copies of 1 and 3 (with
+   `n₁ + 3n₃ ≡ 4 mod 5`), then a binary-representation argument for the chain inside the index-5
+   subgroup `≅ Z/(2^(s−2) − 1)`. This is a general construction theorem and can be formalised.
+2. The gap for two progressions, via a short vector `p + qu ≡ 0 (mod M)` (Dirichlet/Minkowski) for
+   the ratio `u` between the two chains (Gemini, direction 2).
+3. Use the binary-carry form of validity to find which zero coefficients force a chain to continue.
