@@ -1224,3 +1224,73 @@ by a valid set in some finite abelian group of odd order iff `M₍₂₎ ∩ Δ 
 Cyclic realizability needs more: `T_odd` must be cyclic and the free part must be mapped
 generically. This gives an exact oracle for the relation-level cutting-plane loop the reviewer
 proposes. It is not implemented here.
+
+### 6.24 Eleventh round: `s = 4` by hand, exact relation-level optima for `s ≤ 6`, `W = 101/8` at `s = 7`
+
+Tools (`experiments/rigidity_tiling/twogp/`): `s4_check.py`, `zsup1_check.py`, and
+`dumpvalid.c` (lists every valid `s`-set containing 0).
+
+**Reviewer 11a: hand proof at `|S| = 1` (`s = 4`), checked with one correction.**
+Write `S = {d}` and use the coordinates `(a, b, c, d)`. For ordered pairs `(u, v)` of the
+triple, with `w` the third element, put
+* `z_uv = −2e_u + 2e_v − e_w + e_d`;
+* `p_uv = −3e_u + 2e_v + e_d`;
+* `r_uv = −4e_u + 2e_v + e_w + e_d`.
+
+Let `Z, P, R` be the numbers of these vectors lying in `L`. The reviewer claims
+`2W = 10Z + 2P + R`. **This misses the relations inside the triple.** When `2v + w = 3u`
+(the vector `q_uv = −3e_u + 2e_v + e_w`, which lies in neither `Δ` nor `−Δ`), the shift
+`2x + y` at anchor `u` is 0, and `R_u(0) = |B_u|`. The corrected identity is
+  `2W = 10Z + 2P + R + 2Q`,  `Q = #{q_uv ∈ L}`.
+Over all 1,593,288 valid 4-sets containing 0 with odd `M ≤ 101` (6,373,152 triples):
+* the corrected identity has 0 failures; the uncorrected one fails on 532,448 triples, exactly
+  those with `Q > 0`;
+* `Z ≤ 2`, `P ≤ 2` and `P + R ≤ 3` always hold;
+* `max W = 21/2`, and every triple with some `W_a = 5` has parts exactly `(5, 5/2, 5/2)`;
+* every triple with `Q > 0` has `W ≤ 7`.
+
+So the theorem `W ≤ 21/2` for `s = 4` and the reviewer's lemmas are consistent with all the
+data. The hand proof needs one more case, `Q ≥ 1`, which is far from tight. The reviewer's
+example `{0, 3, 4, 13} mod 15` is valid and reaches `21/2`. The mechanism the reviewer
+identifies is also confirmed. One relation `z_uv` gives its anchors the weights
+`(5, 1, 4)`, so no two anchors can both reach 5. `W_a = 5` needs both `z_ab` and `z_ac`,
+and the combination `z_ab + r_bc − z_ac ∈ Δ` then kills every `p` and `r` at the other
+anchors.
+
+**Reviewer 11a, Theorem 2 (checked).**
+* Over all `d ∈ S`, at most two support-1 vectors `z^{(d)}_uv` lie in `L`, for every `s`.
+* The four exclusion rules are correct. In the reverse-pair rule with `d₁ = d₂` the
+  difference is `2(e_d − e_w)`, so 2-saturation is needed there.
+* Measured maximum: exactly 2 on all 2,483,100 triples at `s = 5` and all 3,753,120 at
+  `s = 6`.
+* Correction to the stated decomposition: relations inside the triple (support 0) have
+  coefficient 1, not 1/2. Hence
+  `W(S) = Σ_{d ∈ S} W({d}) − (|S| − 1)·W₀ + W_{sup ≥ 2}`, where `W₀` is the support-0 part.
+
+**Reviewer 11b: exact relation-level optima (constructions checked; certificates not yet
+re-run).** The reviewer's branch-and-cut works with 2-saturated lattice closure and no bound
+on the modulus. It reports exact optima `21/2, 25/2, 25/2` for `s = 4, 5, 6`, over all finite
+odd abelian groups. For `s = 7` it reports only a feasible value, `101/8`, with an upper bound
+of 23. All four constructions were re-checked here from the definition of `W`:
+
+| `s` | `M` | `A` (triple first) | `W` | anchor parts | max `W` over all triples |
+|---|---|---|---|---|---|
+| 4 | 15 | (1, 3, 10; 0) | 21/2 | 9/2, 3, 3 | 21/2 |
+| 5 | 39 | (1, 7, 27; 0, 3) | 25/2 | 15/4, 5, 15/4 | 25/2 |
+| 6 | 87 | (1, 15, 59; 0, 3, 7) | 25/2 | 15/4, 5, 15/4 | 25/2 |
+| 7 | 219 | (40, 11, 157; 215, 116, 9, 0) | **101/8** | 41/8, 15/4, 15/4 | 101/8 |
+
+* All four sets are valid, and every listed relation lies in `L`.
+* **`s = 7` gives `W = 12.625`**, above the `s ≤ 6` maximum of 12.5. Its single-anchor part
+  41/8 matches the `s = 6` maximum of §6.22.
+* The maximum of `W` therefore still grows with `s`: 10.5, 12.5, 12.5, ≥ 12.625, and
+  13.036 for the binary set at `s ≥ 20`. It stays below 13.5 everywhere measured.
+* *Cross-dimension cut (checked by hand).* Validity is hereditary: deleting an element of a
+  valid set leaves a valid set. The weight `2^{−support}` of a relation does not depend on
+  `|S|`. Hence, for each outer coordinate `j`, the relations with `z_j = 0` contribute at most
+  the `(s − 1)` optimum, so at `s = 7` that part is at most `25/2`.
+* *Certificates.* `cert1–3.txt` and `verify_certificate.py` were received. The verifier
+  imports `solve_w` and `exactgraph`, which were not supplied, so the certificates have not
+  been re-run independently. Until they are, the `s = 5, 6` optima "over all odd groups" count
+  as reported, not verified. The cyclic exhaustive maxima (`M ≤ 61`, `M ≤ 95`) agree with
+  them.
