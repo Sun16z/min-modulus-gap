@@ -374,13 +374,13 @@ This includes prime moduli, where no subgroup decomposition is available. For ex
 There is $c > 0$ such that for $s \ge 7$, every valid $s$-subset of $\Z/M\Z$ with $M < (1 + c)2^s$ is a union of at most two doubling progressions.
 \end{conjecture}
 
-(At $s = 6$ the set at $M = 70$ needs three progressions.) By Lemma~\ref{lem:singlegp}, the one-progression case of the odd gap is settled. Conjecture~\ref{conj:twogp} would reduce the A-type and rigidity hypotheses near the extremum to the two-parameter family of two progressions.
+(At $s = 6$ the set at $M = 70$ needs three progressions.) By Lemma~\ref{lem:singlegp}, the one-progression case of the odd gap is settled. An exhaustive search over all unions of at most two doubling progressions (all $g \mid M$, $u$, $c$) finds no valid set at any odd $M$ strictly between $2^s - 1$ and $5(2^{s-2} - 1)$ for $s = 7, \dots, 10$, so Conjecture~\ref{conj:twogp} implies Conjecture~\ref{conj:oddstab} in that range. Conjecture~\ref{conj:twogp} would reduce the A-type and rigidity hypotheses near the extremum to the two-parameter family of two progressions.
 
 \subsection{A modulus-free strengthening}
 For an anchor $b \in A$ put $D_b = (A - b)\setminus\{0\}$. Its $2^{s-1}$ subset sums $\Sigma(D_b)$ are pairwise distinct, which is the classical $2^{s-1}$ bound. Let $U_b = \Sigma(D_b) \cup \bigcup_{x \in D_b} (\Sigma(D_b) - x)$ be the set of subset sums with at most one element subtracted.
 
 \begin{conjecture}[U-bound]\label{conj:ubound}
-For $s \ge 5$, every valid half-turn-free $s$-set and every anchor satisfy $|U_b| \ge 2^s - 2$. Moreover $|U_b| \ge 2^s - 1$ unless the set is the even construction modulo $2^s - 2$.
+For $s \ge 5$, every valid half-turn-free $s$-set and every anchor satisfy $|U_b| \ge 2^s - 2$. Moreover $|U_b| \ge 2^s - 1$ unless the difference group $\langle A - A\rangle$ has order $2^s - 2$ and $A$ is the even construction there. (The condition on $\langle A - A\rangle$ is needed: $2\cdot\{0, 1, 16, 24, 28, 30\} = \{0, 2, 32, 48, 56, 60\}$ is valid and half-turn-free modulo $124$, with $|U_b| = 62$ for every anchor.)
 \end{conjecture}
 
 Since $U_b \subseteq \Z/M\Z$, this implies the weak A-type conjecture, and in odd moduli the bound $M \ge 2^s - 1$. It holds for every canonical class tested ($s = 5, 6, 7$, all anchors). The minimum is $2^s - 1$ at $M = 2^s - 1$ and $M = 2^s$, and $62$ at the even construction for $s = 6$. Away from these it is at least $2^s$. Two natural inductions fail on the data. Removing one element does not double $|U_b|$, because subsets of a valid set sit far above their own extremal modulus. For a split $D_b = D_1 \sqcup D_2$, the sumset $U(D_1) + \Sigma(D_2)$ retains only $65$--$71\%$ of the product size in the worst split. The collisions are exactly the allowed coincidences, so a working induction must count them.

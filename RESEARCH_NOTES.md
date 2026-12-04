@@ -418,7 +418,14 @@ At `s = 4` the bound fails only at `M = 14` (the even construction, `|U_b| = 14`
 anchor of the exceptional class `{0, 1, 3, 10}` mod 15 (`|U_b| = 14`).
 
 **Conjecture (U-bound).** For `s ≥ 5` and every half-turn-free valid `s`-set and every anchor,
-`|U_b| ≥ 2^s − 2`, with `|U_b| ≥ 2^s − 1` unless `A` is the even construction at `2^s − 2`.
+`|U_b| ≥ 2^s − 2`, with `|U_b| ≥ 2^s − 1` unless the difference group `⟨A − A⟩` has order
+`2^s − 2` and `A` is the even construction there.
+
+*(Corrected, see §6.10. The first version said "unless `A` is the even construction at
+`2^s − 2`". That is false: `2·{0, 1, 16, 24, 28, 30} = {0, 2, 32, 48, 56, 60}` is valid and
+half-turn-free modulo 124, and every anchor has `|U_b| = 62`. Multiplying by 2 into `Z/124`
+keeps every additive relation, so the set still lives in the 62 even residues. Only the weak
+form `|U_b| ≥ 2^s − 2` is needed for the A-type bound, and the example satisfies it.)*
 
 This implies the weak A-type conjecture, and its odd-modulus form gives the odd A-type bound
 `M ≥ 2^s − 1`. Unlike the A-type statement, it is a bound on the size of a sumset, the same for
@@ -471,3 +478,63 @@ non-cyclic groups only make the problem easier.
 
 The collisions are exactly the coincidences validity allows (both sides with a repeated element),
 so any working induction must count them rather than exclude them.
+
+### 6.10 Two progressions in the odd gap; outside proposals checked
+
+**The odd gap holds for every union of at most two doubling progressions, `s = 7 … 10`**
+(`experiments/rigidity_tiling/twogp/twogp.c`). Up to affine maps such a set is
+`P ∪ Q` with `P = g·{1, 2, …, 2^(a−1)}` (`g | M`) and `Q = c + u·{1, 2, …, 2^(b−1)}`,
+`a + b = s`, `a ≥ b ≥ 0`. The program runs over all `g, u, c` and checks validity with an exact
+multiset-count DP. It agrees with the exhaustive searches (0 at 33, 65–73, 129–153; valid sets at
+35, 75, 155, 157). Over every odd `M` from `2^s − 1` to `5(2^(s−2) − 1)`:
+
+| `s` | odd `M` checked | valid two-progression sets |
+|---|---|---|
+| 7 | 127 … 155 | only at 127 and 155 |
+| 8 | 255 … 315 | only at 255 and 315 |
+| 9 | 511 … 635 | only at 511 and 635 |
+| 10 | 1023 … 1275 | only at 1023 and 1275 |
+
+So the two-progression conjecture of §6.4 implies the odd gap (odd stability, §6.3) at least for
+`s ≤ 10`. For `s = 9` this also covers 619–633, where the full exhaustive search is still running.
+`s = 11` is running (`run_gap.sh 11`).
+
+*Small witnesses are not enough.* Many gap candidates pass the size-2 and size-3 tests (for
+example 1350–12245 per modulus at `s = 9`) and are killed only by longer coincidences. A hand
+proof of the two-progression gap therefore needs a general witness construction, like
+Lemma 6.5, not a case check of short relations.
+
+**Mersenne last point (outside proposal, checked).** Let `M = 2^s − 1` and `s ≥ 6`. Every
+nonzero residue is a sum of exactly `s` terms from `{1, 2, …, 2^(s−2)}`.
+*Proof.* Put `B = 2^(s−2)`, so `M = 4B − 1`.
+* For `s ≤ r ≤ 4B − 2`, write `r = qB + t` with `0 ≤ t < B`. This uses `q + popcount(t) ≤ s` terms,
+  except when `q = 3` and `t = B − 1`, which gives `r = M`.
+* For `1 ≤ r < s`, use `M + r = 4·B + (r − 1)`. Here `r − 1 < 2^(s−3) − 1`, so it has at most
+  `s − 4` binary digits.
+
+In both cases the integer is at least `s`. Splitting a term `2^k` into two copies of `2^(k−1)`
+raises the count to exactly `s`. ∎
+
+Hence if a valid `s`-set contains the chain `{1, …, 2^(s−2)}`, its sum is `≡ 0`, and the last
+point is `2^(s−1)`. At `s = 5` the residues 0 and 4 are missed, but the candidate 20 is invalid,
+because `2 + 4 + 20 + 20 + 20 ≡ 35`. The computer confirms this for `s = 5 … 11`.
+
+*One step further (computer).* With `s − 2` chain points `{1, …, 2^(s−3)}`, the only valid
+completion modulo `2^s − 1` is `{2^(s−2), 2^(s−1)}` for `s = 5 … 11` (`chain_free2.c`). The
+exact-`s` sums of the shorter chain now miss more residues: 25, 38, 55, 76, 103, 140 for
+`s = 6 … 11`, mostly near the top of `[0, M)`. A proof needs one more layer, using one copy of a
+free point. This ladder settles rigidity only once a chain of length about `s − 2` is known to
+exist. Forcing such a long chain from validity is the real open step.
+
+**Cauchy–Schwarz for `U_b` (outside proposal, measured).** Write `Y = U_b \ Σ_b` and join
+`(S, x)` to `Σ(S) − x ∈ Y`. Then `|Y| ≥ E² / Σ_y deg(y)²`. On the actual extremal sets this gives
+`|U_b| / 2^(s−1) ≥ 1.81–1.82` at `M = 2^s − 1` (true value `1.94–1.98`), and `≥ 1.9–2.1` at the
+two-chain and nearby moduli (`cs_test.py`). So the method is not capped at `3/2`. To turn it into
+a proof, one needs a lower bound for the edge count `E` (how often `Σ(S) − x` leaves `Σ_b`) and an
+upper bound for the collision sum `Σ deg²` (how often `Σ(S₁) − x₁ = Σ(S₂) − x₂`), both from
+validity alone. Neither is proved. In a collision of two edges into `Y` we have `x₁ ∉ S₁` and
+`x₂ ∉ S₂`, and a collision with `x₂ ∉ S₁`, `x₁ ∉ S₂` would equate two subset sums. So
+`x₂ ∈ S₁` or `x₁ ∈ S₂`, which restricts how directions can share a target.
+
+**Counterexample to the first U-bound wording** (outside report, checked by
+`check_reviews.py`): see the correction in §6.8.
