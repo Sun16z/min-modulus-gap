@@ -1,0 +1,2 @@
+exactgraph 3 1288 22161 0.13779291699756868
+VERIFIED 3 upper 25/2 {'nodes': 28551, 'cuts': 154393, 'leaves': 28551} unique witnesses CacheInfo(hits=122992, misses=31401, maxsize=None, currsize=31401) minimality_checked False

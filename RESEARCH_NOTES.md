@@ -1289,8 +1289,50 @@ of 23. All four constructions were re-checked here from the definition of `W`:
   valid set leaves a valid set. The weight `2^{−support}` of a relation does not depend on
   `|S|`. Hence, for each outer coordinate `j`, the relations with `z_j = 0` contribute at most
   the `(s − 1)` optimum, so at `s = 7` that part is at most `25/2`.
-* *Certificates.* `cert1–3.txt` and `verify_certificate.py` were received. The verifier
-  imports `solve_w` and `exactgraph`, which were not supplied, so the certificates have not
-  been re-run independently. Until they are, the `s = 5, 6` optima "over all odd groups" count
-  as reported, not verified. The cyclic exhaustive maxima (`M ≤ 61`, `M ≤ 95`) agree with
-  them.
+* *Certificates.* Re-run independently; see §6.25. The `s = 4, 5, 6` optima over all finite
+  odd abelian groups are now verified.
+
+### 6.25 Relation-level certificates for `s = 4, 5, 6` re-run independently
+
+Files: `experiments/rigidity_tiling/twogp/relcert/`. The reviewer's package (round 11b) is
+copied unchanged: `solve_w.py`, `exactgraph.py`, `input_fast.py`, `verify_certificate.py`,
+`fast_cert.cpp`, `cert1.txt`, `cert2.txt`, `cert3.txt.gz` (gunzip before use), `witnesses.json`
+and its `README.md`. Two checks were written here: `model_vs_direct.py` and
+`pair_conflicts_check.py`. All code was read before it was run; it only computes locally.
+
+**What the certificate proves.** Fix a triple and `n = s − 3` outer points. Each candidate
+relation `z` (triple part plus outer part `u ∈ {−1, 0, 1}^n`) carries the weight
+`h(z) · 2^{n − supp(u)}`. A family of candidates can occur in `L` for a valid set in some odd
+abelian group iff its 2-saturated lattice meets `Δ` only in 0 (§6.24, odd-group realizability).
+Then `2^n · W` is at most the maximum weight of a feasible family. The certificate is a
+branch-and-cut tree. Each leaf either has weight at most the claimed bound or contains a
+family whose 2-saturated span hits `Δ`. The verifier recomputes every cut with exact integer
+Hermite normal forms.
+
+**Runs (this machine).**
+
+| `n` | `s` | bound | tree | minimality of cuts | result |
+|---|---|---|---|---|---|
+| 1 | 4 | 21/2 | 12 nodes, 1 cut | checked | VERIFIED |
+| 2 | 5 | 25/2 | 257 nodes, 516 cuts | checked | VERIFIED |
+| 3 | 6 | 25/2 | 28,551 nodes, 154,393 cuts | not checked | VERIFIED |
+
+Minimality only says that each cut is irredundant. It is not needed for soundness, so the
+unchecked `n = 3` minimality does not weaken the bound. Together with the constructions of §6.24,
+**the exact maxima of `W` over all finite odd abelian groups are `21/2, 25/2, 25/2` for
+`s = 4, 5, 6`.**
+
+**Checks of the model itself (independent of the reviewer's oracle).**
+* *Model = definition.* For 150 random valid cyclic sets at `s = 5` (1,500 triples) and 150 at
+  `s = 6` (3,000 triples), the model value `Σ_{z ∈ L} w(z) / 2^n` equals `W` computed directly
+  by `s4_check.py`'s `Wparts`. There were 0 mismatches.
+* *Pairwise conflicts.* The compatibility graph declares 141, 1,278 and 10,224 candidate pairs
+  incompatible for `n = 1, 2, 3`. Each was re-proved with Cramer's rule: a nonzero `δ ∈ Δ`
+  equals `αz_i + βz_j` with `α, β` having power-of-2 denominators. None were unconfirmed. No
+  single candidate has a forbidden vector in its own 2-saturation. (`255·254/2 = 22,161 +
+  10,224` at `n = 3`, matching the compatible-edge count.)
+
+**Still open.** `s = 7` (`n = 4`, 786 candidates). The reviewer's search did not finish. The
+lower bound `101/8` (§6.24) is verified; the reported upper bound `368/16 = 23` is only a
+search bound. The trend `10.5, 12.5, 12.5, ≥ 12.625` is still below the target `13.5`.
+
