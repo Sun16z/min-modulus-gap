@@ -996,3 +996,59 @@ admissible shifts, with the threshold allowed to depend on `f`.
 
 *Background run.* The abstract Kraft search at `n = 7` (`abstract_kraft.py`, §6.13) did not
 finish within one hour (`abstract_n7.txt` is empty). That table stays at `n ≤ 6`.
+
+### 6.20 Seventh round: triple capacity, two-sided overlap and the `r + f ≤ 9/8` criterion
+
+Tool: `experiments/rigidity_tiling/twogp/cap.c`. `cap set …` measures one set; `cap all s lo hi`
+sweeps every valid set containing 0 over a range of odd `M`. Outputs: `cap_s5.txt`, `cap_s6.txt`.
+Notation: `r` = average pair ratio `C_{x,y}/(N/4)`; `f` = fallback fraction; triple ratio =
+`(C_xy + C_yz + C_zx)/(6|T|)` with `|T| = N/8`; `β = R(2x − 2y)/(N/4)` (the two-sided part).
+
+**Criterion `r + f ≤ 9/8` (reviewer 7b; checked).**
+* `2 − 4f + 3f² = 5/4 − f + 3(f − 1/2)²` is correct.
+* Plug the worst case `r = 9/8 − f` into `m/2 + m(m−1)r/4 < (m²/4)(2 − 4f + 3f²)` (the global
+  form). The condition becomes `3m f² − (3m + 1) f + 7(m − 1)/8 > 0`.
+* Its discriminant `−(3/2)m² + (33/2)m + 1` is negative exactly when `m ≥ 12`.
+* So for `m ≥ 12` (`s ≥ 13`), `r_b + f_b ≤ 9/8` at some anchor implies `|U_b| > 3N/2`. A
+  numerical check over `f ∈ [0, 1]` confirms that the threshold `m = 12` is sharp (at `m = 11`
+  the claim fails).
+* Linear form: `4C + (m − 1)F ≤ (9/8) C(m,2) N`.
+
+**Measured on the binary set.**
+
+| `s` | 8 | 12 | 16 | 18 | 20 | 22 | 24 | 26 | 28 |
+|---|---|---|---|---|---|---|---|---|---|
+| `r` | 0.519 | 0.569 | 0.589 | 0.595 | 0.600 | 0.603 | 0.606 | 0.609 | 0.611 |
+| `f` | 0.348 | 0.384 | 0.401 | 0.407 | 0.412 | 0.415 | 0.418 | 0.421 | 0.423 |
+| `r + f` | 0.868 | 0.952 | 0.990 | 1.002 | 1.011 | 1.019 | 1.025 | 1.030 | **1.034** |
+| max triple | 0.656 | 0.725 | 0.726 | 0.726 | 0.726 | 0.726 | 0.726 | 0.726 | 0.726 |
+| max `β` | 0.656 | 0.713 | 0.723 | 0.724 | 0.725 | 0.725 | 0.725 | 0.725 | 0.725 |
+
+* `r + f` stays below 9/8 through `s = 28` but is still rising. Its steps are
+  0.0092, 0.0073, 0.0060, 0.0050, 0.0042, roughly `3/m²`, which extrapolates to a limit near
+  1.06–1.09.
+* So the 9/8 criterion is consistent with the binary family, but the margin is only a few
+  hundredths.
+* Two-chain `s = 14`: `r + f` lies between 0.74 and 0.87 over all 14 anchors.
+
+**Exhaustive (`s = 5, 6`, all odd `M` in 31…61 and 63…95).**
+* *`r + f`.* The largest value of `min_b (r_b + f_b)` is 0.698 (`s = 5`) and 0.775 (`s = 6`),
+  both on the binary set. Every other valid set is at most 0.58.
+* *Triple capacity `≤ 5|T|` (reviewer 7a) is false at a bad anchor.* With the best anchor the
+  maximum triple ratio is 0.583 for `s ≤ 6`, but over all anchors it reaches 0.875 at `s = 6`.
+  Example: `M = 83`, `A = {0, 1, 3, 44, 62, 75}`, anchor 1, `D = {82, 2, 43, 61, 74}`, triple
+  `(2, 43, 74)`. The pair counts are 8, 7, 6, total `21 = 5.25|T| > 5|T|`. The pair `(2, 43)` is
+  itself tight (8 = `N/4`). On the binary and two-chain sets the maximum triple is 0.726–0.761,
+  below 5/6.
+* *Two-sided overlap.* Over all anchors the maximum `β` is exactly 3/4 at `s = 5` and `s = 6`,
+  so "`β < 3/4` at every anchor" holds only with `≤`. On the binary set `β` tends to about
+  0.725.
+* The reviewer's LP report (three directions, 230 compatible patterns, optimum `6|B|` from
+  distinct subset sums alone) has not been reproduced. It is consistent with the tight pair
+  example of §6.19 and with the triple counterexample above: any improvement must use validity
+  and the choice of anchor, not distinct sums alone.
+
+**Status.** Any triple, pair or `β` bound below the trivial one must be stated for a
+well-chosen anchor (or averaged over anchors). The averaged linear target `4C + (m − 1)F ≤
+(9/8) C(m,2) N` at the best anchor is the cleanest open statement. It holds in every measured
+case, with the binary set as the extremal family and a thin asymptotic margin (about 0.04–0.09).
