@@ -129,3 +129,22 @@ weak to give. With that step, even rigidity reduces to Mersenne rigidity at `m` 
 `L ∩ P = {0}` (`L` = kernel of the difference map, `P = {x : x_i ≥ −1, Σx_i ≤ 1}`), but it has no new
 bounds. The Savchev–Chen structure theorem for long zero-sum-free sequences needs length `> N/2`, so
 it does not apply (our sets have length about `log₂ N`).
+
+### 6.1 Attempt at "exactly one odd element" (even rigidity)
+
+* **Why Cambie–Gao–Kim–Liu Claim 6.2 does not transfer directly.** Their argument evaluates
+  `∏(1 + x^{a_i})` at `x = −1`, and that needs the *exact* subset-sum covering of a sumset-distinct
+  set. Valid sets are not known to have this covering. It is the open covering property of §6, so the
+  method can only be used after that property is proved.
+* **The target has a lot of slack.** `experiments/rigidity_tiling/balanced_search.c` finds the least
+  even `N` with a half-turn-free valid `n`-set whose parity classes both have size `≥ 2`:
+  `N = 20, 40, 78` for `n = 4, 5, 6`, about `1.25 · 2^n`, against the extremal `2^n − 2 = 14, 30, 62`.
+  So "exactly one odd element" at `N = 2^n − 2` follows from the cleaner statement
+  **balanced half-turn-free valid `n`-sets mod `2M` have `2M ≥ 2^n`**. Together with
+  `even_modulus_parity_decomposition`, Mersenne rigidity and a binary-weight argument that pins the
+  odd element, this would make even rigidity a consequence of Mersenne rigidity.
+* **Half-turn target.** For `M` odd, a half-turn-free valid `B ⊆ Z/2M` is valid mod `M` after
+  reduction exactly when no size-`n` multiset hits `ΣB + M`. Every such multiset moves an odd number
+  of units between the parity classes. For the extremal sets at `14` and `62` there are exactly `n`
+  such multisets (`halfturn_target.py`). This candidate invariant has not been exploited yet.
+
