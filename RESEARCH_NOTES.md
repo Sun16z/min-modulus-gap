@@ -189,3 +189,48 @@ means the largest number of distinct subset sums over all translates `A + t`.
 that holds for all moduli. The most promising target is a stability theorem for odd moduli
 (sporadic binary solution, or a gap of size `c·2^s`). Its equality analysis would give the A-type
 bound and Mersenne rigidity together.
+
+### 6.3 The gap after the Mersenne modulus, and a second extremal family
+
+Data: `experiments/rigidity_tiling/cover/` (`casea_w9.c` counts canonical valid sets; `gap8_odd.txt`;
+`two_chain.py`). Note: the old `A9_N50*.txt` overnight outputs (n = 9, N = 505–509, billions of
+"valid" sets) are artefacts of a 320-bit bitset overflow in the first `casea.c` and are **invalid**.
+Their examples fail validity. The `rigid9_*` runs used the corrected 576-bit `casea_w9`.
+
+**Odd moduli.** For each `s` we list the odd `M` that carry a valid `s`-set:
+
+| `s` | sporadic | none at | first odd `M` after the gap | `5(2^(s−2) − 1)` |
+|---|---|---|---|---|
+| 5 | 31 | 33 | 35 | 35 |
+| 6 | 63 | 65 – 73 | 75 | 75 |
+| 7 | 127 | 129 – 153 | 155 (1 class) | 155 |
+| 8 | 255 | 257 – 313 | 315 (1 class) | 315 |
+
+The first odd modulus after the gap carries a **unique** class (s = 7, 8), and it is the explicit
+**two-chain set**
+
+  `A = {0, 1, 3} ∪ {−5(2^k − 1) : 1 ≤ k ≤ s − 3}`  modulo  `M = 5(2^(s−2) − 1)`.
+
+Its elements that are `≡ 0 (mod 5)` are 5 times a binary chain of length `s − 2` in the index-5
+subgroup `≅ Z/(2^(s−2) − 1)`. The elements 1 and 3 lie in two further cosets. `two_chain.py`
+confirms validity for `4 ≤ s ≤ 12`, and `M / 2^s → 5/4`. At `s = 4` it gives `{0, 1, 3, 10}` mod
+15, which is exactly the non-covering exception of §6, because `5(2^2 − 1) = 2^4 − 1`. That explains
+why Mersenne rigidity fails at `s = 4`.
+
+**Even moduli (half-turn-free).**
+* The sporadic values are `2^s − 2` (even construction, `s` even) and `2^s`, where the binary
+  chain `{0, 1, 3, …, 2^(s−1) − 1}` is valid and half-turn-free.
+* Then there is a gap: none at 130–142 for `s = 7`, and none at 66 for `s = 6`.
+* The next ones are at 68 and 70 (`s = 6`) and at 144 (`s = 7`). For `s = 7` the value 144 is
+  the binary chain again: the chain is valid exactly at
+  `M ∈ {2^s − 2, 2^s − 1, 2^s, 2^s + 2^(s−3), …}`.
+
+**Conjecture (odd stability).** For `s ≥ 5`, a valid `s`-set modulo an odd `M` has either
+`M = 2^s − 1` (and is then binary, i.e. Mersenne rigidity), or `M ≥ 5(2^(s−2) − 1)`. In the
+second case equality holds only for the two-chain set.
+
+This is stronger than the odd A-type bound plus Mersenne rigidity, but it has a natural proof
+shape: an index-`q` subgroup decomposition (compare `MinModulusGapMultipleHits`: `|T| + 2 ≤ q|S|`)
+in which one coset carries a smaller extremal set. The extremal examples are exactly sets with a
+binary chain in a subgroup of small index (`q = 1` for the Mersenne set, `q = 5` for the two-chain
+set). That suggests an induction on `s` through subgroups.
