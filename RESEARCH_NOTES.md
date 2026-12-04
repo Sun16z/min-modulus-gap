@@ -719,3 +719,47 @@ for `j ≤ 2` and `j ≤ 3`). That is `1.34·2^(s−1)`, below the proved `23/16
 is still a clean restatement. A stronger version would replace the 0/1 packing by a weighted
 (Delsarte-type linear programming) bound over `L`-cosets, or would use extra information about
 `L` beyond `L ∩ C₁ = {0}`.
+
+### 6.15 Reproducing the cross-anchor Cauchy–Schwarz figure; the gap-2 collisions dominate
+
+`twogp/colls.c` counts colliding pairs on the binary set modulo `2^s − 1`. All anchors are
+equivalent there, since multiplication by 2 permutes the set. Let `E` be the number of edges
+into `Y`. *Revised* means `Q' = E + 2(one-sided (all endpoints) + two-sided gap ≤ 1 (all
+endpoints) + two-sided gap ≥ 2 (in Y))`. The first two terms are exact fallback sums by
+identities I1 and I2 of §6.13.
+
+| `s` | fallback | true CS | revised CS | two-sided pairs in `Y` by gap `g ≥ 2` |
+|---|---|---|---|---|
+| 7 | 0.333 | 1.821 | 1.700 | 2: 2, 3: 4 |
+| 10 | 0.369 | 1.807 | 1.641 | 2: 170, 3: 94, 4: 4, 5: 9, … |
+| 12 | 0.384 | 1.801 | 1.619 | 2: 1478, 3: 562, 4: 80, 5: 78, … |
+| 14 | 0.394 | 1.797 | 1.606 | 2: 10376, 3: 3017, 4: 818, 5: 493, … |
+| 16 | 0.401 | 1.794 | 1.597 | 2: 64500, 3: 15157, 4: 6294, 5: 2708, … |
+| 18 | 0.407 | 1.792 | **1.590** | 2: 370560, 3: 72995, 4: 41418, 5: 13789, … |
+
+This reproduces reviewer 2's `1.5902` at `s = 18`. The revised value decreases more and more
+slowly: the steps are −0.009 and −0.006, consistent with a limit near 1.57. That is only an
+extrapolation, for one set. Gap 2 accounts for about 72% of the gap-`≥ 2` collisions, and gap 3
+for 14%.
+
+**Relation shapes.** Every quantity in the Cauchy–Schwarz formula is a weighted count of integer
+relations `z` of `A` (`Σz = 0`, `Σ z_i a_i = 0`, i.e. vectors of the lattice `L` of §6.14). A
+relation with support `w` is realised by `2^(s−1−w)` edge configurations. Classified by their
+coefficients of absolute value `≥ 2`:
+* a fallback in direction `x` at anchor `b` is `{+2 at x, −(2 + Δ) at b}`, with all other
+  coefficients `±1`;
+* one-sided collisions are fallbacks (I1);
+* two-sided collisions of gap `≤ 1` are `{+2, −2}`-relations, which are equal-layer fallbacks at
+  another anchor (I2);
+* two-sided collisions of gap `g ≥ 2` have three large coefficients `{+2, −2, ∓g}`. For `g = 2`
+  this is `2x₂ + ΣP = 2x₁ + 2b + ΣQ` with `|P| = |Q| + 2`. Moving the anchor permutes the three
+  `±2` positions, so these relations are never fallbacks.
+
+So the open step is a weighted upper bound for the short vectors of `L` of shapes `{+2, −2−Δ}`
+and `{+2, −2, −2}`, using only `L ∩ Δ = {0}`. Any two vectors of `L` differ by a vector of `L`,
+so the short vectors of each shape form a set with no difference in `Δ ∪ −Δ`. This turns the
+bound into a weighted independence problem on a fixed finite set of shapes, with no group in it.
+That is the next thing to try.
+
+*s = 9 exhaustive gap run, complete:* every odd `N = 513 … 633` carries no valid 9-set, and
+`N = 635` carries exactly the two-chain class (`cover/gap9/summary_513_635.txt`).
