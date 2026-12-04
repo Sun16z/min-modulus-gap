@@ -357,3 +357,43 @@ signed union `Σ_b ∪ ⋃_x (Σ_b − x)` covers `0.93–1.00` of `Z/M` near th
 2. The gap for two progressions, via a short vector `p + qu ≡ 0 (mod M)` (Dirichlet/Minkowski) for
    the ratio `u` between the two chains (Gemini, direction 2).
 3. Use the binary-carry form of validity to find which zero coefficients force a chain to continue.
+
+### 6.7 Theorem: the two-chain set is valid for every `s ≥ 4` (hand proof)
+
+**Theorem.** Let `m ≥ 2`, `s = m + 2`, `M = 5(2^m − 1)`. Then
+`A = {0, 1, 3} ∪ {−5(2^k − 1) : 1 ≤ k ≤ m − 1}` is a valid `s`-subset of `Z/M`.
+
+*Normalisation.* Validity is preserved by affine maps `x ↦ ux + t` with `u` a unit. The map
+`x ↦ −(x − 5)` sends `A` to
+  `A' = {2, 4} ∪ {5·2^k : 0 ≤ k ≤ m − 1}`,  and `ΣA' = 6 + 5(2^m − 1) ≡ 6 (mod M)`.
+These `s` elements are distinct: 2 and 4 are nonzero mod 5, and the `2^k` are distinct
+mod `2^m − 1`.
+
+*Cyclic weight lemma.* Work in `Z/(2^m − 1)`, where `2^m ≡ 1`. Suppose a multiset of `T` powers
+`2^k` (`0 ≤ k < m`) sums to `r`. Repeatedly replace a repeated pair `2^k + 2^k` by
+`2^(k+1 mod m)`. This keeps the residue and lowers the count by one, and the count never reaches
+0 from `T ≥ 1`. The process ends at a set `S` of distinct powers with `|S| ≤ T`, and `|S| = T`
+exactly when the multiset had no repeats. If `S` is not all of `{0, …, m − 1}`, then `Σ_S 2^k` is
+the representative of `r` in `[0, 2^m − 2]`. If `S` is everything, then `r = 0`. Consequences:
+* (a) `r ≢ 0` ⇒ the representative `x` of `r` satisfies `Σ_{k ∉ S} 2^k = 2^m − 1 − x` with
+  `|S^c| ≥ m − T`, hence `2^m − 1 − x ≥ 2^(m−T) − 1`;
+* (b) `r ≡ 0` and `1 ≤ T ≤ m` ⇒ `T = m` and the multiset is `{1, 2, …, 2^(m−1)}`.
+
+*Proof of the theorem.* Let a size-`s` multiset use 2 `n₂` times, 4 `n₄` times and `5·2^k`
+`t_k` times. Put `n = n₂ + n₄`, `T = Σ t_k = s − n = m + 2 − n` and `W = Σ t_k 2^k`. Suppose
+`2n₂ + 4n₄ + 5W ≡ 6 (mod 5(2^m − 1))`. Then `R = 2n₂ + 4n₄ − 6` is divisible by 5. Write
+`R = 5K`; then `W ≡ −K (mod 2^m − 1)`, and `K` is even with `K ≥ −1`, so `K ≥ 0`. Also
+`2n ≤ 5K + 6 ≤ 4n`.
+* `K = 0`. Then `2n₂ + 4n₄ = 6`, so `(n₂, n₄) = (1, 1)` or `(3, 0)`.
+  * For `(1, 1)` we have `T = m` and `W ≡ 0`, so (b) gives `t_k = 1` for all `k`: the multiset
+    is `A'`.
+  * For `(3, 0)` we have `T = m − 1 ∈ [1, m)` and `W ≡ 0`, which (b) excludes.
+* `K ≥ 2`. Then `n ≥ (5K + 6)/4 ≥ 4`, so `T = m + 2 − n ≤ m − 2`, and `0 < K < 2^m − 1`. By (a),
+  with representative `x = 2^m − 1 − K`, we get `K ≥ 2^(m−T) − 1 = 2^(n−2) − 1`. But
+  `K ≤ (4n − 6)/5 < 2^(n−2) − 1` for `n ≥ 4`. Contradiction. ∎
+
+So `5(2^(s−2) − 1)` is attained for every `s ≥ 4`. The two numbers `2, 4` play the role of the
+residues mod 5 needed to absorb `6 ≡ 1 (mod 5)`. Mod-5 counting forces `(n₂, n₄)`, and the cyclic
+binary weight forces the chain. The same scheme should give a family `{a, b} ∪ q·{2^k}` for other
+small moduli `q`; this is not yet explored. Checks: `two_chain_proof_check.py` (normalisation,
+validity for `m ≤ 6`, the weight lemma for `m ≤ 7`).
