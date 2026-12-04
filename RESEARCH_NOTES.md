@@ -439,3 +439,35 @@ modulus, or a different decomposition (for example splitting `D_b` into two halv
 class, `{0, 1, 3, 320, 480, 560, 600, 620, 630}`. This is the two-chain set (635 minus 315, 155, 75,
 35, 15, 5), as predicted. Every odd `N` finished so far in `513 … 633` carries none
 (`cover/gap9/`); the rest is still running.
+
+### 6.9 Odd non-cyclic groups, and two failed induction schemes for the U-bound
+
+**The odd A-type bound appears to hold in every odd abelian group, with cyclic groups extremal**
+(`cover/odd_groups.c`, exhaustive over valid `n`-sets containing 0):
+
+| `n` | group | order | valid `n`-sets | `2^n − 1` |
+|---|---|---|---|---|
+| 4 | `Z3 × Z3` | 9 | 0 | 15 |
+| 5 | `Z5 × Z5`, `Z3 × Z9`, `Z3³` | 25, 27, 27 | 0, 0, 0 | 31 |
+| 6 | `Z3 × Z15`, `Z7 × Z7` | 45, 49 | 0, 0 | 63 |
+| 6 | `Z3 × Z21` vs `Z63` | 63 | **0** vs 36 | 63 |
+| 6 | `Z5 × Z15` vs `Z75` | 75 | **0** vs valid | 63 |
+| 6 | `Z3 × Z3 × Z9` | 81 | 209,952 | 63 |
+
+In `Z3 × Z3 × Z9` the U-bound of §6.8 also holds: `min |U_b| = 71 ≥ 63` over 3000 sampled valid
+sets and all anchors. So the natural general statement is: *a valid `n`-tuple in an abelian group
+of odd order forces `|G| ≥ 2^n − 1`, with equality only for `Z/(2^n − 1)`*. This contrasts with
+groups that have 2-torsion, where `Z/3 × (Z/2)^(n−2)` reaches `1.5·2^(n−1)`. Strategic
+consequence: methods that work in all odd-order abelian groups (Fourier analysis as in
+`odd_order_abelian_gap`, Kneser/Plünnecke sumset bounds) are **not** ruled out. The
+non-cyclic groups only make the problem easier.
+
+**Two induction schemes that fail.**
+* *Remove one element* (§6.8): `|U_b(A)| ≥ 2|U_b(A \ {x})| + 1` fails for every `x`.
+* *Split into two halves* (`cover/split_test.py`). For `D_b = D₁ ⊔ D₂`, the sumset
+  `U(D₁) + Σ(D₂)` is not collision-free. Its size is only about 0.65–0.71 of
+  `|U(D₁)|·|Σ(D₂)|` in the worst split (s = 5, 6, M near the extremum). Most splits have
+  collisions.
+
+The collisions are exactly the coincidences validity allows (both sides with a repeated element),
+so any working induction must count them rather than exclude them.
