@@ -50,8 +50,8 @@ lift theorems of `MinModulusGapMersenneLift` and `MinModulusGapFoldObs`.
 For `n ≥ 9` a critical set is forced (`chain`) to be an iterated lift of the binary set, which
 `mersenne_no_overfold` forbids. An even endpoint is excluded by `even_construction_affine_no_lift`.
 For `n ≤ 8` the exact values of `N_min` do the work. Hypotheses 2 and 3 are supported by exhaustive
-search: there is exactly one affine class for `s = 5, 6, 7` at `2^s − 1`, exactly one class at
-`2^s − 2` for `s = 4, 6`, and none for `s = 5, 7`. So Conjecture 1 now rests on the A-type
+search: there is exactly one affine class at `2^s − 1` for `s = 5, 6, 7, 8`, exactly one class at
+`2^s − 2` for `s = 4, 6, 8`, and none for `s = 5, 7`. So Conjecture 1 now rests on the A-type
 conjecture together with the uniqueness of its extremal sets.
 
 A kernel-checked counterexample in `MinModulusGapCouplingObstruction.lean` rules out

@@ -15,9 +15,9 @@ import MinModulusGapMersenneLift
   `(m + 1)`-sets mod `2 (2^m − 1)` are affinely the even construction for `m ≥ 5`) imply
   Conjecture 1 for every `n`.
 
-The rigidity statements are supported by exhaustive search: for `s = 5, 6, 7` there is exactly one
-affine class of half-turn-free valid `s`-set mod `2^s − 1`; mod `2^s − 2` there is exactly one class
-for `s = 4, 6` and none for `s = 5, 7`.
+The rigidity statements are supported by exhaustive search: for `s = 5, 6, 7, 8` there is exactly
+one affine class of half-turn-free valid `s`-set mod `2^s − 1`; mod `2^s − 2` there is exactly one
+class for `s = 4, 6, 8` and none for `s = 5, 7`.
 -/
 
 open Finset
