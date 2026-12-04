@@ -1053,3 +1053,58 @@ Notation: `r` = average pair ratio `C_{x,y}/(N/4)`; `f` = fallback fraction; tri
 well-chosen anchor (or averaged over anchors). The averaged linear target `4C + (m − 1)F ≤
 (9/8) C(m,2) N` at the best anchor is the cleanest open statement. It holds in every measured
 case, with the binary set as the extremal family and a thin asymptotic margin (about 0.04–0.09).
+
+### 6.21 Eighth round: adaptive threshold `K_m` and the anchor-free triple weight `W`
+
+Tool: `experiments/rigidity_tiling/twogp/cap2.c`. It computes every anchor's `γ^{(a)}_{b,c}`
+and `f^{(a)}_b`, with a `sym` shortcut for rotation-invariant sets such as the binary one.
+Outputs: `cap2_s5.txt`, `cap2_s6.txt`.
+
+**Adaptive threshold (reviewer 8a; checked by hand and numerically).** In the worst case
+`r = K − f` the global-form condition is `(m − 1)K < 3m f² − (3m + 1) f + 2m − 2`. The right
+side is minimal at `f = (3m + 1)/(6m)`. Hence
+  `K_m = 5/4 − (5/4 + 1/(12m))/(m − 1)`,
+and `r_b + f_b < K_m` at some anchor implies `|U_b| > 3N/2`.
+* `K_m > 9/8` exactly for `m ≥ 12`, `K_m > 7/6` exactly for `m ≥ 17`, and `K_m > 6/5` exactly
+  for `m ≥ 27`. All three thresholds are sharp; this was checked in exact arithmetic.
+* `K_m → 5/4`. For large `s` the binary family (`r + f ≈ 1.03` at `s = 28`, extrapolated
+  limit about 1.06–1.09) now has a comfortable margin: at `s = 28` the requirement is
+  `< 1.2018`.
+
+**Anchor-free triple weight (reviewer 8b; checked).** Sum the linear target over all anchors and
+regroup by unordered triples `{a, b, c} ⊆ A`:
+  `W(a,b,c) = 4(γ^{(a)}_{bc} + γ^{(b)}_{ac} + γ^{(c)}_{ab}) + 2(f^{(a)}_b + f^{(a)}_c + f^{(b)}_a + f^{(b)}_c + f^{(c)}_a + f^{(c)}_b)`.
+Each direction occurs in `m − 1` triples and each pair in one. So
+`avg_{triples} W = 12 · avg_a (r_a + f_a)` exactly; the program confirms this to all printed
+digits. The averaged criterion becomes `avg W < 12 K_m` (13.5 for `m ≥ 12`, tending to 15). All
+nine terms depend on `A \ {a, b, c}` only through its subset sums, so a *per-triple* bound
+`W ≤ 12 K_m` would be a local statement.
+* The reviewer's "trivial bound 18" assumes `f_x ≤ 1/2`. That is **false** in general: `f_x`
+  reaches `9/16` at `s = 6` (`M = 77, 81, …, 95`). The binary and two-chain sets do have
+  `max f_x = 1/2` exactly. The proved bound remains the Kraft one (§6.12).
+
+**Measured.**
+
+| set | `min_a (r + f)` | `avg_a (r + f)` | avg `W` | max `W` |
+|---|---|---|---|---|
+| binary `s = 8` | 0.868 | 0.868 | 10.41 | 11.78 |
+| binary `s = 12` | 0.952 | 0.952 | 11.43 | 12.97 |
+| binary `s = 16` | 0.990 | 0.990 | 11.88 | 13.04 |
+| binary `s = 20` | 1.011 | 1.011 | 12.14 | 13.036 |
+| binary `s = 24` | 1.025 | 1.025 | 12.29 | 13.036 |
+| binary `s = 28` | 1.034 | 1.034 | 12.41 | **13.036** |
+| two-chain `s = 10` | 0.688 | 0.746 | 8.95 | 11.78 |
+| two-chain `s = 14` | 0.741 | 0.840 | 10.08 | 12.97 |
+| all valid, `s = 5` (`M` 31…61) | ≤ 0.698 | ≤ 0.698 | ≤ 8.38 | ≤ 12.5 |
+| all valid, `s = 6` (`M` 63…95) | ≤ 0.775 | ≤ 0.775 | ≤ 9.30 | ≤ 12.5 |
+
+* On the binary sets all anchors are equivalent, so the average and best-anchor versions
+  coincide. For other sets the anchor-averaged version is harder, but the worst case is still
+  the binary set (0.698 and 0.775 for `s = 5, 6`). Every other valid set has
+  `avg_a (r + f) ≤ 0.60`.
+* **The largest single-triple `W` ever observed is 13.036** (binary, constant from `s = 20` to
+  28). That is below 13.5. So the strongest local conjecture is consistent with every case
+  measured: *every triple of every valid odd set has `W(a,b,c) ≤ 13.5`*. For `s ≥ 13` it would
+  imply `|U_b| > 3N/2` at some anchor. Its margin is 0.46 on the binary set.
+* Not done this round: the support-length decomposition and the random-deletion survival
+  identities (reviewer 8a, items 2–3). Both are described too briefly to reproduce as stated.
