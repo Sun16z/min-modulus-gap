@@ -358,7 +358,7 @@ signed union `Σ_b ∪ ⋃_x (Σ_b − x)` covers `0.93–1.00` of `Z/M` near th
    the ratio `u` between the two chains (Gemini, direction 2).
 3. Use the binary-carry form of validity to find which zero coefficients force a chain to continue.
 
-### 6.7 Theorem: the two-chain set is valid for every `s ≥ 4` (hand proof)
+### 6.7 Theorem: the two-chain set is valid for every `s ≥ 4` (proved in Lean: `MinModulusGapTwoChain.chainSet_valid`)
 
 **Theorem.** Let `m ≥ 2`, `s = m + 2`, `M = 5(2^m − 1)`. Then
 `A = {0, 1, 3} ∪ {−5(2^k − 1) : 1 ≤ k ≤ m − 1}` is a valid `s`-subset of `Z/M`.
