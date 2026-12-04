@@ -6,6 +6,46 @@
 
 This repository contains complete, **Lean 4 kernel-verified** proofs (**169 audited theorems/lemmas** across **59 library targets**, **0 `sorry`**, **0 `admit`**, **0 `native_decide`**, strictly `[propext, Classical.choice, Quot.sound]`) advancing **Conjecture 1** of José A. R. Fonollosa, *Minimum modulus for the unique multiset-sum problem* ([arXiv:2607.08366](https://arxiv.org/abs/2607.08366), July 2026), formalized in Google DeepMind's [`FormalConjectures/Arxiv/2607.08366/MinModulus.lean`](https://github.com/google-deepmind/formal-conjectures).
 
+## Current research at the even-modulus coupling bound
+
+The axiom audit now lists 243 declarations. The newer structural modules and the
+coupling obstruction below extend the v9 results described in the historical overview.
+
+**Reduction to the A-type conjecture (`MinModulusGapReduction.lean`).**
+Folding along half-turn pairs (`cyclic_fold`, after Sitjar's antipodal-pair induction)
+until none is left turns any valid `n`-subset of `ZMod N` into a half-turn-free valid
+`s`-subset of `ZMod M` with `N = 2^k M` and `n = s + k` (`descent`).
+Assume the weak A-type conjecture: every half-turn-free valid `s`-subset of `ZMod M`
+has `2^s ≤ M + 2` (proved for `s ≤ 7`). Then every valid `n`-subset of `ZMod N`
+satisfies Conjecture 1, `2^n ≤ N + 2^⌊log₂ n⌋`, **unless `N = 2^n − 2^j` with
+`2^j > n`** (`reduction`). So, conditionally on the A-type conjecture, Conjecture 1 is
+equivalent to the absence of counterexamples at these sparse moduli
+(`conjecture_of_typeA_and_sparse`). Such moduli come only from half-turn-free endpoints
+at `M = 2^s − 1` or `2^s − 2` lifted `k` times. `MinModulusGapMersenneLift` and
+`even_construction_no_lift` already rule out over-lifting for the binary and even
+canonical endpoints. Computer searches of all half-turn-free endpoints for `s ≤ 6`
+found no lift of any endpoint at `M = 2^s − 2`, and lift depths at `M = 2^s − 1`
+that never exceed what Conjecture 1 allows.
+
+A kernel-checked counterexample in `MinModulusGapCouplingObstruction.lean` rules out
+using dissociation, no order-two differences, and only the singleton conditions
+`2 * diff_i ∉ Sigma` to prove the required quarter-density excess bound.
+At modulus 50, the tuple `(0,1,8,21,35,39)` has 32 distinct subset sums and satisfies
+all of these restrictions, while `|(2 Sigma) \ Sigma| = 7 < 8`.
+Its doubling-hit and half-turn-hit counts are 20 and 24, with union size 30.
+The tuple is invalid because doubling the subset `{0,1}` of difference indices
+has the same sum as `{1,2,4}`, violating the established cardinality restriction
+`|T| + 2 ≤ 2|S|`. This identifies a two-subset constraint needed beyond singleton
+exclusions. The general unconditional constant greater than 3/2 remains open.
+
+The next module, `MinModulusGapMultipleHits.lean`, extends the validity restriction
+to every multiplier `q ≥ 2` in any abelian group. Whenever a nonempty subset
+satisfies `q Φ(S) = Φ(T)`, validity forces `|T| + 2 ≤ q |S|`.
+Kernel-checked examples show that the q=2 restrictions can miss invalidity at
+modulus 62, detected by q=3, and that even all q=2,3 restrictions can miss invalidity
+at modulus 60, detected by q=4. These restrictions are necessary conditions for
+validity. They have not yet yielded a general constant exceeding 3/2.
+
 ## Background & Scope
 
 A subset $A \subseteq \mathbb{Z}/N\mathbb{Z}$ of size $|A| = n$ is **valid mod $N$** (`IsValidMod A`) if the all-ones multiset is the unique multiset of size $n$ drawn from $A$ whose sum equals $\sum_{a \in A} a \pmod N$. More generally, an $n$-tuple $g : \operatorname{Fin} n \to G$ in a finite abelian group $G$ is **valid** (`ValidTuple g`) if $\sum k_i = n$ and $\sum k_i g_i = \sum g_i$ imply $k_i = 1$ for all $i$.

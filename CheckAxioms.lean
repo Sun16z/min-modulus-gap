@@ -21,6 +21,9 @@ import MinModulusGapFoldObs
 import MinModulusGapMersenneLift
 import MinModulusGapTypeAStructure
 import MinModulusGapEvenBounds
+import MinModulusGapCouplingObstruction
+import MinModulusGapMultipleHits
+import MinModulusGapReduction
 
 /-!
 # Transitive Axiom Audit for `MinModulusGap`
@@ -259,3 +262,21 @@ zero `Lean.ofReduceBool` (`native_decide`), and zero custom axioms.
 #print axioms MinModulusGap.EvenBounds.even_modulus_even_odd_subset_sum_balanced
 #print axioms MinModulusGap.EvenBounds.even_modulus_even_union_two_sigma_identity
 #print axioms MinModulusGap.EvenBounds.even_modulus_doubling_excess_double_weight
+
+#print axioms MinModulusGap.CouplingObstruction.example_subset_sums_injective
+#print axioms MinModulusGap.CouplingObstruction.example_no_two_torsion_diff
+#print axioms MinModulusGap.CouplingObstruction.example_singleton_doubles_miss
+#print axioms MinModulusGap.CouplingObstruction.example_excess_card
+#print axioms MinModulusGap.CouplingObstruction.example_coupling_cards
+#print axioms MinModulusGap.CouplingObstruction.example_two_subset_relation
+#print axioms MinModulusGap.CouplingObstruction.example_not_valid
+
+#print axioms MinModulusGap.MultipleHits.multiple_hit_card_bound
+#print axioms MinModulusGap.MultipleHits.example62_passes_doubling
+#print axioms MinModulusGap.MultipleHits.example62_rejected_by_tripling
+#print axioms MinModulusGap.MultipleHits.example60_passes_doubling_and_tripling
+#print axioms MinModulusGap.MultipleHits.example60_rejected_by_quadrupling
+
+#print axioms MinModulusGap.Reduction.descent
+#print axioms MinModulusGap.Reduction.reduction
+#print axioms MinModulusGap.Reduction.conjecture_of_typeA_and_sparse

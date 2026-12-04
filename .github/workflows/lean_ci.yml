@@ -50,6 +50,15 @@ jobs:
             echo "::endgroup::"
           done
 
+      - name: Build coupling obstruction (kernel-only finite checks)
+        run: lake build MinModulusGapCouplingObstruction
+
+      - name: Build multiplier cardinality bounds
+        run: lake build MinModulusGapMultipleHits
+
+      - name: Build reduction to the A-type conjecture
+        run: lake build MinModulusGapReduction
+
       - name: Build all Lean targets (strict zero-error check)
         run: lake build
 
@@ -72,7 +81,7 @@ jobs:
                   print(f"ERROR: {name} uses non-standard axioms: {axs}")
                   sys.exit(1)
           print(f"Verified standard-axiom theorems/lemmas: {len(matches)}")
-          if len(matches) != 228:
-              print(f"ERROR: expected 228 verified theorems/lemmas, got {len(matches)}")
+          if len(matches) != 243:
+              print(f"ERROR: expected 243 verified theorems/lemmas, got {len(matches)}")
               sys.exit(1)
           PY

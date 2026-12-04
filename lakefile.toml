@@ -1,7 +1,7 @@
 name = "min-modulus-gap"
 version = "0.1.0"
 keywords = ["math", "lean4", "additive-combinatorics", "fourier-analysis"]
-defaultTargets = ["MinModulusGap", "MinModulusGapDoubleCount", "MinModulusGapBollobas", "MinModulusGapConst", "MinModulusGapFiveFourths", "MinModulusGapFourThirds", "MinModulusGapElevenEighths", "MinModulusGapSubgroupPacking", "MinModulusGapFortyFiveThirtySeconds", "MinModulusGapTwentyThreeSixteenths", "MinModulusGapHighMult", "MinModulusGapN5", "MinModulusGapN6", "MinModulusGapUpper", "MinModulusGapT6", "MinModulusGapT7", "MinModulusGapC7", "MinModulusGapFold", "MinModulusGapAH", "MinModulusGapFoldObs", "MinModulusGapMersenneLift", "MinModulusGapTypeAStructure", "MinModulusGapEvenBounds"]
+defaultTargets = ["MinModulusGap", "MinModulusGapDoubleCount", "MinModulusGapBollobas", "MinModulusGapConst", "MinModulusGapFiveFourths", "MinModulusGapFourThirds", "MinModulusGapElevenEighths", "MinModulusGapSubgroupPacking", "MinModulusGapFortyFiveThirtySeconds", "MinModulusGapTwentyThreeSixteenths", "MinModulusGapHighMult", "MinModulusGapN5", "MinModulusGapN6", "MinModulusGapUpper", "MinModulusGapT6", "MinModulusGapT7", "MinModulusGapC7", "MinModulusGapFold", "MinModulusGapAH", "MinModulusGapFoldObs", "MinModulusGapMersenneLift", "MinModulusGapTypeAStructure", "MinModulusGapEvenBounds", "MinModulusGapCouplingObstruction", "MinModulusGapMultipleHits", "MinModulusGapReduction"]
 
 [leanOptions]
 pp.unicode.fun = true
@@ -203,3 +203,12 @@ name = "MinModulusGapTypeAStructure"
 
 [[lean_lib]]
 name = "MinModulusGapEvenBounds"
+
+[[lean_lib]]
+name = "MinModulusGapCouplingObstruction"
+
+[[lean_lib]]
+name = "MinModulusGapMultipleHits"
+
+[[lean_lib]]
+name = "MinModulusGapReduction"
