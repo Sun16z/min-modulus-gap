@@ -91,3 +91,41 @@ In `v3.0.0`, single-direction symmetric Bollobás treated `CD1Pairs` and `A1pPai
 
 Every new theorem is red-teamed by an independent adversarial subagent + Python exact-DP falsifier before Lean formalization:
 - In `v4.0.0`, the red-team subagent caught a real gap in reusing `excess_ge_of_three_smul_eq_diff` for `(0, 1)` (only gave `5/4`, fixed to `11/8` via `JointPairs`) and 3 Lean formalization edge-case traps (`m = 4` `ℕ`-subtraction, `w, z` overlap cases, `Fin 6` injectivity), all resolved before compiling.
+
+---
+
+## 6. (v10) The rigidity hypotheses as subset-sum covering problems
+
+`MinModulusGapRigidity.conjecture_of_typeA_and_rigidity` reduces Conjecture 1 to the weak A-type
+conjecture plus two rigidity statements. Computer checks (`experiments/rigidity_tiling/`) connect
+both rigidity statements to the published theory of reconstructing a set from its subset sums.
+
+**Mersenne case (`M = 2^s − 1`).** Call an `s`-subset of `Z/M` a *near-tiling* if its `2^s`
+subset sums cover every residue (necessarily one residue twice).
+* For `s = 3, 4, 5` the near-tilings are exactly the signed dilations `λ·{±1, ±2, …, ±2^(s−1)}`
+  (8, 16, 96 sets). Only the all-same-sign ones are valid.
+* This classification should follow in general from Glaudo–Kravitz, *Reconstructing a set from its
+  subset sums: 2-torsion-free groups* (Discrete Analysis 2024, arXiv:2305.11062). For odd moduli,
+  sets with the same subset-sum multiset (up to translation) differ by sign flips and dilations of
+  `{1, 2, …, 2^(k−1)}`, where `k` is the order of 2 up to sign. Here `k = s`. The modular
+  Erdős distinct-subset-sums paper of Cambie–Gao–Kim–Liu (Acta Arith. 2025, arXiv:2308.03748) uses
+  the same tool for `N = 2^n + 1, 2^n + 3`.
+* Every valid set for `s = 3` and `s = 5` has a translate that is a near-tiling. The exception
+  `{0, 1, 3, 10}` mod 15 (`s = 4`) does not, which is why Mersenne rigidity is stated for `s ≥ 5`.
+* **Reformulation.** For `s ≥ 5`, Mersenne rigidity ⇐ "every valid `s`-subset of `Z/(2^s − 1)`
+  has a translate whose subset sums cover `Z/(2^s − 1)`" (plus Glaudo–Kravitz and an elementary
+  sign check).
+
+**Even case (`M = 2(2^m − 1)`).** For `m = 3, 5`, every half-turn-free valid `(m + 1)`-set (8 and 36
+sets with `0 ∈ A`) has a translate whose subset sums cover all `M` residues. Its parity classes have
+sizes `1` and `m`. This matches Cambie–Gao–Kim–Liu Theorem 1.7 (`N = 2^n + 2`), where a
+sumset-distinct set is "one odd element ∪ twice a smaller solution". Their Claim 6.2 (exactly one odd
+element, via a parity/divisor count of subset sums) is the template for the missing step
+"`min(#even, #odd) ≤ 1`", which the existing counting bounds of `MinModulusGapEvenBounds` are too
+weak to give. With that step, even rigidity reduces to Mersenne rigidity at `m` via
+`even_modulus_parity_decomposition` and a binary-weight argument that pins the odd element.
+
+**Other leads checked.** The `trureturing` issue #20156 restates validity as a lattice condition
+`L ∩ P = {0}` (`L` = kernel of the difference map, `P = {x : x_i ≥ −1, Σx_i ≤ 1}`), but it has no new
+bounds. The Savchev–Chen structure theorem for long zero-sum-free sequences needs length `> N/2`, so
+it does not apply (our sets have length about `log₂ N`).
