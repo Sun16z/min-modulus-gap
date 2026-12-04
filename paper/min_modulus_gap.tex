@@ -3,8 +3,10 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage{enumitem}
 \usepackage{graphicx}
+\usepackage{xurl}
 \usepackage{hyperref}
 
 \hypersetup{
@@ -28,275 +30,462 @@
 \newcommand{\N}{\mathbb{N}}
 \newcommand{\C}{\mathbb{C}}
 \newcommand{\pop}{\operatorname{pop}_2}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cK}{\mathcal{K}}
+\newcommand{\cH}{\mathcal{H}}
 
-\title{Unconditional $\frac{23}{16}\cdot 2^{n-1}$ Lower Bounds, Exact Values for $n \le 7$, and a Reduction of Fonollosa's Conjecture to an A-Type Bound with Rigidity for the Unique Multiset-Sum Problem}
+\title{A $\frac{23}{16}\cdot 2^{n-1}$ Lower Bound and a Kernel-Checked Proof of $N_{\min}(7) = 124$ for the Unique Multiset-Sum Problem}
 
-\author{Chi Hsien Hsieh\thanks{Independent Researcher. Email: \texttt{bigchisan@gmail.com}. Lean~4 formalization and verification artifacts: \url{https://github.com/Sun16z/min-modulus-gap}.}}
-\date{December 4, 2026}
+\author{Chi Hsien Hsieh\thanks{Independent researcher. Email: \texttt{bigchisan@gmail.com}. Lean~4 formalization and verification artifacts: \url{https://github.com/Sun16z/min-modulus-gap}.}}
+\date{December 2026}
 
+\setlength{\emergencystretch}{3em}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We prove an unconditional constant-factor exponential-gap lower bound exceeding $1.4\cdot 2^{n-1}$ for the unique multiset-sum problem in finite abelian groups, advancing Conjecture~1 of J.~A.~R.~Fonollosa (\texttt{arXiv:2607.08366}). Apart from the computer experiments and the one hand-proved lemma marked as such in Section~\ref{sec:gap}, every theorem and lemma in this paper (258 audited declarations across 68 Lean library targets) has been formally verified inside the Lean~4.37.0-rc1 kernel with zero \texttt{sorry}, zero \texttt{native\_decide}, and strictly standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}).
-
-Advancing past our earlier $\frac{9}{8}$, $\frac{5}{4}$, $\frac{4}{3}$, and $\frac{11}{8}$ bounds, we combine our \emph{lossless $(L, D)$ global conservation law} ($\sum \Delta(S) = \sum L(S) \le |G| - 2^{n-1}$) and \emph{universal $2\times 2$ symmetric Bollob\'as blocks} $\{L_0, L_0+1\}\times\{D_0, D_0+1\}$ with an upgraded $\frac{23}{16}$ $(1,1)$-direction quadrant analysis and a sharpened $5$-block integer dual certificate ($160 B(0,0) + 43 B(0,1) + 21 B(0,2) + 43 B(1,0) + 21 B(2,0) \le 288$, coupled with the no-$4$-clique $(2,2)$ theorem), yielding
-\[
-|G| \ge \frac{23}{16}\cdot 2^{n-1} = 1.4375\cdot 2^{n-1}
-\]
-for every non-elementary-$2$ finite abelian group ($n \ge 2$) and every cyclic group $\Z/N\Z$ ($n \ge 3$), capturing $87.5\%$ of the gap to the exact general-abelian ceiling $\frac{3}{2}\cdot 2^{n-1}$. We further prove arbitrary-difference small-order ceilings for any pair $g_r - g_s$ of order $3$, $4$, or $5$ ($\frac{3}{2}$, $\frac{3}{2}$, and $\frac{15}{8} > \frac{3}{2}$), together with a universal local subgroup packing theorem ($|H_I| < 2^{|I|+1} \Rightarrow |H_I|\cdot 2^{m-|I|} \le |G|$) and minimal counterexample structural restrictions. Second, we prove that $\frac{3}{2}\cdot 2^{n-1}$ is sharp via $\Z/3\Z \times (\Z/2\Z)^{n-2}$ and holds for all $n \ge 2$ with $2$-torsion quotient length $1 \le t \le 7$, establishing exact non-elementary-$2$ minimum orders $3, 6, 12, 24, 48, 96$ ($n = 2..7$). Third, we establish matching cyclic upper bounds $N_{\min}(n) \le 2^n - 4$ ($n \ge 4$) and $N_{\min}(n) \le 2^n - 8$ ($n \ge 8$) and exact pure-kernel cyclic values $N_{\min}(n) = 6, 12, 28, 60, 124$ ($n = 3..7$). We prove a cyclic folding lemma, which gives $N \ge 248$ for $8$-sets containing a half-turn pair. We also propose an \emph{A-type conjecture}: valid sets with no half-turn pair need $N \ge 2^n - 2$ for even $n$ and $N \ge 2^n - 1$ for odd $n$. We prove it for $n \le 7$. We then show in Lean that Conjecture~1 follows, for every $n$, from the A-type conjecture together with two rigidity statements for its extremal sets (Mersenne rigidity at $2^s - 1$ and even rigidity at $2(2^m - 1)$), and that without rigidity it can fail only at the single critical modulus $2^n - 2^{\lfloor \log_2 n \rfloor + 1}$. Exhaustive searches show that above the Mersenne modulus the odd moduli carry no valid $s$-set until $5(2^{s-2} - 1)$ ($s = 5, \dots, 9$), where the unique class is an explicit \emph{two-chain} set; we prove in Lean that this set is valid modulo $5(2^{s-2} - 1)$ for every $s \ge 4$. We also prove by hand that a single doubling progression has an exact gap of length $2^{s-3}$ above $2^s$, and we propose a modulus-free sumset strengthening of the A-type conjecture. Finally, we present an all-$m$ Fourier anti-correlation reduction, analyze remaining structural barriers past $\frac{45}{32}$ toward $\frac{23}{16}$, $\frac{3}{2}$, and $2$, and formulate the remaining open conjectures.
+A tuple $(g_1, \dots, g_n)$ in a finite abelian group $G$ is valid if no multiset of size $n$ drawn from its entries, other than the tuple itself, has the same sum. Fonollosa conjectured that the least $N$ for which $\Z/N\Z$ contains a valid $n$-set is $2^n - 2^{\lfloor \log_2 n \rfloor}$, and Inal proved $|G| \ge 2^{n-1}$, with equality only for $(\Z/2\Z)^{n-1}$. We prove that every other finite abelian group carrying a valid $n$-tuple satisfies $|G| \ge \frac{23}{16}\cdot 2^{n-1}$. In particular $N \ge \frac{23}{16}\cdot 2^{n-1}$ for every valid $n$-subset of $\Z/N\Z$ with $n \ge 3$. In this generality the constant cannot exceed $\frac{3}{2}$, since $\Z/3\Z \times (\Z/2\Z)^{n-2}$ carries a valid $n$-tuple. The proof follows the first return of each subset sum along one difference. It combines a conservation law for the resulting hole lengths and level defects with Bollob\'as's set-pair inequality, and ends with a finite case analysis. Second, we prove $N_{\min}(7) = 124$ with a proof checked entirely by the Lean kernel, without native code evaluation. We also give kernel-checked proofs of two further facts. The least order of a non-elementary-$2$ group carrying a valid $7$-tuple is $96$. Valid $n$-sets with no two elements differing by $N/2$ need $N \ge 7, 14, 31, 62, 127$ for $n = 3, \dots, 7$; Fonollosa obtained these thresholds independently and had already conjectured the general bound. All results are formalized in Lean~4 with Mathlib, using only the standard axioms. We also record an independent formalization of a reduction of the conjecture to the case without antipodal pairs together with rigidity statements, a family of valid sets modulo $5(2^{n-2}-1)$, and computational data on odd moduli.
 \end{abstract}
 
-\section{Introduction and Main Results}
+\section{Introduction}
 
-Fix an integer $n \ge 2$. Following Fonollosa~\cite{fonollosa2026}, a subset $A \subseteq \Z/N\Z$ of cardinality $|A| = n$ is called \emph{valid modulo $N$} (written \texttt{IsValidMod A}) if for every multiplicity function $m : \Z/N\Z \to \N$ satisfying $\sum_{a \in A} m(a) = n$ and $\sum_{a \in A} m(a)a \equiv \sum_{a \in A} a \pmod N$, one necessarily has $m(a) = 1$ for all $a \in A$. More generally, in any finite abelian group $(G, +)$, an $n$-tuple $g : \operatorname{Fin} n \to G$ is \emph{valid} (written \texttt{ValidTuple g}) if for every $k : \operatorname{Fin} n \to \N$,
+Fix $n \ge 2$. Following Fonollosa~\cite{fonollosa2026}, an $n$-element set $A \subseteq \Z/N\Z$ is \emph{valid} if the only multiset of $n$ elements of $A$ whose sum is congruent to $\sum_{a \in A} a$ modulo $N$ is $A$ itself. More generally, a tuple $g = (g_1, \dots, g_n)$ of elements of a finite abelian group $G$ is \emph{valid} if for every $k \in \N^n$,
 \[
-\sum_{i=0}^{n-1} k_i = n \quad\text{and}\quad \sum_{i=0}^{n-1} k_i g_i = \sum_{i=0}^{n-1} g_i
+\sum_{i} k_i = n \quad\text{and}\quad \sum_{i} k_i g_i = \sum_{i} g_i
 \qquad\Longrightarrow\qquad
 k_i = 1 \text{ for all } i.
 \]
-Fonollosa~\cite{fonollosa2026} showed that this validity condition is precisely what allows the permanent of an $n \times n$ matrix to be extracted as a single coefficient of a row-product polynomial modulo $x^N - 1$ via a size-$N$ discrete Fourier or number-theoretic transform. For the super-increasing set $A = \{2^k - 1 : 0 \le k \le n-1\}$, Fonollosa proved (and formalized in Lean~4) that its exact minimum valid modulus is $2^n - 2^{\lfloor \log_2 n \rfloor}$, verified Conjecture~1 below for $n \le 7$ with a constraint solver, and proposed:
+Fonollosa showed that validity is exactly what lets the permanent of an $n \times n$ matrix be read off as one coefficient of a product of row polynomials modulo $x^N - 1$, so that a size-$N$ discrete Fourier or number-theoretic transform suffices. Let $N_{\min}(n)$ be the least $N$ for which $\Z/N\Z$ contains a valid $n$-set.
 
-\begin{conjecture}[Fonollosa, Conjecture~1 of~\cite{fonollosa2026}]
-For every $n \ge 2$ and every $0 < N < 2^n - 2^{\lfloor \log_2 n \rfloor}$, no $n$-element subset of $\Z/N\Z$ is valid modulo $N$.
+\begin{conjecture}[Fonollosa~\cite{fonollosa2026}, Conjecture~1]
+For every $n \ge 2$, $N_{\min}(n) = 2^n - 2^{\lfloor \log_2 n \rfloor}$.
 \end{conjecture}
 
-Inal~\cite{inal2026} proved the general abelian lower bound $|G| \ge 2^{n-1}$ for all finite abelian groups carrying a valid $n$-tuple, with equality if and only if $G \cong (\Z/2\Z)^{n-1}$. Sitjar~\cite{sitjar2026} subsequently proved the cyclic lower bound $N \ge 2^{n-1} + \max\bigl(2n - 2,\, \lceil (2^{n-1}-1)/(n-1) \rceil\bigr)$ for $n \ge 5$ and verified Conjecture~1 for $n = 8, 9$ ($N_{\min}(8) = 248$, $N_{\min}(9) = 504$) via unverified computer-assisted exhaustive search. All prior lower bounds in the literature—including our earlier Bollob\'as--Hoeffding bound $|G| \ge 2^{n-1} + 2^{n-1}/(16\sqrt{n-1})$—remained asymptotically of the form $(1 + o(1))\cdot 2^{n-1}$ as $n \to \infty$.
+\paragraph{Previous work.}
+Fonollosa~\cite{fonollosa2026} proved that the least modulus for which $\{2^k - 1 : 0 \le k < n\}$ is valid is $2^n - 2^{\lfloor \log_2 n\rfloor}$, and verified the conjecture for $n \le 7$ with a constraint solver. His group's formal results on the conjecture cover $n \le 6$ and, for $n = 7$, odd moduli~\cite{fonollosarepo,prove2me}. Inal~\cite{inal2026} proved $|G| \ge 2^{n-1}$ for every finite abelian group carrying a valid $n$-tuple, with equality only for $G \cong (\Z/2\Z)^{n-1}$. Sitjar~\cite{sitjar2026} proved $N \ge 2^{n-1} + \max(2n-2, \lceil (2^{n-1}-1)/(n-1)\rceil)$ for $n \ge 5$. He also reported $N_{\min}(8) = 248$ and $N_{\min}(9) = 504$ from computer searches, using the reduction of a valid set with an antipodal pair to a smaller one. The value $N_{\min}(8) = 248$ was also found by independent searches~\cite{nadeaujonny2026,leaning2026}, and a Lean development of it that relies on \texttt{native\_decide} appears in~\cite{hrfueinade2026}. The \texttt{ndesmo/leaning} project~\cite{leaning2026} conjectured $|G| \ge 2^n - 1$ for groups of odd order; for cyclic groups Fonollosa calls this bound G2. In unpublished notes from October 2026, Fonollosa formulated the conjecture for sets without an antipodal pair, with the extremal \emph{reflected family} $R_n$. His group proved in Lean that $R_n$ is valid modulo $2^n - 2$ exactly when $n$ is even~\cite{fonollosarepo}. It also proved in Lean a reduction of Conjecture~1 to G2 together with two statements relating valid sets modulo $2M$ and modulo $M$~\cite{fonollosarepo,prove2me}. All lower bounds above are of the form $(1 + o(1))\cdot 2^{n-1}$.
 
-\paragraph{Scope and contributions.}
-While Fonollosa's full cyclic Conjecture~1 ($N_{\min}(n) = 2^n - 2^{\lfloor \log_2 n \rfloor}$) remains open for $n \ge 8$ (formally verified in Lean~4 through $n \le 7$ by the present work, and reduced in Lean to an A-type bound plus rigidity in Section~\ref{sec:reduction}), we break the $1 + o(1)$ threshold across all cyclic and non-elementary-$2$ finite abelian groups:
+\paragraph{Results.}
+Our main result is a lower bound with a constant factor above $1$.
 
-\begin{theorem}[Unconditional $\frac{23}{16}\cdot 2^{n-1}$ Lower Bound]\label{thm:fourthirds}
-For every finite abelian group $G$, every $n \ge 2$, and every valid $n$-tuple $g : \operatorname{Fin} n \to G$, either $|G| = 2^{n-1}$ with $2x = 0$ for all $x \in G$, or
+\begin{theorem}\label{thm:main}
+Let $G$ be a finite abelian group carrying a valid $n$-tuple, $n \ge 2$. Then either $G \cong (\Z/2\Z)^{n-1}$, or
 \[
-23 \cdot 2^{n-1} \le 16 |G| \qquad\Bigl(\text{i.e., } |G| \ge \frac{23}{16}\cdot 2^{n-1} = 1.4375\cdot 2^{n-1}\Bigr).
+|G| \ge \frac{23}{16}\cdot 2^{n-1}.
 \]
-In particular:
-\begin{enumerate}[label=(\alph*),nosep]
-  \item Every valid $n$-element subset $A \subseteq \Z/N\Z$ ($n \ge 3$, $N > 0$) satisfies $N \ge \frac{23}{16}\cdot 2^{n-1}$.
-  \item Every odd-order finite abelian group $G$ carrying a valid $n$-tuple ($n \ge 2$) satisfies $|G| \ge \frac{23}{16}\cdot 2^{n-1}$.
-  \item \textup{(Arbitrary-Difference Small-Order Ceilings)} If there exist $r \neq s$ with $\operatorname{ord}(g_r - g_s) \in \{3, 4\}$, then $3\cdot 2^{n-1} \le 2|G|$ ($|G| \ge \frac{3}{2}\cdot 2^{n-1}$); if $\operatorname{ord}(g_r - g_s) = 5$, then $15\cdot 2^{n-1} \le 8|G|$ ($|G| \ge \frac{15}{8}\cdot 2^{n-1} > \frac{3}{2}\cdot 2^{n-1}$).
-  \item \textup{(Universal Local Subgroup Packing)} For any subset of directions $I \subseteq \operatorname{Fin}(n-1)$ and $H_I = \langle \{g_{j+1} - g_0 : j \in I\}\rangle$, if $|H_I| < 2^{|I|+1}$, then $|H_I|\cdot 2^{n-1-|I|} \le |G|$.
-\end{enumerate}
+In particular every valid $n$-subset of $\Z/N\Z$ with $n \ge 3$ has $N \ge \frac{23}{16}\cdot 2^{n-1}$, and the same bound holds for every group of odd order.
 \end{theorem}
 
-\begin{theorem}[Exact $\frac{3}{2}\cdot 2^{n-1}$ Ceiling and $t \le 7$ Infinite Family]\label{thm:threehalves}
+Section~\ref{sec:proof} gives a complete human-readable proof. Its finite steps were checked twice: by the Lean kernel, and by an independent Python script. The constant $\frac{23}{16}$ cannot be raised above $\frac32$ without excluding some non-elementary-$2$ groups.
+
+\begin{theorem}\label{thm:threehalves}
 \leavevmode
 \begin{enumerate}[label=(\alph*),nosep]
-  \item For every $n \ge 2$, the non-elementary-2 finite abelian group $G_n = \Z/3\Z \times (\Z/2\Z)^{n-2}$ of order $3 \cdot 2^{n-2} = \frac{3}{2}\cdot 2^{n-1}$ carries an explicit valid $n$-tuple. Consequently, no universal lower bound for general non-elementary-2 finite abelian groups can exceed $\frac{3}{2}\cdot 2^{n-1}$.
-  \item Conversely, if a finite abelian group $G$ carrying a valid $n$-tuple ($n \ge 2$) admits an iterated $2$-torsion quotient reduction $(V, h)$ of length $1 \le t \le 7$ with $|V| = 2^{n-t}$ and no order-$2$ differences in $G/V$, then either $G \cong (\Z/2\Z)^{n-1}$ or $|G| \ge 3 \cdot 2^{n-2}$.
-  \item For $n = 2, 3, 4, 5, 6, 7$, the exact minimum order of a non-elementary-2 finite abelian group carrying a valid $n$-tuple is $3, 6, 12, 24, 48, 96 = 3 \cdot 2^{n-2}$.
+  \item For every $n \ge 2$, the group $\Z/3\Z \times (\Z/2\Z)^{n-2}$, of order $\frac32\cdot 2^{n-1}$, carries a valid $n$-tuple.
+  \item For $n = 2, \dots, 7$ the least order of a non-elementary-$2$ finite abelian group carrying a valid $n$-tuple is $3 \cdot 2^{n-2}$, that is, $3, 6, 12, 24, 48, 96$.
+  \item More generally, $|G| \ge \frac32\cdot 2^{n-1}$ whenever $G \not\cong (\Z/2\Z)^{n-1}$ and the iterated quotient of Lemma~\ref{lem:twotorsion} ends with a tuple of length $t \le 7$.
 \end{enumerate}
 \end{theorem}
 
-\begin{theorem}[Exact Cyclic Minimum Moduli for $n \le 7$ and Universal Upper Bounds]\label{thm:exact}
-\leavevmode
-\begin{enumerate}[label=(\alph*),nosep]
-  \item For every $n \ge 4$, the set $\{2^i - 1 : 0 \le i < n\}$ is valid modulo $2^n - 4$; for every $n \ge 8$, it is valid modulo $2^n - 8$.
-  \item Let $N_{\min}(n) = \min\{N > 0 : \exists A \subseteq \Z/N\Z,\, |A| = n \land \operatorname{IsValidMod}(A)\}$. Then $N_{\min}(3) = 6$, $N_{\min}(4) = 12$, $N_{\min}(5) = 28$, $N_{\min}(6) = 60$, and $N_{\min}(7) = 124$, all certified purely inside the Lean~4 kernel without \texttt{native\_decide}.
-\end{enumerate}
+\begin{theorem}\label{thm:exact}
+$N_{\min}(n) = 6, 12, 28, 60, 124$ for $n = 3, \dots, 7$. The lower bounds are proved in Lean by kernel evaluation (\texttt{decide +kernel}) without \texttt{native\_decide}. Moreover, $\{2^i - 1 : 0 \le i < n\}$ is valid modulo $2^n - 4$ for $n \ge 4$ and modulo $2^n - 8$ for $n \ge 8$.
 \end{theorem}
 
-\begin{theorem}[All-$m$ Fourier Anti-Correlation Reduction]\label{thm:fourier}
-Let $m = n - 1 \ge 1$, $r = \lfloor(m+1)/2\rfloor$, $a_j = g_{j+1} - g_0$, $\mu = \sum_{j=0}^{m-1} \delta_{2a_j}$, and $P_{< r} = \{\sum_{j \in S} a_j : |S| < r\}$. If $\eta > 0$ satisfies
-\[
-\sum_{\psi \neq 0} |\widehat{\mu}(\psi)|^2 \, |\widehat{P_{< r}}(\psi)|^2
-\;\le\;
-\eta m^2 \sum_{\psi \neq 0} |\widehat{P_{< r}}(\psi)|^2,
-\]
-then
-\[
-|G| \ge \frac{1 + \sqrt{\frac{m}{(m+1)\eta}}}{2} \cdot 2^m.
-\]
-In particular, if $\eta \le 1 - \delta$ with $\delta \ge 0$ and $\delta(m+1) \ge 2$, then $|G| \ge (1 + \delta/8)\cdot 2^m$. When $m$ is odd, the sharper bound $|G| \ge \frac{1 + 1/\sqrt{\eta}}{2}\cdot 2^m \ge (1 + \delta/4)\cdot 2^m$ holds for all $\delta \ge 0$.
+\begin{theorem}\label{thm:typeA}
+For $3 \le n \le 7$, every valid $n$-subset of $\Z/N\Z$ with no two elements differing by $N/2$ has $N \ge 2^n - 2$ if $n$ is even and $N \ge 2^n - 1$ if $n$ is odd; that is, $N \ge 7, 14, 31, 62, 127$.
 \end{theorem}
 
-\begin{theorem}[Conjecture~1 from the A-Type Conjecture and Rigidity]\label{thm:reduction}
-Assume (i) the weak A-type conjecture: every valid $s$-subset of $\Z/M\Z$ with no two elements differing by $M/2$ satisfies $2^s \le M + 2$; (ii) Mersenne rigidity: for $s \ge 5$, every valid $s$-subset of $\Z/(2^s - 1)\Z$ is an affine image $x \mapsto ux + t$ ($u$ a unit) of $\{1, 2, 4, \dots, 2^{s-1}\}$; (iii) even rigidity: for $m \ge 5$, every valid $(m+1)$-subset of $\Z/2(2^m - 1)\Z$ without a half-turn pair is an affine image of $\{0, 1\} \cup \{2^m - 2^i : 1 \le i \le m - 1\}$. Then Conjecture~1 holds for every $n$. Under (i) alone, Conjecture~1 can fail only at $N = 2^n - 2^{\lfloor \log_2 n \rfloor + 1}$ with $n$ not a power of two.
-\end{theorem}
-
-\begin{theorem}[The Two-Chain Family]\label{thm:twochain}
-For every $m \ge 2$, the $(m+2)$-set $\{2, 4\} \cup \{5\cdot 2^k : 0 \le k \le m - 1\}$ is valid modulo $5(2^m - 1)$. Equivalently, $\{0, 1, 3\} \cup \{-5(2^k - 1) : 1 \le k \le m - 1\}$ is valid modulo $5(2^{s-2} - 1)$ with $s = m + 2$.
-\end{theorem}
-
-Table~\ref{tab:map} summarizes the correspondence between our main results and the verified Lean~4 declarations in the repository~\cite{repo2026}.
+\paragraph{What is new.}
+Table~\ref{tab:new} separates the new results from those that recover known ones.
 
 \begin{table}[h]
 \centering
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}lll@{}}
+\small
+\begin{tabular}{@{}p{0.47\textwidth}p{0.47\textwidth}@{}}
 \toprule
-Result & Lean~4 Declaration & Module \\
+Result & Status \\
 \midrule
-Theorem~\ref{thm:fourthirds} ($\frac{45}{32}\cdot 2^{n-1}$ abelian \& cyclic) & \texttt{non\_elem2\_abelian\_fortyfive\_thirtyseconds\_gap}, \texttt{cyclic\_min\_modulus\_fortyfive\_thirtyseconds\_gap} & \texttt{MinModulusGapFortyFiveThirtySeconds.lean} \\
-Theorem~\ref{thm:fourthirds}(c)--(d) (arbitrary-diff $\operatorname{ord} 3,4,5$ \& packing) & \texttt{order\_five\_diff\_fifteen\_eighths\_gap}, \texttt{local\_subgroup\_packing\_of\_lt\_two\_pow} & \texttt{MinModulusGapSubgroupPacking.lean} \\
-Intermediate $\frac{11}{8}\cdot 2^{n-1}$ $(L,D)$ conservation bound & \texttt{non\_elem2\_abelian\_eleven\_eighths\_gap}, \texttt{cyclic\_min\_modulus\_eleven\_eighths\_gap} & \texttt{MinModulusGapElevenEighths.lean} \\
-Multi-direction $\frac{4}{3}\cdot 2^{n-1}$ bound & \texttt{non\_elem2\_abelian\_four\_thirds\_gap}, \texttt{cyclic\_min\_modulus\_four\_thirds\_gap} & \texttt{MinModulusGapFourThirds.lean} \\
-Single-direction $\frac{5}{4}\cdot 2^{n-1}$ bound & \texttt{non\_elem2\_abelian\_five\_fourths\_gap}, \texttt{cyclic\_min\_modulus\_five\_fourths\_gap} & \texttt{MinModulusGapFiveFourths.lean} \\
-Order-$4$ $\frac{3}{2}\cdot 2^{n-1}$ ceiling & \texttt{four\_smul\_eq\_zero\_three\_halves\_gap} & \texttt{MinModulusGapFiveFourths.lean} \\
-Intermediate $\frac{9}{8}\cdot 2^{n-1}$ orbit-potential bound & \texttt{non\_elem2\_abelian\_nine\_eighths\_gap}, \texttt{cyclic\_min\_modulus\_nine\_eighths\_gap} & \texttt{MinModulusGapConst.lean} \\
-Bollob\'as--Hoeffding $\Omega(2^{n-1}/\sqrt{n-1})$ & \texttt{non\_elem2\_abelian\_bollobas\_hoeffding\_gap} & \texttt{MinModulusGapBollobas.lean} \\
-Theorem~\ref{thm:threehalves}(a) (exact ceiling) & \texttt{sharp\_three\_halves\_non\_elem2} & \texttt{MinModulusGapHighMult.lean} \\
-Theorem~\ref{thm:threehalves}(b) ($t \le 7$ family) & \texttt{two\_torsion\_reduced\_three\_halves\_gap\_le\_seven} & \texttt{MinModulusGapT7.lean} \\
-Theorem~\ref{thm:threehalves}(c) ($n = 7$, order $96$) & \texttt{exact\_non\_elem2\_min\_order\_seven} & \texttt{MinModulusGapT7.lean} \\
-Theorem~\ref{thm:threehalves}(c) ($n \le 6$ abelian) & \texttt{exact\_non\_elem2\_min\_order\_le\_five}, \texttt{\_six} & \texttt{MinModulusGapUpper/T6.lean} \\
-Theorem~\ref{thm:exact}(a) (upper bounds) & \texttt{fonollosa\_upper\_bound\_sub\_four}, \texttt{\_eight} & \texttt{MinModulusGapUpper.lean} \\
-Theorem~\ref{thm:exact}(b) ($N_{\min}(3..6)$) & \texttt{exact\_min\_modulus\_three} .. \texttt{\_six} & \texttt{MinModulusGapUpper.lean} \\
-Theorem~\ref{thm:fourier} (all-$m$ Fourier) & \texttt{fourier\_anticorrelation\_exact\_gap}, \texttt{\_delta\_gap} & \texttt{MinModulusGapHighMult.lean} \\
-Folding is reduction mod $N/2$ & \texttt{fold\_proj} & \texttt{MinModulusGapRigidity.lean} \\
-Theorem~\ref{thm:reduction} (critical modulus) & \texttt{reduction}, \texttt{conjecture\_of\_typeA\_and\_critical} & \texttt{MinModulusGapReduction.lean} \\
-Theorem~\ref{thm:reduction} (A-type + rigidity) & \texttt{chain}, \texttt{conjecture\_of\_typeA\_and\_rigidity} & \texttt{MinModulusGapRigidity.lean} \\
-No over-folding of the binary set & \texttt{mersenne\_no\_overfold} & \texttt{MinModulusGapMersenneLift.lean} \\
-Theorem~\ref{thm:twochain} (two-chain family) & \texttt{chainSet\_valid}, \texttt{merge}, \texttt{core} & \texttt{MinModulusGapTwoChain.lean} \\
+$|G| \ge 2^{n-1}$, equality only for $(\Z/2\Z)^{n-1}$ & Inal~\cite{inal2026}; reproved here as Corollary~\ref{cor:inal} \\
+$|G| \ge \frac{23}{16}\cdot 2^{n-1}$ otherwise (Theorem~\ref{thm:main}) & new \\
+$\Z/3\Z \times (\Z/2\Z)^{n-2}$ is valid; least orders $3\cdot 2^{n-2}$ for $n \le 7$ (Theorem~\ref{thm:threehalves}) & new \\
+$N_{\min}(n)$ for $n \le 7$ (Theorem~\ref{thm:exact}) & values known~\cite{fonollosa2026}; the kernel-only formal proof for $n = 7$ is new \\
+$N_{\min}(8) = 248$, $N_{\min}(9) = 504$ & computer searches~\cite{sitjar2026,nadeaujonny2026,leaning2026}; not used here \\
+Antipodal-pair fold (Lemma~\ref{lem:fold}) & elementary; used by Sitjar~\cite{sitjar2026} and Fonollosa's group \\
+Conjecture for sets without antipodal pairs, extremal family $R_n$ & Fonollosa's unpublished notes~\cite{fonollosarepo}; odd case conjectured in~\cite{leaning2026} \\
+Thresholds $7, 14, 31, 62, 127$ (Theorem~\ref{thm:typeA}) & formal proofs new; values obtained independently by Fonollosa \\
+Reduction of Conjecture~1 (Section~\ref{sec:reduction}) & same strategy as Fonollosa's group, already proved in Lean there~\cite{fonollosarepo}; our formalization is independent \\
+Two-chain family (Theorem~\ref{thm:twochain}), odd-gap data & new, as far as we know \\
 \bottomrule
-\end{tabular}%
-}
-\caption{Selected headline theorems and their kernel-verified Lean~4 declarations (258 audited declarations across 68 library targets).}
-\label{tab:map}
+\end{tabular}
+\caption{New results and known results.}
+\label{tab:new}
 \end{table}
 
-\section{Global Orbit Potential ($\frac{9}{8}$) and Refinement to $\frac{5}{4}\cdot 2^{n-1}$}
+\paragraph{Formalization.}
+Every theorem and lemma above is proved in Lean~4 with Mathlib (258 audited declarations in 68 library targets; Section~\ref{sec:formal}). The proofs use only the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}, with no \texttt{sorry} and no \texttt{native\_decide}. The exceptions are Lemma~\ref{lem:singlegp}, which is proved by hand only, and the computational observations of Section~\ref{sec:gap}, which are labeled as such.
 
-Let $m = n - 1$, $a_j = g_{j+1} - g_0$ for $j \in \operatorname{Fin} m$, and $\Phi(S) = \sum_{j \in S} a_j$ for $S \subseteq \operatorname{Fin} m$. Translating \texttt{ValidTuple} into signed differences $d_j = k_j - 1$ gives the universal rival-multiplicity criterion (\texttt{no\_valid\_relation}): no nonzero $d : \operatorname{Fin} m \to \Z$ with $d_j \ge -1$ for all $j$ and $\sum_j d_j \le 1$ satisfies $\sum_j d_j a_j = 0$. Two immediate consequences are \emph{dissociation} (\texttt{ssum\_injective}: $\Sigma = \operatorname{Im}(\Phi)$ has size $2^m$) and the \emph{Master Level-Drop Theorem} (\texttt{level\_drop}: $2a_i + \Phi(S) = \Phi(T)$ for $i \notin S, T$ implies $|T| \le |S|$). Let $E = G \setminus \Sigma$ ($|E| = |G| - 2^m$) and $\mathcal{H}_i = \{S \subseteq \operatorname{Fin} m : i \notin S\}$ ($|\mathcal{H}_i| = 2^{m-1}$).
+\paragraph{Organization.}
+Section~\ref{sec:prelim} collects basic lemmas. Section~\ref{sec:proof} proves Theorem~\ref{thm:main}. Section~\ref{sec:threehalves} treats Theorem~\ref{thm:threehalves}, and Section~\ref{sec:exact} treats Theorem~\ref{thm:exact}. Section~\ref{sec:typeA} discusses antipodal pairs and Theorem~\ref{thm:typeA}, and Section~\ref{sec:reduction} the reduction. Section~\ref{sec:gap} collects results and data on odd moduli, and Section~\ref{sec:formal} describes the formalization.
 
-\subsection{Breaking the $1/\sqrt{n}$ Barrier: One-Page Proof of $\frac{9}{8}\cdot 2^{n-1}$}
+\section{Preliminaries}\label{sec:prelim}
 
-The key observation that shatters the single-direction $1/\sqrt{m}$ barrier is that \texttt{no\_valid\_relation} controls weight increases across arbitrarily long runs of consecutive holes in $E$ along $+a_i$:
+Throughout, $G$ is a finite abelian group and $g = (g_0, g_1, \dots, g_m)$ is a valid tuple of length $n = m + 1$. Put $a_j = g_j - g_0$ for $j \in [m] = \{1, \dots, m\}$, $\Phi(S) = \sum_{j \in S} a_j$ for $S \subseteq [m]$, $\Sigma = \{\Phi(S) : S \subseteq [m]\}$ and $E = G \setminus \Sigma$.
 
-\begin{lemma}[Multi-Step Level-Drop, \texttt{multi\_step\_level\_drop}]\label{lem:multistep}
-For every $i \in \operatorname{Fin} m$, every $L \ge 1$, and any $S, T \subseteq \operatorname{Fin} m$, if $\Phi(S) + (L + 1)a_i = \Phi(T)$, then $|T| \le |S| + L - 1$.
+\begin{lemma}[Relations]\label{lem:relation}
+There is no nonzero $d \in \Z^m$ with $d_j \ge -1$ for all $j$, $\sum_j d_j \le 1$ and $\sum_j d_j a_j = 0$.
 \end{lemma}
 
 \begin{proof}
-If $|T| \ge |S| + L$, set $d_j = (L+1)\mathbf{1}_{j=i} + \mathbf{1}_{j \in S} - \mathbf{1}_{j \in T}$. Then $d_j \ge -1$, $\sum_j d_j = L + 1 + |S| - |T| \le 1$, $\sum_j d_j a_j = 0$, and $d_i \ge L \ge 1$, contradicting \texttt{no\_valid\_relation}.
+Given such a $d$, put $k_j = d_j + 1 \ge 0$ for $j \ge 1$ and $k_0 = 1 - \sum_j d_j \ge 0$. Then $\sum_i k_i = n$ and $\sum_i k_i g_i - \sum_i g_i = \sum_{j \ge 1} d_j (g_j - g_0) = 0$, so validity forces $k \equiv 1$, that is, $d = 0$.
 \end{proof}
 
-Fix a direction $i$ with $2a_i \neq 0$, and define the \emph{global orbit potential} $W_1 : G \to \Z$ (\texttt{orbitPot}) by $W_1(\Phi(S)) = |S|$ on $\Sigma$, and on $E$ by $W_1(z) = W_1(z - k a_i) + (k - 1)$ where $k \ge 1$ is minimal with $z - k a_i \in \Sigma$ (or $W_1(z) = 0$ on orbits disjoint from $\Sigma$). Since $z \mapsto z + a_i$ is a bijection on $G$,
+We call a vector $d$ as in Lemma~\ref{lem:relation} a \emph{forbidden relation}; all the contradictions below exhibit one. Whenever $d$ fails only the condition $\sum d_j \le 1$, the vector $-d$ often satisfies it, and we use whichever works.
+
+\begin{corollary}[Inal~\cite{inal2026}]\label{cor:inal}
+$\Phi$ is injective, so $|\Sigma| = 2^m$ and $|G| \ge 2^{n-1}$. If $|G| = 2^{n-1}$ then $2x = 0$ for all $x \in G$.
+\end{corollary}
+
+\begin{proof}
+If $\Phi(S) = \Phi(T)$, one of $\pm(\mathbf 1_S - \mathbf 1_T)$ has coordinate sum at most $0$, so $S = T$. If $|G| = 2^m$ then $\Phi$ is onto. Write $2a_j = \Phi(T)$. If $j \notin T$, the vector $2e_j - \mathbf 1_T$ is forbidden unless $T = \emptyset$. If $j \in T$, then $e_j - \mathbf 1_{T \setminus \{j\}}$ is forbidden. Hence $2a_j = 0$ for all $j$, and every element of $G = \Sigma$ has order at most $2$.
+\end{proof}
+
+\begin{lemma}[Order-$2$ differences]\label{lem:twotorsion}
+If $2(g_r - g_s) = 0$ for some $r \ne s$, then deleting $g_r$ and passing to $G/\langle g_r - g_s\rangle$ gives a valid tuple of length $n - 1$. Iterating, every valid $n$-tuple yields $1 \le t \le n$, a subgroup $V \le G$ of order $2^{n-t}$, and a valid $t$-tuple in $G/V$ with no difference of order $\le 2$.
+\end{lemma}
+
+\begin{proof}
+Let $v = g_r - g_s$ and let $k$ be a multiset of size $n - 1$ on the indices other than $r$ whose sum agrees with $\sum_{i \ne r} g_i$ modulo $\langle v\rangle$. The difference of the two sums is $0$ or $v$. Adding one copy of $g_r$ in the first case, or of $g_s$ in the second, gives a multiset of size $n$ with sum $\sum_i g_i$ in $G$. By validity it is the tuple itself. In the second case its multiplicity at $r$ is $0$, which is impossible, and in the first case $k \equiv 1$. The difference $v$ is nonzero by Corollary~\ref{cor:inal}, so $|\langle v \rangle| = 2$.
+\end{proof}
+
+\begin{lemma}[Bollob\'as~\cite{bollobas1965}]\label{lem:bollobas}
+Let $(A_1, B_1), \dots, (A_r, B_r)$ be pairs of finite sets with $A_k \cap B_k = \emptyset$ and $A_k \cap B_l \ne \emptyset$ for all $k \ne l$. Then $\sum_k \binom{|A_k| + |B_k|}{|A_k|}^{-1} \le 1$.
+\end{lemma}
+
+We write $w(A, B) = \binom{|A|+|B|}{|A|}^{-1}$ and $\rho(A, B) = \binom{|A|+|B|}{|A|} 2^{-|A|-|B|}$, so that $2^{-|A|-|B|} = \rho(A,B)\, w(A,B)$.
+
+\begin{lemma}[Binomial ratios]\label{lem:ratios}
+Let $\delta = \bigl||A| - |B|\bigr|$ and $k = |A| + |B|$. Then $\rho(A,B) \le \frac12$ if $k \ge 1$; $\rho \le \frac38$ if $k \ge 3$; $\rho \le \frac14$ if $\delta = 2$; $\rho \le \frac{21}{128}$ if $\delta = 3$; and $\rho \le \frac{5}{16}$ if $\delta = 0$ and $k \ge 6$.
+\end{lemma}
+
+\begin{proof}
+For fixed $\delta$ let $f(s) = \binom{2s+\delta}{s} 2^{-2s-\delta}$. Then
+$f(s+1)/f(s) = \frac{(2s+2+\delta)(2s+1+\delta)}{4(s+1)(s+1+\delta)}$, which is at most $1$ exactly when $(\delta - 2)(\delta+1) \le 2s$. So $f$ is non-increasing for $\delta \le 2$, and for $\delta = 3$ from $s = 2$ on. The bounds are $f(0) = \frac14$ ($\delta = 2$), $\max(f(0), f(1), f(2)) = f(2) = \frac{21}{128}$ ($\delta = 3$) and $f(3) = \frac{5}{16}$ ($\delta = 0$). For $k \ge 1$ and $k \ge 3$ use $\rho \le \binom{k}{\lfloor k/2\rfloor}2^{-k}$, which is non-increasing in $k$ for $k \ge 1$ and equals $\frac12$ at $k = 1$ and $\frac38$ at $k = 3, 4$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:proof}
+
+\subsection{Reductions}
+
+By Corollary~\ref{cor:inal}, if $|G| = 2^{n-1}$ then $G \cong (\Z/2\Z)^{n-1}$. Otherwise apply Lemma~\ref{lem:twotorsion}. If $t = 1$, then $|G| = |G/V|\cdot 2^{n-1} \ge 2\cdot 2^{n-1}$, because $|G| \ne 2^{n-1}$. If $t \ge 2$, Proposition~\ref{prop:core} below applied in $G/V$ gives $|G| = 2^{n-t}|G/V| \ge \frac{23}{16}\cdot 2^{n-1}$. For a valid subset of $\Z/N\Z$ with $n \ge 3$, the case $G \cong (\Z/2\Z)^{n-1}$ would force $N \le 2$. This proves Theorem~\ref{thm:main}, given:
+
+\begin{proposition}\label{prop:core}
+If no difference $g_r - g_s$ ($r \ne s$) has order at most $2$, then $16|G| \ge 23 \cdot 2^m$.
+\end{proposition}
+
+From now on we assume the hypothesis of Proposition~\ref{prop:core}. In particular $2a_j \ne 0$ and $2(a_j - a_l) \ne 0$ for $j \ne l$.
+
+\begin{lemma}[Small $n$]\label{lem:smalln}
+The elements $2a_j$ ($j \in [m]$) are distinct and lie in $E$. If $m \ge 3$, the elements $\Phi([m]) - 2a_j$ are distinct, lie in $E$, and differ from all $2a_l$. Hence $|G| \ge 2^m + m$, and $|G| \ge 2^m + 2m$ for $m \ge 3$. In particular Proposition~\ref{prop:core} holds for $m \le 3$.
+\end{lemma}
+
+\begin{proof}
+Distinctness of the $2a_j$ is the hypothesis. If $2a_j = \Phi(T)$, the vector $2e_j - \mathbf 1_T$ ($j \notin T$) or $e_j - \mathbf 1_{T\setminus\{j\}}$ ($j \in T$) is forbidden, as in Corollary~\ref{cor:inal}. If $\Phi([m]) - 2a_j = \Phi(T)$ with $T \ne [m]$, then $2e_j + \mathbf 1_T - \mathbf 1_{[m]}$ is nonzero, has coordinates $\ge -1$ and has sum $|T| + 2 - m \le 1$, so it is forbidden. The case $T = [m]$ gives $2a_j = 0$. Finally $2a_j + 2a_l = \Phi([m])$ makes $2e_j + 2e_l - \mathbf 1_{[m]}$ forbidden when $m \ge 3$, whether or not $j = l$; and the $\Phi([m]) - 2a_j$ are distinct because the $2a_j$ are. For $m = 1, 2, 3$ this gives $|G| \ge 3, 6, 14$, which exceed $\frac{23}{16}2^m = 2.875, 5.75, 11.5$.
+\end{proof}
+
+So assume $m \ge 4$. Fix the direction $1$, write $a = a_1$, $J = [m] \setminus \{1\}$, and let $\cH$ be the family of the $2^{m-1}$ subsets of $J$.
+
+\subsection{First returns, hole lengths and defects}
+
+Since $2a \ne 0$, the order of $a$ is at least $3$, so for each $S \in \cH$ some $(L+2)a + \Phi(S)$ with $L \ge 0$ lies in $\Sigma$. Let $L(S)$ be the least such $L$ (the \emph{hole length}), let $T(S)$ be the set with $\Phi(T(S)) = (L(S)+2)a + \Phi(S)$, and let $D(S) = |S| + L(S) - |T(S)|$ (the \emph{defect}).
+
+\begin{lemma}[Conservation]\label{lem:conservation}
+\leavevmode
+\begin{enumerate}[label=(\roman*),nosep]
+  \item $T(S) \in \cH$, and $T : \cH \to \cH$ is a bijection.
+  \item $D(S) \ge 0$, and $\sum_{S \in \cH} D(S) = \sum_{S \in \cH} L(S)$.
+  \item $\sum_{S \in \cH} L(S) \le |E|$. Hence $\sum_{S \in \cH} (L(S) + D(S)) \le 2|E| = 2(|G| - 2^m)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) If $1 \in T = T(S)$, then $(L+1)a + \Phi(S) = \Phi(T \setminus \{1\})$. For $L = 0$ this says $\Phi(S \cup \{1\}) = \Phi(T\setminus\{1\})$, which contradicts injectivity because $1 \notin T \setminus \{1\}$. For $L \ge 1$ it contradicts the minimality of $L$. For injectivity suppose $T(S) = T(S')$ with $L(S) \ge L(S')$ and put $k = L(S) - L(S')$. Then $\Phi(S') = ka + \Phi(S)$. If $k = 0$ then $S = S'$; if $k = 1$ then $S' = S \cup \{1\} \notin \cH$; and if $k \ge 2$ then $((k-2)+2)a + \Phi(S) \in \Sigma$ with $k - 2 < L(S)$, a contradiction.
+(ii) The vector $(L+2)e_1 + \mathbf 1_S - \mathbf 1_{T}$ has coordinates $\ge -1$ and sum $L + 2 + |S| - |T|$. It is nonzero, so the sum is at least $2$, which gives $D(S) \ge 0$. The second claim follows from (i), since $\sum_S |T(S)| = \sum_S |S|$.
+(iii) The elements $(k+2)a + \Phi(S)$ with $S \in \cH$ and $0 \le k < L(S)$ lie in $E$ by minimality. They are distinct: an equality between two of them, with $k \ge k'$, gives $\Phi(S') = (k-k')a + \Phi(S)$, and the three cases of (i) apply.
+\end{proof}
+
+\subsection{Cells, pairs and blocks}
+
+For $L, D \ge 0$ let $C(L, D) = \{S \in \cH : L(S) = L,\ D(S) = D\}$ and $c(L,D) = |C(L,D)|$. Let $\cP(L, D)$ be the set of pairs $(A, B)$ of disjoint subsets of $J$ with
 \[
-0 = \sum_{z \in G} \bigl(W_1(z + a_i) - W_1(z)\bigr).
+|A| - |B| = D - L \qquad\text{and}\qquad (L+2)a + \Phi(A) = \Phi(B).
 \]
-Splitting $G = H_0 \sqcup H_1 \sqcup E$ (where $H_0 = \Phi(\mathcal{H}_i)$ and $H_1 = a_i + H_0$) and partitioning $\mathcal{H}_i = A_i \sqcup C_i \sqcup D_i$ into exits ($2a_i + \Phi(S) \in E$), same-layer hits ($|T| = |S|$), and strict drops ($|T| < |S|$):
-\begin{itemize}[nosep]
-  \item Every $z \in H_0$ contributes $+1$, totaling $+2^{m-1} = |A_i| + |C_i| + |D_i|$.
-  \item On $H_1$, elements of $A_i, C_i, D_i$ contribute $0$, $-1$, and $\le -2$, so $H_0 \sqcup H_1$ contributes $\le |A_i| - |D_i|$.
-  \item On $E = E_{\mathrm{stay}} \sqcup E_{\mathrm{ret}}$, each $z \in E_{\mathrm{stay}}$ ($z + a_i \in E$) contributes $\le +1$ with $|E_{\mathrm{stay}}| = |E| - |A_i|$, while each $z \in E_{\mathrm{ret}}$ ($z + a_i \in \Sigma$) contributes $\le 0$ by Lemma~\ref{lem:multistep}.
-\end{itemize}
-Summing gives $0 \le (|A_i| - |D_i|) + (|E| - |A_i|) = |E| - |D_i|$, so $|A_i|$ cancels identically and $|D_i| \le |E|$ (\texttt{card\_strictDropSubsets\_le\_excess}). Combining with $|A_i| \le |E|$ and the Bollob\'as same-layer bound $|C_i| \le 2^{m-2}$ (\texttt{card\_sameLayer\_le\_quarter\_pow}) yields $2^{m-1} = |A_i| + |C_i| + |D_i| \le 2^{m-2} + 2|E|$, i.e., $|G| \ge \frac{9}{8}\cdot 2^{n-1}$ (\texttt{MinModulusGapConst.lean}). (If $2a_i = 0$ for all $i$ while $|G| > 2^m$, then $\Sigma$ is a proper subgroup of $G$, so Lagrange's theorem gives $|G| \ge 2\cdot 2^m$.)
+For $S \in C(L,D)$ the pair $p(S) = (S \setminus T(S),\ T(S) \setminus S)$ lies in $\cP(L,D)$: cancel $\Phi(S \cap T(S))$. Moreover $S$ lies in the subcube $Q(A,B) = \{S' \in \cH : A \subseteq S',\ S' \cap B = \emptyset\}$ of $p(S) = (A,B)$, which has $2^{m-1-|A|-|B|}$ elements. Hence, with $W(L,D) = \sum_{p \in \cP(L,D)} w(p)$,
+\begin{equation}\label{eq:cellbound}
+c(L,D) \le \sum_{p \in \cP(L,D)} 2^{m-1-|p|} = 2^{m-1}\sum_{p \in \cP(L,D)} \rho(p)\,w(p),
+\end{equation}
+where $|p| = |A| + |B|$.
 
-\subsection{Refinement to $\frac{5}{4}\cdot 2^{n-1}$ (\texttt{MinModulusGapFiveFourths.lean})}
+\begin{lemma}[Cross-intersection]\label{lem:cross}
+Let $p_1 = (A_1, B_1) \in \cP(L_1, D_1)$ and $p_2 = (A_2, B_2) \in \cP(L_2, D_2)$ with $L_1 \ge L_2 - 1$ and $D_1 \le D_2 + 1$, and suppose $(L_1, p_1) \ne (L_2, p_2)$. Then $B_1 \cap A_2 \ne \emptyset$.
+\end{lemma}
 
-To double the constant excess from $\frac{1}{8}$ to $\frac{1}{4}$, we apply four structural upgrades:
+\begin{proof}
+If $B_1 \cap A_2 = \emptyset$, let $d = (L_1 - L_2)e_1 + \mathbf 1_{A_1} + \mathbf 1_{B_2} - \mathbf 1_{B_1} - \mathbf 1_{A_2}$. Its coordinates are $\ge -1$, since $1 \notin A_k \cup B_k$, $A_k \cap B_k = \emptyset$ and $B_1 \cap A_2 = \emptyset$. Its sum is $(L_1 - L_2) + (D_1 - L_1) - (D_2 - L_2) = D_1 - D_2 \le 1$. Finally $\sum_j d_j a_j = (L_1 - L_2)a + (\Phi(A_1) - \Phi(B_1)) - (\Phi(A_2) - \Phi(B_2)) = 0$. So $d = 0$, which forces $L_1 = L_2$, $A_1 = A_2$ and $B_1 = B_2$, a contradiction.
+\end{proof}
 
-\begin{enumerate}[nosep]
-  \item \textbf{Iterated $2$-torsion reduction.} Using \texttt{iterated\_two\_torsion\_reduction}, we reduce (preserving $|G|/2^{n-1}$ exactly) to a valid tuple with \emph{no order-$2$ differences}: $2(g_r - g_s) \neq 0$ for all $r \neq s$. Cases $n = 2, 3, 4$ already satisfy $|G| \ge \frac{3}{2}\cdot 2^{n-1}$ via \texttt{MinModulusGap.lean}, leaving $m \ge 4$.
-  \item \textbf{Five-way partition and Master Inequalities A \& B.} Partition $\mathcal{H}_i$ into five disjoint classes:
-  $CD_1 = C_i \sqcup D_1$ (drops $\in \{0, 1\}$), $D_2$ (drops $\ge 2$), $A_1^+$ ($2a_i + \Phi(S) \in E$, $3a_i + \Phi(S) = \Phi(T) \in H_0$, $|T| = |S| + 1$), $A_1^{\le 0}$ (same with $|T| \le |S|$), and $A_{\ge 2}$ (both $2a_i + \Phi(S), 3a_i + \Phi(S) \in E$).
-  Refining $W_1$ gives $-3$ on $D_2$ and $-1$ on $A_1^{\le 0}$, yielding $|D_1| + 2|D_2| + |A_1^{\le 0}| \le |E|$ (\texttt{weighted\_orbit\_pot\_le\_excess}). Meanwhile, the hole images $\{2a_i + \Phi(S) : S \in A_i\}$ and $\{3a_i + \Phi(S) : S \in A_{\ge 2}\}$ are disjoint subsets of $E$ by injectivity of $\Phi$, giving $|A_1^+| + |A_1^{\le 0}| + 2|A_{\ge 2}| \le |E|$ (\texttt{disjoint\_holes\_le\_excess}). Combining both inequalities with $|\mathcal{H}_i| = 2^{m-1}$ produces two integer master inequalities:
-  \[
-  2^m \le 2|CD_1| + |A_1^+| + 2|E| \quad (\text{Master A}),
-  \qquad
-  2^m + 2|A_{\ge 2}| \le 2|CD_1| + 3|E| \quad (\text{Master B}).
-  \]
-  \item \textbf{Order-$4$ sharp ceiling bonus.} If $4a_i = 0$ (with $2a_i \neq 0$), applying \texttt{level\_drop} twice forces $D_1 = D_2 = \emptyset$, and $(3a_i + \Phi(S)) + a_i = \Phi(S) \in H_0$ forces $A_i = A_{\ge 2}$; hence $|E| \ge 2|A_i| = 2(2^{m-1} - |C_i|) \ge 2^{m-1}$, giving $|G| \ge \frac{3}{2}\cdot 2^m$ (Theorem~\ref{thm:fourthirds}(c)).
-  \item \textbf{Cross-layer symmetric Bollob\'as, $Q_{00} \subseteq A_{\ge 2}$ forcing, and no-$4$-clique $(2,2)$ lemma.}
-  Assume $4a_i \neq 0$. Cancelling $S \cap T$ associates each $S \in CD_1$ to a disjoint pair $(A, B)$ in $\operatorname{Fin} m \setminus \{i\}$ with $2a_i + \Phi(A) = \Phi(B)$, $|A| \ge 1$, and $|A| - |B| \in \{0, 1\}$ (\texttt{CD1Pairs}); similarly $S \in A_1^+$ maps to $(A, B)$ with $3a_i + \Phi(A) = \Phi(B)$ and $|B| = |A| + 1$ (\texttt{A1pPairs}). Since the height-difference gap between any two pairs in the same family is at most $1$, both \texttt{CD1Pairs} and \texttt{A1pPairs} satisfy Bollob\'as's symmetric cross-intersection condition $A_1 \cap B_2 \neq \emptyset$ (\texttt{shiftPairs\_cross\_nonempty}). Moreover, every pair $(A, B)$ in either family with $A \neq \emptyset$ forces the entire complementary subcube $Q_{00}(A, B) = \{S \in \mathcal{H}_i : S \cap (A \cup B) = \emptyset\}$ of size $2^{m - 1 - (|A| + |B|)}$ into $A_{\ge 2}$ via \texttt{no\_valid\_relation}.
-  \begin{itemize}[nosep]
-    \item If \texttt{CD1Pairs} contains a pair with $|A| + |B| \le 2$ (types $(1,0)$ or $(1,1)$), then $|A_{\ge 2}| \ge 2^{m-3}$, so $|E| \ge 2|A_{\ge 2}| \ge 2^{m-2}$ directly.
-    \item Otherwise every pair in \texttt{CD1Pairs} has $|A| + |B| \ge 3$, so $8\binom{N}{k} \le 3\cdot 2^N$ ($N \ge 3$) and Bollob\'as give $|CD_1| \le \frac{3}{8}\cdot 2^{m-1}$.
-    \item If \texttt{A1pPairs} contains a $(0,1)$ pair ($3a_i = a_u$), every $S \in \mathcal{H}_i$ avoiding $u$ exits into $E$, giving $|E| \ge 2^{m-2}$.
-    \item If \texttt{CD1Pairs} contains a $(2,1)$ pair or \texttt{A1pPairs} contains a $(1,2)$ pair, then $|A_{\ge 2}| \ge 2^{m-4}$; substituting $|CD_1| \le \frac{3}{8}\cdot 2^{m-1}$ and $|A_{\ge 2}| \ge \frac{1}{8}\cdot 2^{m-1}$ into Master~B gives $3|E| \ge \frac{3}{2}\cdot 2^{m-1}$, i.e., $|E| \ge 2^{m-2}$.
-    \item In the final remaining case, every pair in \texttt{A1pPairs} has $|A| + |B| \ge 5$, so $16\binom{N}{k} \le 5\cdot 2^N$ ($N \ge 5$) gives $|A_1^+| \le \frac{5}{16}\cdot 2^{m-1}$. Every pair in \texttt{CD1Pairs} has $|A| + |B| \ge 4$, with $|A| + |B| = 4$ occurring only for type $(2, 2)$. Using $4a_i \neq 0$ and no order-$2$ differences, we prove that any four distinct $(2,2)$ pairs in \texttt{CD1Pairs} have union of size at most $6$ (\texttt{cd1Pairs22\_four\_subset\_union}), and a kernel-verified finite check on $\operatorname{Fin} 6$ (\texttt{fin6\_four\_clique\_has\_viol}) produces a balanced sign pattern $(s_0, s_1, s_2, s_3) \in \{\pm 1\}^4$ ($\sum s_r = 0$) whose induced linear combination violates \texttt{no\_valid\_relation}. Thus at most $3$ pairs of type $(2, 2)$ exist (\texttt{card\_cd1Pairs22\_le\_three}). Since each $(2,2)$ pair exceeds the $\frac{5}{16}$ Bollob\'as ratio by $\frac{1}{16} - \frac{5}{16}\cdot\frac{1}{6} = \frac{1}{96}$, we obtain $|CD_1| \le (\frac{5}{16} + \frac{3}{96})\cdot 2^{m-1} = \frac{11}{32}\cdot 2^{m-1}$. Substituting $|CD_1| \le \frac{11}{32}\cdot 2^{m-1}$ and $|A_1^+| \le \frac{5}{16}\cdot 2^{m-1}$ into Master~A gives $2|E| \ge 2^m - (\frac{11}{16} + \frac{5}{16})2^{m-1} = 2^{m-1}$, proving $|G| \ge \frac{5}{4}\cdot 2^m$. $\square$
-  \end{itemize}
+For $L_0, D_0 \ge 0$ the \emph{block} $\cB(L_0, D_0)$ is the union of the four sets $\cP(L, D)$ with $L \in \{L_0, L_0+1\}$ and $D \in \{D_0, D_0+1\}$. These four sets are disjoint: $D - L = |A| - |B|$ is determined by the pair, and a pair cannot lie in $\cP(L, \cdot)$ and $\cP(L+1, \cdot)$, because that would give $a = 0$. Any two distinct pairs of a block satisfy the hypotheses of Lemma~\ref{lem:cross} in both orders. So the pairs of a block are disjoint pairs that cross-intersect in both directions, and Lemma~\ref{lem:bollobas} gives
+\begin{equation}\label{eq:block}
+\sum_{L \in \{L_0, L_0+1\}}\ \sum_{D \in \{D_0, D_0+1\}} W(L, D) \le 1.
+\end{equation}
+The same holds for any subfamily of a block, and also after the following \emph{restriction}. Let $\mathcal F \subseteq \cB(L_0, D_0)$, let $X \subseteq J$, and suppose that for distinct $p, q \in \mathcal F$ the set $A_p \cap B_q$ meets $J \setminus X$. Then the pairs $(A_p \setminus X, B_p \setminus X)$ are distinct and cross-intersecting, so their weights also sum to at most $1$.
+
+\subsection{Small orders}
+
+\begin{lemma}\label{lem:smallorder}
+If $a$ has order $3$ or $4$ then $|G| \ge \frac32\cdot 2^m$. If $a$ has order $5$ then $|G| \ge \frac{15}{8}\cdot 2^m$.
+\end{lemma}
+
+\begin{proof}
+We use repeatedly that $\Phi(S) = \Phi(T) + a$ is impossible for $S, T \in \cH$: it says $\Phi(S) = \Phi(T \cup \{1\})$, while $1 \notin S$.
+
+\emph{Order $3$.} If $L(S) = 0$ then $\Phi(S) = \Phi(T(S)) - 2a = \Phi(T(S)) + a$, which is impossible. So $L \ge 1$ everywhere, $\sum L \ge 2^{m-1}$, and Lemma~\ref{lem:conservation}(iii) gives $|E| \ge 2^{m-1}$.
+
+\emph{Order $4$.} Here $L \le 2$, and $L = 1$ is impossible because it gives $\Phi(S) = \Phi(T) - 3a = \Phi(T) + a$. If $L(S) = 0$ and $T = T(S)$, then $2a + \Phi(T) = \Phi(S)$, so $T(T) = S$ and $L(T) = 0$, and $D(S) = |S| - |T|$ and $D(T) = |T| - |S|$ are both $\ge 0$. So $\{L = 0\} = C(0,0)$. Every $p \in \cP(0,0)$ has $|p| \ge 1$ (otherwise $2a = 0$), so \eqref{eq:cellbound}, Lemma~\ref{lem:ratios} and \eqref{eq:block} give $c(0,0) \le \frac12 2^{m-1}$. Hence at least $2^{m-2}$ sets have $L = 2$, so $\sum L \ge 2^{m-1}$.
+
+\emph{Order $5$.} Here $L \le 3$, and $L = 2$ is impossible ($\Phi(S) = \Phi(T) - 4a = \Phi(T) + a$). Let $H_L = \{S : L(S) = L\}$. If $S \in H_0$ then $3a + \Phi(T(S)) = \Phi(S)$, so $L(T(S)) \le 1$. Moreover $L(T(S)) = 0$ would give $\Phi(T(T(S))) = 4a + \Phi(S)$, i.e. $\Phi(S) = \Phi(T(T(S))) + a$. If $S \in H_1$ then $2a + \Phi(T(S)) = \Phi(S)$. So $T$ maps $H_0$ into $H_1$ and $H_1$ into $H_0$, and $|H_0| = |H_1| =: x$ by injectivity. For $S \in H_0$ and $T = T(S)$ we get $D(S) = |S| - |T|$ and $D(T) = |T| + 1 - |S|$, both $\ge 0$, so $H_0 \cup H_1$ lies in the cells of $\cB(0,0)$. Pairs there have $|p| \ge 1$ (otherwise $2a$ or $3a$ vanishes), so $2x \le \frac12 2^{m-1}$. Then $\sum L = x + 3(2^{m-1} - 2x) \ge 3\cdot 2^{m-1} - \frac54 2^{m-1} = \frac74 2^{m-1}$, and $|E| \ge \frac78 2^m$.
+\end{proof}
+
+From now on $a$ has order at least $6$.
+
+\subsection{Short pairs in the first block}
+
+\begin{lemma}\label{lem:shortpairs}
+If $\cB(0,0)$ contains a pair $p$ with $|p| \le 2$, then $16|G| \ge 23\cdot 2^m$.
+\end{lemma}
+
+\begin{proof}
+Since $2a, 3a \ne 0$, the pair $p$ is nonempty, and $|A| - |B| = D - L$ leaves four possibilities, with $u \ne v$ in $J$. For a set $S \in \cH$ we write $Q_{\epsilon\eta}$ for the sets with $[u \in S] = \epsilon$ and $[v \in S] = \eta$; each has $2^{m-3}$ elements.
+
+\emph{(a) $(\{u\}, \emptyset) \in \cP(0,1)$, i.e.\ $2a + a_u = 0$.} We show $L(S) \ge 2$ whenever $u \notin S$, which gives $\sum L \ge 2\cdot 2^{m-2}$ and $|G| \ge \frac32 2^m$. Let $T = T(S)$, so $|T| \le |S| + L$. If $L = 0$, then $\Phi(S) = \Phi(T) + a_u$. If $u \notin T$ this contradicts injectivity. If $u \in T$, then $2e_u + \mathbf 1_{T\setminus\{u\}} - \mathbf 1_S$ is forbidden, with sum $|T| - |S| + 1 \le 1$. If $L = 1$, then $a + \Phi(S) = \Phi(T) + a_u$, because $3a = a - a_u$. If $u \notin T$ this gives $1 \in T$. If $u \in T$, then $2e_u + \mathbf 1_{T \setminus\{u\}} - e_1 - \mathbf 1_S$ is forbidden, with sum $|T| - |S| \le 1$.
+
+\emph{(b) $(\{u\},\{v\}) \in \cP(1,1)$, i.e.\ $3a + a_u = a_v$.} On $Q_{10}$ we have $3a + \Phi(S) = \Phi(S \setminus\{u\} \cup \{v\})$, and $L(S) = 0$ would give $1 \in S \setminus\{u\}\cup\{v\}$; so $L \ge 1$ there. On $Q_{00}$ suppose $L \le 2$ and let $T = T(S)$. The vector $(1-L)e_1 + \mathbf 1_T + e_u - \mathbf 1_S - e_v$ has coordinates $\ge -1$, sum $1 - L + |T| - |S| \le 1$, and value $(1-L)a + (L+2)a + a_u - a_v = 0$. Its $u$-coordinate is at least $1$, so it is forbidden. So $L \ge 3$ on $Q_{00}$, $\sum L \ge 2^{m-3} + 3\cdot 2^{m-3}$, and $|G| \ge \frac32 2^m$.
+
+\emph{(c) $(\emptyset, \{u\}) \in \cP(1,0)$, i.e.\ $3a = a_u$.} If $u \notin S$ then $3a + \Phi(S) = \Phi(S \cup \{u\})$, so $L(S) \le 1$, and $L(S) = 0$ would give $1 \in S \cup\{u\}$. So $L + D \ge 1$ on these $2^{m-2}$ sets. If $u \in S$ and $D(S) \le 1$, apply Lemma~\ref{lem:cross} to $p(S)$ and $(\emptyset, \{u\})$: it gives $B(S) \cap \emptyset \ne \emptyset$, unless $p(S) = (\emptyset, \{u\})$, which is impossible because $u \in S$. So $D \ge 2$ on these sets, and $L + D = 2$ only on $C(0,2)$. Pairs in $\cP(0,2)$ have $|A| - |B| = 2$, so \eqref{eq:cellbound}, Lemma~\ref{lem:ratios} and \eqref{eq:block} give $c(0,2) \le \frac14 2^{m-1}$. Hence $\sum (L + D) \ge 2^{m-2} + 3\cdot 2^{m-2} - 2^{m-3} = 7\cdot 2^{m-3}$, and Lemma~\ref{lem:conservation} gives $|E| \ge \frac{7}{16}2^m$.
+
+\emph{(d) $p^* = (\{u\},\{v\}) \in \cP(0,0)$, i.e.\ $2a + a_u = a_v$.} We show
+\[
+\textstyle\sum_{Q_{00}} (L+D) \ge 3|Q_{00}|, \qquad \sum_{Q_{11}} (L+D) \ge 3|Q_{11}|, \qquad \sum_{Q_{01}} (L+D) \ge |Q_{01}|,
+\]
+which again gives $\sum(L+D) \ge 7\cdot 2^{m-3}$ and $16|G| \ge 23\cdot 2^m$.
+
+On $Q_{00}$: if $L(S) \le 1$, Lemma~\ref{lem:cross} applied to $p^*$ and $p(S)$ gives $v \in A(S) \subseteq S$; here $p(S) \ne p^*$ because $u \notin S$. So $L \ge 2$, and $L + D \ge 4$ except on the cells $(2,0)$, $(2,1)$, $(3,0)$, where $L + D = 2, 3, 3$. Let $x_{LD} = |Q_{00} \cap C(L,D)|$. The pairs $p(S)$ for these $S$ lie in $\cB(2,0)$ and have $A(S) \subseteq S$, so $A(S) \cap \{u,v\} = \emptyset$. Restrict them to $X = \{u, v\}$ as in the remark after \eqref{eq:block}. Counting the sets of $Q_{00}$ in each subcube gives
+\[
+2x_{20} + x_{21} + x_{30} \le 2^{m-3}\sum_p c_p\, \rho(p')\, w(p'),
+\]
+where $p'$ is the restricted pair, $c_p = 2$ on $\cP(2,0)$ and $c_p = 1$ otherwise. If $p \in \cP(2,0)$ had $p' = (\emptyset, \emptyset)$, then $A = \emptyset$ and $B = \{u,v\}$, i.e.\ $4a = a_u + a_v = 2a + 2a_u$, which gives $2(a - a_u) = 2(g_1 - g_u) = 0$. So $c_p\rho(p') \le 1$ throughout, and $2x_{20} + x_{21} + x_{30} \le 2^{m-3} = |Q_{00}|$. Hence $\sum_{Q_{00}}(L + D) \ge 4|Q_{00}| - |Q_{00}|$.
+
+On $Q_{11}$: if $D(S) \le 1$, Lemma~\ref{lem:cross} applied to $p(S)$ and $p^*$ gives $u \in B(S)$, which is disjoint from $S$. So $D \ge 2$, and $L + D \ge 4$ except on the cells $(0,2), (1,2), (0,3)$ of $\cB(0,2)$. Now $B(S) \cap \{u, v\} = \emptyset$, and we restrict to $X = \{u,v\}$ as before. A pair of $\cP(0,2)$ with empty restriction is $(\{u,v\}, \emptyset)$, i.e.\ $2a + a_u + a_v = 0$, and then $2a_v = 2a + a_u + a_v = 0$. The same count gives $\sum_{Q_{11}}(L+D) \ge 3|Q_{11}|$.
+
+On $Q_{01}$: $L + D \ge 2$ except on the cells of $\cB(0,0)$ other than $(1,1)$. Here $u \notin A(S)$ and $v \notin B(S)$, so $A(S) \cap B(S')$ avoids $\{u,v\}$, and we restrict to $X = \{u,v\}$. A pair of $\cP(0,0)$ with empty restriction is $(\emptyset,\emptyset)$ (so $2a = 0$) or $(\{v\},\{u\})$; the latter gives $2a + a_v = a_u$, and adding $2a + a_u = a_v$ gives $4a = 0$. So $2x_{00} + x_{01} + x_{10} \le |Q_{01}|$, and $\sum_{Q_{01}}(L+D) \ge 2|Q_{01}| - |Q_{01}|$.
+\end{proof}
+
+\subsection{The main case}
+
+It remains to prove Proposition~\ref{prop:core} when every pair of $\cB(0,0)$ has $|p| \ge 3$. Since $\max(0, 4 - x) \ge 4 - x$, summing over $S \in \cH$ and using Lemma~\ref{lem:conservation} gives
+\[
+4\cdot 2^{m-1} \le 2|E| + \Pi, \qquad \Pi = \sum_{S \in \cH} \max\bigl(0,\, 4 - L(S) - D(S)\bigr).
+\]
+It suffices to show $\Pi \le \frac94 2^{m-1}$, since then $|E| \ge \frac78 2^{m-1} = \frac{7}{16}2^m$. Write $\bar c(L,D) = c(L,D)/2^{m-1}$. Then
+\[
+\begin{aligned}
+\Pi/2^{m-1} ={}& 4\bar c(0,0) + 3\bigl(\bar c(0,1) + \bar c(1,0)\bigr) + 2\bigl(\bar c(1,1) + \bar c(0,2) + \bar c(2,0)\bigr) \\
+&+ \bar c(1,2) + \bar c(2,1) + \bar c(0,3) + \bar c(3,0).
+\end{aligned}
+\]
+Apply \eqref{eq:cellbound} and Lemma~\ref{lem:ratios} to every cell except $(0,0)$. Cells $(0,1)$, $(1,0)$, $(1,1)$ have $|p| \ge 3$; cells $(0,2), (2,0)$ have $\delta = 2$; cells $(1,2), (2,1)$ have $|p| \ge 1$; and cells $(0,3), (3,0)$ have $\delta = 3$. This gives
+\[
+128\,\Pi/2^{m-1} \le 512\,\bar c(0,0) + 144(W_{01} + W_{10}) + 96 W_{11} + 64(W_{02} + W_{20} + W_{12} + W_{21}) + 21(W_{03} + W_{30}),
+\]
+where $W_{LD} = W(L,D)$. By Lemma~\ref{lem:key} below,
+\[
+512\,\bar c(0,0) \le 160 - 101(W_{01} + W_{10}) - 10 W_{11}.
+\]
+Substituting, the right-hand side becomes $160 + 43(W_{01} + W_{10}) + 86 W_{11} + 64(W_{02} + W_{20} + W_{12} + W_{21}) + 21(W_{03} + W_{30})$. This is at most $160 + 43\beta_{01} + 43\beta_{10} + 21\beta_{02} + 21\beta_{20}$, where $\beta_{L_0D_0}$ is the left side of \eqref{eq:block}, at most $1$. Hence $128\,\Pi/2^{m-1} \le 288$, which is the claim.
+
+\begin{lemma}[Key inequality]\label{lem:key}
+If every pair of $\cB(0,0)$ has $|p| \ge 3$, then $512\,\bar c(0,0) + 101(W_{01} + W_{10}) + 10 W_{11} \le 160$.
+\end{lemma}
+
+Pairs of $\cP(0,0)$ have $|A| = |B| \ge 2$. Call those with $|A| = |B| = 2$ \emph{$(2,2)$-pairs}; let $\cK$ be their set and $k = |\cK|$. All other pairs of $\cP(0,0)$ have $\rho \le \frac{5}{16}$ by Lemma~\ref{lem:ratios}, while a $(2,2)$-pair has $2^{-|p|} = \frac{1}{16}$ and $w = \frac16$. So \eqref{eq:cellbound} and \eqref{eq:block} give the \emph{naive bound}
+\begin{equation}\label{eq:naive}
+512\,\bar c(0,0) + 160(W_{01} + W_{10} + W_{11}) \le 32k + 160\Bigl(1 - \frac{k}{6}\Bigr) = 160 + \frac{16k}{3}.
+\end{equation}
+For $k = 0$ this already implies Lemma~\ref{lem:key}. The $(2,2)$-pairs are controlled as follows.
+
+\begin{lemma}\label{lem:22}
+Any two distinct $(2,2)$-pairs $p, q$ satisfy: (i) $A_p \cap B_q \ne \emptyset$ and $A_q \cap B_p \ne \emptyset$; (ii) they do not differ by a swap, i.e.\ it is not the case that $A_p \setminus A_q = \{x\} = B_q \setminus B_p$ and $A_q \setminus A_p = \{y\} = B_p \setminus B_q$; (iii) for any $c \in \{-1,0,1\}^{\cK}$ with $\sum_r c_r = 0$, the vector $\sum_r c_r(\mathbf 1_{A_r} - \mathbf 1_{B_r})$ is zero or has a coordinate $< -1$. Every family of $(2,2)$-pairs with (i)--(iii) has at most $3$ members, and their union has at most $6$ points.
+\end{lemma}
+
+\begin{proof}
+(i) is Lemma~\ref{lem:cross}. For (ii), subtracting the two relations $2a + \Phi(A) = \Phi(B)$ gives $a_x - a_y = a_y - a_x$, so $2(g_x - g_y) = 0$. For (iii), the vector has value $-2a\sum_r c_r = 0$ and coordinate sum $0$. The last statement is a finite check. Normalize one pair to $(\{1,2\},\{3,4\})$. By (i), each further pair adds at most two new points, so four pairs live on at most $10$ points, and we enumerate all candidate families. Two independent programs confirm the statement: the Lean kernel (\texttt{card\_cd1Pairs22\_le\_three}, \texttt{three\_noswap\_22\_union\_le\_six}) and the script \texttt{experiments/twentythree\_sixteenths/check\_finite.py}.
+\end{proof}
+
+Now let $k \in \{1,2,3\}$, let $U = \bigcup_{p \in \cK}(A_p \cup B_p)$ and $u = |U|$, so $4 \le u \le 6$. Split each $S \in \cH$ by its \emph{state} $Y = S \cap U$. A pair $p$ is \emph{compatible} with $Y$ if $A_p \cap U \subseteq Y$ and $B_p \cap Y = \emptyset$. A state compatible with some $(2,2)$-pair is \emph{covered}. Let $\cB = \cB(0,0)$.
+
+\begin{lemma}[Per-state Bollob\'as]\label{lem:perstate}
+For each state $Y$, the pairs of $\cB$ compatible with $Y$ satisfy $\sum_p w(A_p \setminus U, B_p \setminus U) \le 1$. Consequently, for any $R : 2^U \to [0, \infty)$,
+\[
+\sum_{p \in \cB} \Bigl(\sum_{Y \text{ compatible with } p} R(Y)\Bigr)\, w(A_p \setminus U, B_p \setminus U) \le \sum_{Y \subseteq U} R(Y).
+\]
+\end{lemma}
+
+\begin{proof}
+If $p \ne q$ are compatible with $Y$, a point of $A_p \cap B_q$ cannot lie in $U$: it would lie in $A_p \cap U \subseteq Y$ and in $B_q$, which misses $Y$. Apply the restriction remark after \eqref{eq:block} with $X = U$, then sum over $Y$ with weights $R(Y)$.
+\end{proof}
+
+In a covered state $Y$ the compatible $(2,2)$-pair restricts to $(\emptyset, \emptyset)$, of weight $1$, so no other pair of $\cB$ is compatible with $Y$. For an uncovered state $Y$ and $Z = U \setminus Y$, let $\alpha(Y)$ be the least size of a subset of $Y$ meeting every $B_p \cap Y$ ($p \in \cK$), and $\beta(Y)$ the least size of a subset of $Z$ meeting every $A_p \cap Z$, with value $\infty$ when some $B_p \cap Y$ or $A_p \cap Z$ is empty. By Lemma~\ref{lem:cross}, a pair $q \in \cB \setminus \cK$ compatible with $Y$ has $A_q$ meeting every $B_p$ and $B_q$ meeting every $A_p$. Hence $\alpha_q = |A_q \cap U| \ge \alpha(Y)$ and $\beta_q = |B_q \cap U| \ge \beta(Y)$, both finite and positive. Define
+\[
+R(Y) = \max\bigl\{ r(\alpha', \beta') : \alpha(Y) \le \alpha' \le |Y|,\ \beta(Y) \le \beta' \le |Z| \bigr\}
+\]
+(and $R(Y) = 0$ if $Y$ is covered or the set is empty), where $r(\alpha', \beta')$ is the upper bound on $512 \sup_{s \ge \max(3, \alpha', \beta')}\binom{2s - \alpha' - \beta'}{s - \alpha'}2^{-(2s - \alpha' - \beta')}$ listed in Table~\ref{tab:rates}.
+
+Consider $q \in \cP(0,0)\setminus\cK$, so $|A_q| = |B_q| = s \ge 3$, compatible with $Y$. The number of $S \in Q(q)$ with $S \cap U = Y$ is $2^{m-1-u}\cdot 2^{-(2s - \alpha_q - \beta_q)} \le 2^{m-1-u}\,\frac{R(Y)}{512}\,w(q \setminus U)$. A set $S \in C(0,0)$ with covered state lies in the subcube of a $(2,2)$-pair, and these subcubes have $2^{m-5}$ elements each. Summing over states and applying Lemma~\ref{lem:perstate},
+\begin{equation}\label{eq:perstate}
+512\cdot 2^u\, \bar c(0,0) + \sum_{q \in \cB \setminus \cK,\ q \notin \cP(0,0)} \Bigl(\sum_{Y \text{ compatible with } q} R(Y)\Bigr) w(q \setminus U) \le 512\,k\,2^{u-4} + \sum_{Y} R(Y).
+\end{equation}
+For $q$ in the cells $(0,1), (1,0), (1,1)$, with $\delta = |A_q| - |B_q| \in \{1, -1, 0\}$, we have
+\[
+w(q) = w(q \setminus U)\,\binom{|q| - \alpha_q - \beta_q}{|A_q| - \alpha_q}\Big/\binom{|q|}{|A_q|} \le w(q \setminus U) / \lambda_\delta(\alpha_q, \beta_q),
+\]
+where $\lambda_\delta(\alpha', \beta')$ is the lower bound for $\binom{a+b}{a}/\binom{a+b-\alpha'-\beta'}{a - \alpha'}$ over $a - b = \delta$, $a \ge \alpha'$, $b \ge \beta'$, $a + b \ge 3$ listed in Table~\ref{tab:rates}. So \eqref{eq:perstate} yields
+\[
+512\,\bar c(0,0) + \sum_{\delta} \gamma_\delta W_\delta \le \bigl(512\,k\,2^{u-4} + \textstyle\sum_Y R(Y)\bigr)/2^u,
+\]
+where $W_1 = W_{01}$, $W_{-1} = W_{10}$, $W_0 = W_{11}$. This holds for any constants $\gamma_\delta \ge 0$ such that
+\begin{equation}\label{eq:requirement}
+\lambda_\delta(|Y_A|, |Y_B|) \sum_{Y \supseteq Y_A,\ Y \cap Y_B = \emptyset} R(Y) \ \ge\ \gamma_\delta\, 2^u
+\end{equation}
+for all disjoint nonempty $Y_A, Y_B \subseteq U$ with $Y_A$ meeting every $B_p$ and $Y_B$ meeting every $A_p$.
+
+\begin{lemma}[Finite check]\label{lem:certificate}
+Up to relabeling $U$, consider every family $\cK$ of $k \in \{1,2,3\}$ pairs as in Lemma~\ref{lem:22} with union $U$. For each, one of the following holds:
+\begin{enumerate}[label=(\alph*),nosep]
+  \item \eqref{eq:requirement} holds with $(\gamma_1, \gamma_{-1}, \gamma_0) = (101, 101, 10)$ and $512k\,2^{u-4} + \sum_Y R(Y) \le 160\cdot 2^u$;
+  \item \eqref{eq:requirement} holds with $(\gamma_1, \gamma_{-1}, \gamma_0) = (42, 42, 0)$ and $512k\,2^{u-4} + \sum_Y R(Y) \le (160 - \frac{16k}{3}) 2^u$.
 \end{enumerate}
+For $k = 1$ this holds provided that no pair of $\cP(0,1)$ of sizes $(2,1)$ and no pair of $\cP(1,0)$ of sizes $(1,2)$ lies inside $U$; we then use the sharper $\lambda^*$ of Table~\ref{tab:rates}. If such a pair $q^*$ exists, we use instead $R(Y) = 480$ when $Y$ is compatible with neither $p_1$ nor $q^*$ and $B_p \cap Y \ne \emptyset \ne A_p \cap Z$ for both, and $R(Y) = 0$ otherwise. Then \eqref{eq:requirement} holds with $(101, 101, 10)$ (now also requiring $Y_A, Y_B$ to cross $q^*$), and $3(512 + \sum_Y R(Y)) + 101\cdot 16 \le 3\cdot 160\cdot 16$.
+\end{lemma}
 
-\subsection{Breaking the $\frac{81}{64}$ Single-Direction Ceiling to $\frac{4}{3}\cdot 2^{n-1}$ (\texttt{MinModulusGapFourThirds.lean})}
+The check runs over $2^u \le 64$ states and all $(Y_A, Y_B)$. In the script's enumeration, case (a) applies to all configurations with $k = 1$, to $9$ of the $21$ normalized configurations with $k = 2$ and to $60$ of the $84$ with $k = 3$; case (b) applies to the rest. The Lean kernel evaluates it (\texttt{certK1a}, \texttt{certK1b}, \texttt{certK2}, \texttt{certK3}, all by \texttt{decide}), and the script above recomputes it independently from the definitions.
 
-Treating \texttt{CD1Pairs} and \texttt{A1pPairs} independently saturates Master~A at $\frac{81}{64}\cdot 2^{n-1}$. To establish Theorem~\ref{thm:fourthirds} ($4\cdot 2^{n-1} \le 3|G|$), we introduce five multi-direction and joint-family upgrades:
-\begin{enumerate}[nosep]
-  \item \textbf{Joint Bollob\'as and sharpened Master A'/B'.} Unifying $\texttt{JointPairs} = \texttt{CD1Pairs} \cup \texttt{A1pPairs}$ forms a single disjoint, mutually cross-intersecting Bollob\'as family (\texttt{jointPairs\_bollobas}). Keeping $C_i$ (weight~$2$) distinct from $D_1$ (weight~$1$) yields $2^m \le 2|C_i| + |D_1| + |A_1^+| + 2|E|$ (\texttt{master\_ineq\_A'}) and $2^m + 2|A_{\ge 2}| \le 2|C_i| + |D_1| + 3|E|$ (\texttt{master\_ineq\_B'}).
-  \item \textbf{Super-Age2 forcing.} Every $(A, B) \in \texttt{CD1Pairs}$ forces all $S \in \mathcal{H}_i$ with $S \cap B = \emptyset$ and $A \not\subseteq S$ into $A_{\ge 2}$ (\texttt{super\_age2\_mem}).
-  \item \textbf{Universal multi-direction shortest-path potential \texttt{wDist} and $Q_{11}$ coupling.} Whenever direction $i$ carries a $(1,1)$ pair $2a_i + a_u = a_v$ ($4a_i \neq 0$), a shortest-path potential \texttt{wDist} weighted over $\{a_i, a_v\}$ yields $2|Q_{11}| + |D_1 \cap Q_{01}| + 2|D_2 \cap Q_{01}| + |A_1^{\le 0} \cap Q_{01}| \le |E|$ (\texttt{wDist\_q11\_le\_excess}). Coupling with \texttt{disjoint\_holes\_le\_excess} and the reduced joint Bollob\'as bound on $Q_{01}$ ($32(2|C \cap Q_{01}| + |D_1 \cap Q_{01}| + |A_1^+ \cap Q_{01}|) \le 7\cdot 2^{m-1}$) gives \texttt{coupled\_q11\_q01\_ineq}.
-  \item \textbf{Direction switching $i \to v$.} Switching from $i$ to $v$ either closes $\frac{4}{3}$ on $v$ directly or exposes a second $(1,1)$ pair $2a_v + a_w = a_z$, where $K = \{i, u, v, w, z\}$ ($|K| \le 5$) forces $16|Q_{11} \setminus A_i| \le 3\cdot 2^{m-1}$, yielding $171 \cdot 2^m \le 128 |G|$ (\texttt{case\_both\_one\_one\_four\_thirds}).
-  \item \textbf{Pure-kernel $\operatorname{Fin} 6$ four-branch audit.} Without $(1,1)$ pairs, $(1,0) \Rightarrow \frac{3}{2}$, $(0,1) \Rightarrow \frac{11}{8}$, $(2,1)/(1,2) \Rightarrow \frac{43}{32}$, and $|\texttt{CD1Pairs22}| \le 2 \Rightarrow \frac{4}{3}$. For $|\texttt{CD1Pairs22}| = 3$, the union $U$ has $|U| \le 6$ and a pure-kernel \texttt{decide} check (\texttt{checkAll3Cliques6\_true}, $404$ ordered compatible triples) closes every configuration via \texttt{killedTriple6} ($188$), \texttt{age2Ok6} ($160$: $32|A_{\ge 2}| \ge 11\cdot 2^{m-1}$), or $|\texttt{CD1Pairs33}| \le 4$ ($32 + 24$: giving $\frac{683}{512} > \frac{4}{3}$). $\square$
-\end{enumerate}
+\begin{proof}[Proof of Lemma~\ref{lem:key}]
+For $k = 0$ use \eqref{eq:naive}. In case (a), the displayed consequence of \eqref{eq:perstate} is the claim. In case (b) it gives $512\,\bar c(0,0) + 42(W_{01} + W_{10}) \le 160 - \frac{16k}{3}$. Averaging this with \eqref{eq:naive} gives $512\,\bar c(0,0) + 101(W_{01} + W_{10}) + 80 W_{11} \le 160$. In the exceptional case for $k = 1$ (so $u = 4$), the pair $q^* \subseteq U$ is compatible only with the states it covers, where $R = 0$. Its term in $101(W_{01} + W_{10})$ is $101\,w(q^*) = \frac{101}{3}$, and we pay it separately. Every other pair of $\cB$ crosses both $p_1$ and $q^*$. So if $B_p \cap Y = \emptyset$ or $A_p \cap Z = \emptyset$ for some $p \in \{p_1, q^*\}$, no such pair is compatible with $Y$, and $R(Y) = 0$ costs nothing. On the remaining states, $R(Y) = 480 \ge r(\alpha', \beta')$ because $\alpha' + \beta' \le 4$. The argument for \eqref{eq:perstate} then gives $512\,\bar c(0,0) + 101(W_{01} + W_{10}) + 10W_{11} \le (512 + \sum_Y R(Y))/16 + \frac{101}{3} \le 160$.
+\end{proof}
 
-\subsection{Exact $(L, D)$ Conservation Law, $\frac{45}{32}\cdot 2^{n-1}$, and Local Subgroup Packing}
+This completes the proof of Proposition~\ref{prop:core}, and hence of Theorem~\ref{thm:main}.
 
-Replacing \texttt{orbitPot}, \texttt{Master A'/B'}, and the $\operatorname{Fin} 6$ audit altogether, we define in \texttt{MinModulusGapElevenEighths.lean} for each $S \in \mathcal{H}_i$ ($2a_i \neq 0$) the minimal hole run length $L(S) \ge 0$ with $(L(S)+2)a_i + \Phi(S) = \Phi(T(S)) \in \Sigma$ (automatically $T(S) \in \mathcal{H}_i$) and the level defect $\Delta(S) := (|S| + L(S)) - |T(S)| \ge 0$. Because $T$ permutes $\mathcal{H}_i$, we obtain the lossless conservation law $\sum_{S \in \mathcal{H}_i} \Delta(S) = \sum_{S \in \mathcal{H}_i} L(S) \le |G| - 2^m$ (\texttt{sum\_holeLen\_le\_excess}, \texttt{sum\_defect\_eq\_sum\_holeLen}). Moreover, for every $(L_0, D_0)$, the four classes $\{L_0, L_0+1\}\times\{D_0, D_0+1\}$ form a single disjoint, mutually cross-intersecting symmetric Bollob\'as family (\texttt{gridBlock\_bollobas}). This yields sharp small-order theorems for $3a_i = 0$ ($\frac{3}{2}$) and $5a_i = 0$ ($\frac{15}{8} > \frac{3}{2}$) and immediately closes $\frac{11}{8}\cdot 2^{n-1}$ with zero $\operatorname{Fin} 6$ casework and zero direction switching.
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+$(\alpha', \beta')$ & $(1,1)$ & $(2,1),(1,2)$ & $(3,1),(1,3)$ & $(4,1),(1,4)$ \\
+$r(\alpha', \beta')$ & $192$ & $192$ & $128$ & $84$ \\
+\midrule
+$(\alpha', \beta')$ & $(2,2)$ & $(3,2),(2,3)$ & $(4,2),(2,4)$ & $(3,3)$ \\
+$r(\alpha', \beta')$ & $256$ & $256$ & $128$ & $512$ \\
+\bottomrule
+\end{tabular}
 
-In \texttt{MinModulusGapFortyFiveThirtySeconds.lean}, we push the single-direction $(L, D)$ framework past $1.4$ to Theorem~\ref{thm:fourthirds} ($45\cdot 2^{n-1} \le 32|G|$) via two sharp upgrades:
-\begin{enumerate}[nosep]
-  \item \textbf{Upgrading $(1, 1)$ directions to $\frac{23}{16}\cdot 2^{n-1}$.} Whenever $2a_i + a_u = a_v$ with $\operatorname{ord}(a_i) \ge 6$, on $Q_{00}$ every $S$ has $L(S) \ge 2$ and $\Delta(S) \ge 1$ when $L(S) = 2$ (unless $4a_i = \Phi(T)$ gives $L \ge 3$); on $Q_{11}$, $(L, D) = (0, 0)$ is impossible and $(0, 1) \cup (1, 0)$ is bounded by reduced Bollob\'as $\le \frac{1}{2}|Q_{11}|$; on $Q_{01}$, the reduced block $B(0,0) \cap Q_{01}$ has size $\le \frac{7}{32}\cdot 2^{m-1}$. Summing gives $23\cdot 2^m \le 16|G|$ (\texttt{case\_two\_smul\_one\_one\_twentythree\_sixteenths}) with zero direction switching.
-  \item \textbf{Sharpened $5$-block dual with no-$4$-clique $(2,2)$ exclusion.} When $B(0,0)$ has no pair of size $|A| + |B| \le 2$ (and no $(2,1)$ or $(1,2)$ pair, which already yield $\frac{23}{16}$ via \texttt{super\_age2\_mem} + $Q_{00}$), every pair in $B(0,0)$ has $|A| + |B| \ge 4$, with $|A| + |B| = 4$ occurring only for at most $k \le 3$ pairs of type $(2, 2)$ (\texttt{card\_cd1Pairs22\_le\_three}). This improves $B(0,0)$ from $\frac{3}{8}$ to $\frac{11}{32}$ (and $\frac{5}{16}$ when $k = 0$), enabling the exact integer dual
-  \[
-  160 B(0,0) + 43 B(0,1) + 21 B(0,2) + 43 B(1,0) + 21 B(2,0) \le 288
-  \]
-  which proves $45\cdot 2^m \le 32|G|$ (\texttt{case\_no\_small\_b00\_fortyfive\_thirtyseconds}, and $23\cdot 2^m \le 16|G|$ when $k = 0$). Notably, the primal $c(0,0) = \frac{11}{32}$, $c(0,2) = c(2,0) = \frac{1}{4}$ ($\sum L = \sum \Delta = \frac{13}{16}$) is tight for the single-direction $K = 4$ $5$-block LP with $k \in \{1, 2, 3\}$.
-\end{enumerate}
+\medskip
+\begin{minipage}{0.92\linewidth}\raggedright
+$r = 64$ otherwise. Lower bounds $\lambda$: $\lambda_\delta(1,1) = 3$; $\lambda_{1}(2,1) = 3$ ($\lambda^* = 5$), $\lambda_{-1}(2,1) = 8$, $\lambda_0(2,1) = 6$, and symmetrically for $(1,2)$. Otherwise $\lambda_0 = 6$ if $\alpha' + \beta' = 4$ and $\lambda_0 = 20$ else; for $\delta = \pm 1$: $\lambda = 35$ if $\alpha' + \beta' = 6$; $\lambda = 10$ if $(\alpha',\beta',\delta) \in \{(3,2,1),(2,3,-1)\}$; $\lambda = 30$ for the other cases with $\alpha' + \beta' = 5$; $\lambda = 10$ if $\alpha' + \beta' = 4$.
+\end{minipage}
+\caption{Bounds used in Lemma~\ref{lem:certificate}. Each entry is an elementary inequality between binomial coefficients (Lean: \texttt{rate512UB}, \texttt{fiveRuleLB}, with proofs \texttt{choose\_rate\_512\_le}, \texttt{choose\_ratio\_ge\_fiveRuleLB}). The script checks them numerically against the exact suprema and infima.}
+\label{tab:rates}
+\end{table}
 
-Complementing the $(L, D)$ machinery, \texttt{MinModulusGapSubgroupPacking.lean} establishes three structural tools for multi-direction attacks toward $\frac{3}{2}$: (i)~arbitrary-difference re-anchoring (\texttt{reanchor\_difference}), lifting the $\operatorname{ord} \in \{3, 4, 5\}$ ceilings from $g_{i+1} - g_0$ to \emph{any} pair $g_r - g_s$ (Theorem~\ref{thm:fourthirds}(c)); (ii)~universal local subgroup packing (\texttt{local\_subgroup\_packing\_of\_lt\_two\_pow}: if $|H_I| < 2^{|I|+1}$, then every coset of $H_I$ intersects $\Sigma$ in at most $2^{|I|}$ points, forcing $|H_I|\cdot 2^{m-|I|} \le |G|$, Theorem~\ref{thm:fourthirds}(d)); and (iii)~minimal counterexample restrictions proving that any smallest-cardinality non-elementary-$2$ counterexample to $|G| \ge \frac{3}{2}\cdot 2^{n-1}$ satisfies $|H_I| \ge 2^{|I|+1}$ for every non-elementary-$2$ subset $I$, is generated by any $m-1$ directions up to index $2$, and has no fiber exceeding $2^{|I|}$. $\square$
+\begin{remark}
+The Lean proof is in \path{MinModulusGapElevenEighths.lean} (conservation law, blocks, small orders, cases (a)--(c) of Lemma~\ref{lem:shortpairs}), \path{MinModulusGapFortyFiveThirtySeconds.lean} (case (d)) and \path{MinModulusGapTwentyThreeSixteenths.lean} (Lemmas~\ref{lem:perstate}--\ref{lem:certificate} and the final assembly, \texttt{non\_elem2\_abelian\_\allowbreak twentythree\_sixteenths\_gap}). Some Lean proofs of the special cases are organized differently from the arguments above; the statements are the same. The repository also contains the earlier, weaker constants $\frac98, \frac54, \frac43, \frac{11}{8}, \frac{45}{32}$, which the present proof does not use.
+\end{remark}
 
-\section{Exact $\frac{3}{2}\cdot 2^{n-1}$ Algebraic Ceiling and the $t \le 7$ Infinite Family}
+\section{The $\frac32$ ceiling and the least orders for $n \le 7$}\label{sec:threehalves}
 
 For every $n \ge 2$, define $G_n = \Z/3\Z \times (\Z/2\Z)^{n-2}$ and $g : \operatorname{Fin} n \to G_n$ by $g_0 = (0, 0)$, $g_1 = (1, 0)$, and $g_{j+2} = (0, e_j)$ for $0 \le j < n - 2$ (\texttt{threeHalvesTuple}). Checking the first coordinate modulo $3$ forces $k_1 \equiv 1 \pmod 3$, hence $k_1 \ge 1$; checking each $\Z/2\Z$ coordinate forces $k_{j+2}$ odd, hence $k_{j+2} \ge 1$. If any $i \ge 1$ had $k_i \ge 3$, then $\sum_{i=0}^{n-1} k_i \ge n + 1 > n$, contradiction; thus $k_i = 1$ for all $i \ge 1$ and $k_0 = 1$. This proves Theorem~\ref{thm:threehalves}(a) (\texttt{sharp\_three\_halves\_non\_elem2}): any bound exceeding $\frac{3}{2}\cdot 2^{n-1}$ must rule out large elementary-$2$ subgroups.
 
-On the lower-bound side, our iterated $2$-torsion quotient reduction (\texttt{iterated\_two\_torsion\_reduction}) shows that whenever a valid $n$-tuple has an order-$2$ difference $v = g_i - g_j \neq 0$, deleting $g_i$ and quotienting by $H = \{0, v\}$ produces a valid $(n-1)$-tuple in $G/H$. Iterating until no order-$2$ differences remain produces $1 \le t \le n$, a subgroup $V \le G$ of order $2^{n-t}$, and a valid $t$-tuple $h$ in $G/V$ with no order-$2$ differences.
+For the lower bounds, apply Lemma~\ref{lem:twotorsion}: it gives $1 \le t \le n$, a subgroup $V$ of order $2^{n-t}$ and a valid $t$-tuple in $G/V$ with no difference of order at most $2$. If $t = 1$ then $|G| \ge 2\cdot 2^{n-1}$ unless $G \cong (\Z/2\Z)^{n-1}$ (Section~\ref{sec:proof}). It therefore suffices to show $|G/V| \ge 3\cdot 2^{t-2}$ for $2 \le t \le 7$.
 
-For $t = 2, 3, 4, 5$, elementary structural bounds (\texttt{no\_two\_torsion\_diff\_two\_ge\_three}, \texttt{\_three\_ge\_seven}, \texttt{\_linear\_gap}) already force $|G/V| \ge 3, 7, 14, 24 \ge 3\cdot 2^{t-2}$. At $t = 6$, the linear gap gives $|G/V| \ge 42$, leaving orders $42 \le |G/V| \le 47$ below $48 = 3 \cdot 2^4$. In \texttt{MinModulusGapT6.lean}, we prove from scratch (via coprime primary splitting and order-$4$/order-$9$ classification) that every finite abelian group of order in $[42, 47]$ is isomorphic to either:
+For $t = 2, 3, 4, 5$, Lemma~\ref{lem:smalln} ($|G/V| \ge 2^{t-1} + 2(t-1)$ for $t \ge 4$; Lean: \texttt{no\_two\_torsion\_diff\_\allowbreak two\_ge\_three}, \texttt{\_three\_ge\_seven}, \texttt{\_linear\_gap}, where $t = 3$ gives $7$) already forces $|G/V| \ge 3, 7, 14, 24 \ge 3\cdot 2^{t-2}$. At $t = 6$, the same bound gives $|G/V| \ge 42$, leaving orders $42 \le |G/V| \le 47$ below $48 = 3 \cdot 2^4$. In \texttt{MinModulusGapT6.lean}, we prove (via coprime primary splitting and order-$4$/order-$9$ classification) that every finite abelian group of order in $[42, 47]$ is isomorphic to either:
 \begin{itemize}[nosep]
   \item a cyclic group $\Z/N\Z$ ($42 \le N \le 47$), excluded by our $n = 6$ cyclic bound $N \ge 60$; or
   \item $G_{44} = \Z/2\Z \times \Z/2\Z \times \Z/11\Z$ or $G_{45} = \Z/3\Z \times \Z/3\Z \times \Z/5\Z$.
 \end{itemize}
-Using automorphism symmetry breaking (fixing $g_0 = 0$ and normalizing the first non-trivial coordinate under $\operatorname{Aut}(G_{44})$ and $\operatorname{Aut}(G_{45})$) and a compact inductive refutation tree verified inside the Lean~4 kernel (\texttt{MinModulusGapT6Core.lean}, \texttt{MinModulusGapT6Cert.lean}; $31{,}307$ total nodes across $217$ distinct collision witnesses: $3{,}821 + 4{,}349$ nodes for $G_{44}$ and $23{,}137$ nodes for $G_{45}$), we rule out both $G_{44}$ and $G_{45}$. Multiplying $|G/V| \ge 48$ by $|V| = 2^{n-6}$ yields $|G| \ge 48 \cdot 2^{n-6} = 3 \cdot 2^{n-2}$ for all $1 \le t \le 6$ and all $n \ge 2$, proving Theorem~\ref{thm:threehalves}(b)--(c).
+Using automorphism symmetry breaking (fixing $g_0 = 0$ and normalizing the first non-trivial coordinate under $\operatorname{Aut}(G_{44})$ and $\operatorname{Aut}(G_{45})$) and a compact inductive refutation tree verified inside the Lean~4 kernel (\texttt{MinModulusGapT6Core.lean}, \texttt{MinModulusGapT6Cert.lean}; $31{,}307$ total nodes across $217$ distinct collision witnesses: $3{,}821 + 4{,}349$ nodes for $G_{44}$ and $23{,}137$ nodes for $G_{45}$), we rule out both $G_{44}$ and $G_{45}$. Multiplying $|G/V| \ge 48$ by $|V| = 2^{n-6}$ yields $|G| \ge 48 \cdot 2^{n-6} = 3 \cdot 2^{n-2}$ when $t = 6$.
 
-\section{Upper Bounds and Zero-\texttt{native\_decide} Exact Values ($n \le 7$)}
+For $t = 7$ we argue as follows. Theorem~\ref{thm:main} gives $|G/V| \ge \frac{23}{16}\cdot 64 = 92$. Lemma~\ref{lem:smallorder}, applied after reindexing so that $g_r - g_s$ plays the role of $a$, shows that if $|G/V| < 96$, every difference of the $7$-tuple has order at least $6$. Every abelian group of order $92$--$95$ is isomorphic to one of $\Z/92\Z$, $\Z/2\Z\times\Z/2\Z\times\Z/23\Z$, $\Z/93\Z$, $\Z/94\Z$, $\Z/95\Z$, and each is ruled out by witness certificates checked by the Lean kernel with \texttt{decide +kernel}. The certificates are split into $77$ theorems of at most about $63{,}000$ search nodes each, so each module peaks at $4$--$8.5$\,GB of memory. This gives $96 \le |G/V|$ (\texttt{no\_two\_torsion\_diff\_seven\_ge\_96}), the $t \le 7$ family, and the exact $n = 7$ order $96$.
+This completes Theorem~\ref{thm:threehalves}.
+
+\section{Exact values of $N_{\min}(n)$ for $n \le 7$}\label{sec:exact}
 
 For upper bounds (\texttt{MinModulusGapUpper.lean}), we define the binary carry-weight invariant
 \[
 w_n(S) = 2\lfloor S/2^n \rfloor + \pop(S \bmod 2^n),
 \]
-prove that $w_n$ is subadditive ($w_n(a + b) \le w_n(a) + w_n(b)$) with $w_n(2^i) = 1$ for $i < n$, and deduce $w_n(\sum k_i 2^i) \le \sum k_i = n$. For any modulus $N = 2^n - 2^c$ with $2^c \le n$ and $n \cdot 2^{n-1} < 2^{n-c} N$, any positive multiple $S = (2^n - 1) + qN$ ($1 \le q < 2^{n-c}$) satisfies $w_n(S) = 2q + n - \pop(q) > n$, while negative multiples fail $S \ge n$. Instantiating $c = 1$ ($n = 3$), $c = 2$ ($n \ge 4$), and $c = 3$ ($n \ge 8$) proves Theorem~\ref{thm:exact}(a).
+prove that $w_n$ is subadditive ($w_n(a + b) \le w_n(a) + w_n(b)$) with $w_n(2^i) = 1$ for $i < n$, and deduce $w_n(\sum k_i 2^i) \le \sum k_i = n$. For any modulus $N = 2^n - 2^c$ with $2^c \le n$ and $n \cdot 2^{n-1} < 2^{n-c} N$, any positive multiple $S = (2^n - 1) + qN$ ($1 \le q < 2^{n-c}$) satisfies $w_n(S) = 2q + n - \pop(q) > n$, while negative multiples fail $S \ge n$. Instantiating $c = 1$ ($n = 3$), $c = 2$ ($n \ge 4$), and $c = 3$ ($n \ge 8$) proves the upper bounds of Theorem~\ref{thm:exact}.
 
-For exact cyclic lower bounds, $n = 3$ ($N \ge 6$) and $n = 4$ ($N \ge 12$) follow conceptually from our iterated $2$-torsion reduction (\texttt{cyclic\_min\_modulus\_three}, \texttt{cyclic\_min\_modulus\_four}). For $n = 5$ ($N \ge 28$) and $n = 6$ ($N \ge 60$), we use translation invariance ($a_0 = 0$), unit-scaling symmetry reduction ($a_1 \mid N$), and pure-kernel refutation certificates (\texttt{MinModulusGapN5.lean}, \texttt{MinModulusGapN6Core.lean}, \texttt{MinModulusGapN6CertA/B/C.lean}) verified by \texttt{decide +kernel} with zero \texttt{native\_decide}. Combining these lower and upper bounds yields exact \texttt{IsLeast} equalities $N_{\min}(3) = 6$, $N_{\min}(4) = 12$, $N_{\min}(5) = 28$, and $N_{\min}(6) = 60$ (Theorem~\ref{thm:exact}(b)).
+For exact cyclic lower bounds, $n = 3$ ($N \ge 6$) and $n = 4$ ($N \ge 12$) follow from Lemma~\ref{lem:twotorsion} (\texttt{cyclic\_min\_modulus\_three}, \texttt{cyclic\_min\_modulus\_four}). For $n = 5$ ($N \ge 28$) and $n = 6$ ($N \ge 60$), we use translation invariance ($a_0 = 0$), unit-scaling symmetry reduction ($a_1 \mid N$), and pure-kernel refutation certificates (\texttt{MinModulusGapN5.lean}, \texttt{MinModulusGapN6Core.lean}, \texttt{MinModulusGapN6CertA/B/C.lean}) verified by \texttt{decide +kernel} with zero \texttt{native\_decide}. Combining these lower and upper bounds yields exact \texttt{IsLeast} equalities $N_{\min}(3) = 6$, $N_{\min}(4) = 12$, $N_{\min}(5) = 28$, and $N_{\min}(6) = 60$.
 
-\subsection{The case $t = 7$ and the exact order $96$}
-For $t = 7$, Theorem~\ref{thm:fourthirds} gives $|G| \ge \frac{23}{16}\cdot 64 = 92$. The order-$3$, $4$ and $5$ difference theorems show that if $|G| < 96$, every difference $g_r - g_s$ has order at least $6$. Every abelian group of order $92$--$95$ is isomorphic to one of $\Z/92\Z$, $\Z/2\Z\times\Z/2\Z\times\Z/23\Z$, $\Z/93\Z$, $\Z/94\Z$, $\Z/95\Z$, and each is ruled out by witness certificates checked by the Lean kernel with \texttt{decide +kernel}. The certificates are split into $77$ theorems of at most about $63{,}000$ search nodes each, so each module peaks at $4$--$8.5$\,GB of memory. This gives $96 \le |G|$ (\texttt{no\_two\_torsion\_diff\_seven\_ge\_96}), the $t \le 7$ family, and the exact $n = 7$ order $96$.
-
-\subsection{From $\frac{45}{32}$ to $\frac{23}{16}$}
-Per-state Bollob\'as conditioning together with a universal No-Swap lemma closes the final $1/32$ that the single-direction $(L, D)$ argument leaves for $k \in \{1, 2, 3\}$ $(2,2)$ pairs in $B(0,0)$, which yields $\frac{23}{16}$. An exact rational LP shows that single-direction $2\times 2$ Bollob\'as blocks cannot exceed $\frac{189}{128} < \frac{3}{2}$ even after eliminating all $(3,3)$ pairs. Natural next milestones are $\frac{93}{64}$ and $\frac{47}{32}$.
-
-\subsection{The cyclic case $n = 7$: $N_{\min}(7) = 124$}
+\paragraph{The case $n = 7$.}
 The non-elementary-$2$ bound gives $N \ge 96$ for every valid $7$-subset of $\Z/N\Z$. For $96 \le N \le 123$, we normalize a hypothetical valid set by an affine map $x \mapsto u(x - p)$ with $u$ a unit, and then sort it. If some difference is a unit, the set starts $0, 1, c$, where the third point $c$ is minimal over all affine maps that send two of its points to $0$ and $1$. Otherwise it starts $0, g$, where $g > 1$ is the least value of $\gcd(\text{difference}, N)$; this case uses the fact that every residue is a unit multiple of its $\gcd$ with $N$. A sorted depth-first search with bitset sumsets then prunes by hereditary invalidity, the canonical third point, and the minimal $\gcd$. Its soundness (\texttt{not\_isValidMod\_of\_checks}) is proved in Lean, and the $28$ searches (about $1.6\times 10^7$ nodes in $926$ theorems) are evaluated by the kernel with \texttt{decide +kernel}. Together with the construction at $2^7 - 4 = 124$, this gives \texttt{exact\_min\_modulus\_seven}.
 
-\subsection{Cyclic folding and the A-type conjecture}\label{sec:typeA}
-Call a valid set \emph{B-type} if two of its elements differ by $N/2$, and \emph{A-type} otherwise. Sitjar~\cite{sitjar2026} already uses this split: an antipodal pair reduces a valid set to a smaller one. We give a kernel-checked form of that reduction. Quotienting by the order-$2$ subgroup $\{0, N/2\}$ maps a valid $(n+1)$-subset of $\Z/N\Z$ of B-type to a valid $n$-subset of $\Z/(N/2)\Z$ (\texttt{cyclic\_fold}). Hence B-type sets have $N \ge 2N_{\min}(n)$, and $N_{\min}(7) = 124$ gives $N \ge 248$ for B-type $8$-sets (\texttt{eight\_half\_turn\_ge}). For A-type sets we propose:
+\section{Antipodal pairs and Theorem~\ref{thm:typeA}}\label{sec:typeA}
 
-\begin{conjecture}[A-type conjecture]
-If $n \ge 3$ and $A \subseteq \Z/N\Z$ is a valid $n$-subset with no two elements differing by $N/2$, then $N \ge 2^n - 2$ for even $n$ and $N \ge 2^n - 1$ for odd $n$. Both bounds are attained.
+Call two elements of $\Z/N\Z$ (with $N$ even) \emph{antipodal} if they differ by $N/2$. The following elementary lemma is the simplest case of the halving arguments used by Fonollosa's group, and Sitjar~\cite{sitjar2026} uses it as well.
+
+\begin{lemma}[Fold; \texttt{fold\_proj}, \texttt{cyclic\_fold}]\label{lem:fold}
+Let $N = 2K$, and let $A \subseteq \Z/N\Z$ be a valid $(n+1)$-set containing an antipodal pair $a, b = a + K$. Then the image of $A$ in $\Z/K\Z$ is a valid $n$-subset of $\Z/K\Z$.
+\end{lemma}
+
+\begin{proof}
+A valid set contains at most one antipodal pair: if $c, c + K \in A$ with $c \ne a, b$, then replacing $a + K$ and $c + K$ by a second copy of $a$ and of $c$ keeps the size and the sum. So the image of $A$ has $n$ elements. A competing size-$n$ multiset in $\Z/K\Z$ lifts to a multiset on $A \setminus \{a\}$, whose sum in $\Z/N\Z$ is $\Sigma(A \setminus \{a\})$ or $\Sigma(A \setminus \{a\}) + K$. Adding one copy of $a$ in the first case, or of $b$ in the second, gives a size-$(n+1)$ multiset with sum $\Sigma A$, which must be $A$. In the first case the lift is $A \setminus \{a\}$, so the competitor is trivial. In the second case the lift would have to be $A \setminus \{b\}$, which contains $a$, a contradiction.
+\end{proof}
+
+Hence a valid $n$-set with an antipodal pair has $N \ge 2N_{\min}(n-1)$, and $N_{\min}(7) = 124$ gives $N \ge 248$ for $8$-sets with an antipodal pair (\texttt{eight\_half\_turn\_ge}). For sets without antipodal pairs, Fonollosa (unpublished notes, October 2026) conjectured the bound of Theorem~\ref{thm:typeA} for all $n$; we reached the same conjecture independently.
+
+\begin{conjecture}[Fonollosa]\label{conj:typeA}
+If $n \ge 3$ and $A \subseteq \Z/N\Z$ is a valid $n$-set without antipodal pairs, then $N \ge 2^n - 2$ for even $n$ and $N \ge 2^n - 1$ for odd $n$.
 \end{conjecture}
 
-The bound exceeds $2^n - 2^{\lfloor \log_2 n \rfloor}$, so every extremal set for Conjecture~1 is B-type. For odd $N$ the A-type condition holds automatically. In that case the bound $2^n - 1$ is the cyclic case of the odd-order conjecture $|G| \ge 2^n - 1$ of~\cite{leaning2026}. The conjecture above extends it to even $N$ without an antipodal pair. The value is attained by $\{2^k - 1\}$ modulo $2^n - 1$ for odd $n$, and by $\{0, 1\} \cup \{2^{n-1} - 2^j : 1 \le j \le n-2\}$ modulo $2^n - 2$ for even $n$; we checked both families by computer for $3 \le n \le 11$. We prove the lower bound in Lean for $n = 3, \dots, 7$ (values $7, 14, 31, 62, 127$; \texttt{typeA\_three}--\texttt{typeA\_seven}) with kernel-checked half-turn-free searches. For $n = 8$, an exhaustive C search, which is not a proof, finds the minimum at $254$. Independent exhaustive searches~\cite{sitjar2026,nadeaujonny2026,leaning2026} report $N_{\min}(8) = 248$, and \cite{sitjar2026} also reports $N_{\min}(9) = 504$. A Lean development of $N_{\min}(8) = 248$ that relies on \texttt{native\_decide} appears in~\cite{hrfueinade2026}.
+For odd $N$ there are no antipodal pairs, and the bound $N \ge 2^n - 1$ is the cyclic case of the odd-order conjecture of~\cite{leaning2026}; Fonollosa calls it G2. Both bounds are attained: by $\{2^k - 1\}$ modulo $2^n - 1$, and for even $n$ by Fonollosa's reflected family $R_n$ modulo $2^n - 2$. His group proved in Lean that $R_n$ is valid modulo $2^n - 2$ exactly when $n$ is even (\texttt{reflectedTupleE\_valid\_of\_even}, \texttt{reflectedTuple\_not\_valid\_of\_odd}~\cite{fonollosarepo}). In our notation the extremal set is $\{0, 1\} \cup \{2^{n-1} - 2^j : 1 \le j \le n-2\}$, which we checked to coincide with $R_n$ for $n = 4, 6, 8$.
 
-\section{Reduction of Conjecture~1 to the A-Type Conjecture and Rigidity}\label{sec:reduction}
+\begin{proof}[Proof of Theorem~\ref{thm:typeA}]
+For each $n = 3, \dots, 7$ and each $N$ below the threshold, a kernel-checked search over normalized candidates without antipodal pairs finds no valid set (\texttt{typeA\_three}--\texttt{typeA\_seven}). The search uses the same pruning as for $N_{\min}(7)$.
+\end{proof}
 
-\paragraph{Folding is reduction modulo $N/2$.}
-Let $N = 2K$ and let $A \subseteq \Z/N\Z$ be a valid $(n+1)$-set containing a half-turn pair $a, b = a + K$. Then the image of $A$ under $\Z/N\Z \to \Z/K\Z$ is a valid $n$-subset of $\Z/K\Z$ (\texttt{fold\_proj}). Indeed, a competing size-$n$ multiset in $\Z/K\Z$ lifts to $A \setminus \{a\}$ (with $a$ and $b$ identified) and has sum $\Sigma(A \setminus \{a\})$ or $\Sigma(A\setminus\{a\}) + K$ in $\Z/N\Z$. Adding one copy of $b$ in the first case, or of $a$ in the second, gives a size-$(n+1)$ multiset with sum $\Sigma A$, so validity of $A$ forces the lift to be trivial. Unlike the earlier \texttt{cyclic\_fold}, which only produced an isomorphic copy, this identifies the folded set concretely, and so connects folding with the lifting theorems of \texttt{MinModulusGapMersenneLift.lean}.
+For $n = 8$ an exhaustive C search, which is not a formal proof, finds the minimum $254$ for sets without antipodal pairs.
+
+\section{A reduction of Conjecture~1}\label{sec:reduction}
+
+Fonollosa's group has proved in Lean that Conjecture~1 follows from G2 together with two statements relating valid sets modulo $2M$ to valid sets modulo $M$~\cite{fonollosarepo,prove2me}. We formalized a reduction along the same lines independently. We record it because our hypotheses are phrased differently: we use the weak form of Conjecture~\ref{conj:typeA} plus uniqueness of its extremal sets.
+
+\begin{theorem}[\texttt{conjecture\_of\_typeA\_and\_rigidity}]\label{thm:reduction}
+Assume (i) the weak A-type bound: every valid $s$-subset of $\Z/M\Z$ without antipodal pairs satisfies $2^s \le M + 2$; (ii) Mersenne rigidity: for $s \ge 5$, every valid $s$-subset of $\Z/(2^s - 1)\Z$ is an affine image $x \mapsto ux + t$ ($u$ a unit) of $\{1, 2, 4, \dots, 2^{s-1}\}$; (iii) even rigidity: for $m \ge 5$, every valid $(m+1)$-subset of $\Z/2(2^m - 1)\Z$ without antipodal pairs is an affine image of $\{0, 1\} \cup \{2^m - 2^i : 1 \le i \le m - 1\}$. Then Conjecture~1 holds for every $n$. Under (i) alone, Conjecture~1 can fail only at $N = 2^n - 2^{\lfloor \log_2 n \rfloor + 1}$ with $n$ not a power of two.
+\end{theorem}
 
 \paragraph{Descent and the critical modulus.}
-Folding until no half-turn pair remains writes $N = 2^k M$ and $n = s + k$, together with a valid half-turn-free $s$-subset of $\Z/M\Z$ (\texttt{descent}). Under the weak A-type conjecture $2^s \le M + 2$, there are three cases: $M \ge 2^s$, which gives $N \ge 2^n$; $M = 2^s - 1$, which gives $N = 2^n - 2^k$; and $M = 2^s - 2$, which gives $N = 2^n - 2^{k+1}$. Hence every valid $n$-set satisfies Conjecture~1 or has $N = 2^n - 2^j$ with $2^j > n$ (\texttt{reduction}). A strong induction on $n$ that folds once and applies the induction hypothesis gives $N \ge 2^n - 2^{\lfloor \log_2 (n-1)\rfloor + 1}$. Together with the previous constraint, this pins $j = \lfloor \log_2 n \rfloor + 1$. This value is possible only when $\lfloor \log_2(n-1) \rfloor = \lfloor \log_2 n \rfloor$, that is, when $n$ is not a power of two (\texttt{conjecture\_of\_typeA\_and\_critical}).
+Folding until no antipodal pair remains writes $N = 2^k M$ and $n = s + k$, together with a valid antipodal-pair-free $s$-subset of $\Z/M\Z$ (\texttt{descent}). Under the weak A-type conjecture $2^s \le M + 2$, there are three cases: $M \ge 2^s$, which gives $N \ge 2^n$; $M = 2^s - 1$, which gives $N = 2^n - 2^k$; and $M = 2^s - 2$, which gives $N = 2^n - 2^{k+1}$. Hence every valid $n$-set satisfies Conjecture~1 or has $N = 2^n - 2^j$ with $2^j > n$ (\texttt{reduction}). A strong induction on $n$ that folds once and applies the induction hypothesis gives $N \ge 2^n - 2^{\lfloor \log_2 (n-1)\rfloor + 1}$. Together with the previous constraint, this pins $j = \lfloor \log_2 n \rfloor + 1$. This value is possible only when $\lfloor \log_2(n-1) \rfloor = \lfloor \log_2 n \rfloor$, that is, when $n$ is not a power of two (\texttt{conjecture\_of\_typeA\_and\_critical}).
 
 \paragraph{Rigidity closes the critical case.}
-Let $L = \lfloor \log_2 n \rfloor$ and $N = 2^n - 2^{L+1} = 2^{L+1}(2^{s} - 1)$ with $s = n - L - 1$. If Mersenne rigidity holds at size $s$ and even rigidity at size $s + 1$, then every valid $(s+k)$-subset of $\Z/2^k(2^s - 1)\Z$ is a $k$-fold iterated valid lift of the binary set (\texttt{chain}). The only exception would be a half-turn-free set at $k = 1$. Even rigidity identifies such a set with the even construction, which has no valid lift (\texttt{even\_construction\_affine\_no\_lift}). Finally, the binary set has no $k$-step valid lift once $s + k < 2^k$ (\texttt{mersenne\_no\_overfold}). Here $k = L + 1$ and $s + k = n < 2^{L+1}$. For $n \le 8$ the exact values $N_{\min}(n)$ already exclude the critical modulus. This proves Theorem~\ref{thm:reduction} (\texttt{conjecture\_of\_typeA\_and\_rigidity}).
+Let $L = \lfloor \log_2 n \rfloor$ and $N = 2^n - 2^{L+1} = 2^{L+1}(2^{s} - 1)$ with $s = n - L - 1$. If Mersenne rigidity holds at size $s$ and even rigidity at size $s + 1$, then every valid $(s+k)$-subset of $\Z/2^k(2^s - 1)\Z$ is a $k$-fold iterated valid lift of the binary set (\texttt{chain}). The only exception would be a antipodal-pair-free set at $k = 1$. Even rigidity identifies such a set with the even construction, which has no valid lift (\texttt{even\_construction\_affine\_no\_lift}). Finally, the binary set has no $k$-step valid lift once $s + k < 2^k$ (\texttt{mersenne\_no\_overfold}). Here $k = L + 1$ and $s + k = n < 2^{L+1}$. For $n \le 8$ the exact values $N_{\min}(n)$ already exclude the critical modulus. This proves Theorem~\ref{thm:reduction} (\texttt{conjecture\_of\_typeA\_and\_rigidity}).
 
 \paragraph{Evidence for rigidity.}
-Exhaustive searches (C programs, not kernel-checked) find exactly one affine class of valid $s$-sets modulo $2^s - 1$ for $s = 5, \dots, 9$. Modulo $2^s - 2$ they find exactly one half-turn-free class for $s = 4, 6, 8$ and none for $s = 5, 7, 9$. Mersenne rigidity fails at $s = 4$: the set $\{0, 1, 3, 10\}$ is valid modulo $15$ and is not binary. It is the $m = 2$ member of the two-chain family below, since $5(2^2 - 1) = 2^4 - 1$.
+Exhaustive searches (C programs, not kernel-checked) find exactly one affine class of valid $s$-sets modulo $2^s - 1$ for $s = 5, \dots, 9$. Modulo $2^s - 2$ they find exactly one antipodal-pair-free class for $s = 4, 6, 8$ and none for $s = 5, 7, 9$. Mersenne rigidity fails at $s = 4$: the set $\{0, 1, 3, 10\}$ is valid modulo $15$ and is not binary. It is the $m = 2$ member of the two-chain family below, since $5(2^2 - 1) = 2^4 - 1$.
+\section{Odd moduli above $2^n - 1$: data, two chains and doubling progressions}\label{sec:gap}
 
-\section{Above the Mersenne Modulus: Gap, Two Chains, and Doubling Progressions}\label{sec:gap}
-
-This section collects structural results and computer evidence aimed at the A-type and rigidity hypotheses of Theorem~\ref{thm:reduction}. Theorem~\ref{thm:twochain} is kernel-checked. Lemma~\ref{lem:singlegp} is proved by hand. Everything else is computational evidence.
+This section collects structural results and computer evidence aimed at the hypotheses of Theorem~\ref{thm:reduction}. Here $s$ denotes the size of the set. Theorem~\ref{thm:twochain} is kernel-checked. Lemma~\ref{lem:singlegp} is proved by hand. Everything else is computational evidence.
 
 \subsection{The odd gap}
-For odd moduli the A-type condition is automatic. Exhaustive searches over canonical representatives (translation and unit scaling) give the following (\texttt{casea\_w9.c}, \texttt{casea\_w11.c}).
+For odd moduli the condition of having no antipodal pair is automatic. Exhaustive searches over canonical representatives (translation and unit scaling) give the following (\texttt{casea\_w9.c}, \texttt{casea\_w11.c}).
 
 \begin{center}
 \begin{tabular}{@{}ccccc@{}}
@@ -318,7 +507,12 @@ In every case the first odd modulus after the gap is $5(2^{s-2} - 1)$, and for $
 For $s \ge 5$, a valid $s$-subset of $\Z/M\Z$ with $M$ odd has either $M = 2^s - 1$, or $M \ge 5(2^{s-2} - 1)$. Equality in the second case holds only for affine images of the two-chain set.
 \end{conjecture}
 
-\subsection{The two-chain family (Theorem~\ref{thm:twochain})}
+\subsection{The two-chain family}
+
+\begin{theorem}[\texttt{chainSet\_valid}]\label{thm:twochain}
+For every $m \ge 2$, the $(m+2)$-set $\{2, 4\} \cup \{5\cdot 2^k : 0 \le k \le m - 1\}$ is valid modulo $5(2^m - 1)$. Equivalently, $\{0, 1, 3\} \cup \{-5(2^k - 1) : 1 \le k \le s - 3\}$ is valid modulo $5(2^{s-2} - 1)$, where $s = m + 2$.
+\end{theorem}
+
 Let $m \ge 2$, $M = 5(2^m - 1)$ and $A' = \{2, 4\} \cup \{5\cdot 2^k : 0 \le k < m\}$. The affine map $x \mapsto 5 - x$ sends the two-chain set onto $A'$, and $\Sigma A' \equiv 6 \pmod M$.
 
 \begin{lemma}[Cyclic binary weight; \texttt{merge}, \texttt{zero\_case}, \texttt{pos\_case}]
@@ -380,10 +574,10 @@ There is $c > 0$ such that for $s \ge 7$, every valid $s$-subset of $\Z/M\Z$ wit
 For an anchor $b \in A$ put $D_b = (A - b)\setminus\{0\}$. Its $2^{s-1}$ subset sums $\Sigma(D_b)$ are pairwise distinct, which is the classical $2^{s-1}$ bound. Let $U_b = \Sigma(D_b) \cup \bigcup_{x \in D_b} (\Sigma(D_b) - x)$ be the set of subset sums with at most one element subtracted.
 
 \begin{conjecture}[U-bound]\label{conj:ubound}
-For $s \ge 5$, every valid half-turn-free $s$-set and every anchor satisfy $|U_b| \ge 2^s - 2$. Moreover $|U_b| \ge 2^s - 1$ unless the difference group $\langle A - A\rangle$ has order $2^s - 2$ and $A$ is the even construction there. (The condition on $\langle A - A\rangle$ is needed: $2\cdot\{0, 1, 16, 24, 28, 30\} = \{0, 2, 32, 48, 56, 60\}$ is valid and half-turn-free modulo $124$, with $|U_b| = 62$ for every anchor.)
+For $s \ge 5$, every valid without antipodal pairs $s$-set and every anchor satisfy $|U_b| \ge 2^s - 2$. Moreover $|U_b| \ge 2^s - 1$ unless the difference group $\langle A - A\rangle$ has order $2^s - 2$ and $A$ is the even construction there. (The condition on $\langle A - A\rangle$ is needed: $2\cdot\{0, 1, 16, 24, 28, 30\} = \{0, 2, 32, 48, 56, 60\}$ is valid and without antipodal pairs modulo $124$, with $|U_b| = 62$ for every anchor.)
 \end{conjecture}
 
-Since $U_b \subseteq \Z/M\Z$, this implies the weak A-type conjecture, and in odd moduli the bound $M \ge 2^s - 1$. It holds for every canonical class tested ($s = 5, 6, 7$, all anchors). The minimum is $2^s - 1$ at $M = 2^s - 1$ and $M = 2^s$, and $62$ at the even construction for $s = 6$. Away from these it is at least $2^s$. Two natural inductions fail on the data. Removing one element does not double $|U_b|$, because subsets of a valid set sit far above their own extremal modulus. For a split $D_b = D_1 \sqcup D_2$, the sumset $U(D_1) + \Sigma(D_2)$ retains only $65$--$71\%$ of the product size in the worst split. The collisions are exactly the allowed coincidences, so a working induction must count them.
+Since $U_b \subseteq \Z/M\Z$, this implies the weak A-type bound of Theorem~\ref{thm:reduction}, and in odd moduli the bound $M \ge 2^s - 1$. It holds for every canonical class tested ($s = 5, 6, 7$, all anchors). The minimum is $2^s - 1$ at $M = 2^s - 1$ and $M = 2^s$, and $62$ at the even construction for $s = 6$. Away from these it is at least $2^s$. Two natural inductions fail on the data. Removing one element does not double $|U_b|$, because subsets of a valid set sit far above their own extremal modulus. For a split $D_b = D_1 \sqcup D_2$, the sumset $U(D_1) + \Sigma(D_2)$ retains only $65$--$71\%$ of the product size in the worst split. The collisions are exactly the allowed coincidences, so a working induction must count them.
 
 \paragraph{Odd non-cyclic groups.}
 Exhaustive searches in odd non-cyclic abelian groups find no valid $n$-tuple below $2^n - 1$: none in $\Z_3^2$ ($n = 4$); none in $\Z_5^2$, $\Z_3\times\Z_9$ or $\Z_3^3$ ($n = 5$); none in $\Z_3\times\Z_{15}$, $\Z_7^2$, $\Z_3\times\Z_{21}$ or $\Z_5\times\Z_{15}$ ($n = 6$). By comparison, $\Z/63$ and $\Z/75$ do carry valid $6$-sets. In $\Z_3\times\Z_3\times\Z_9$ (order $81$) valid $6$-tuples exist, and $\min |U_b| = 71$ over a sample of $3000$ of them. This suggests that the odd-order conjecture $|G| \ge 2^n - 1$~\cite{leaning2026} has cyclic groups as its extremal case, so methods valid in all odd-order groups (Fourier analysis, Kneser- and Pl\"unnecke-type sumset bounds) are not ruled out.
@@ -392,47 +586,67 @@ Exhaustive searches in odd non-cyclic abelian groups find no valid $n$-tuple bel
 (i) One-variable generating functions cannot detect validity: $\{1, 2, 4, 8\}$ and $\{1, 2, 4, 7\}$ modulo $15$ have the same subset-sum distribution up to translation, but only the first is valid. The size of a multiset must be tracked as well. (ii) With $F_A(y, x) = \prod_{a}(1 + y x^a)$ and $H_A(y, x) = \prod_a (1 - y x^a)^{-1}$ in $\Z[\Z/M][[y]]$, one has $H_A(y, x) = F_A(y, x)\, H_A(y^2, x^2)$. Iterating this writes each multiplicity in binary. Validity then says that the only solution of $\sum_j 2^j |S_j| = s$, $\sum_j 2^j \Sigma S_j \equiv \Sigma A$ with $S_j \subseteq A$ is $S_0 = A$, $S_j = \emptyset$ ($j \ge 1$). This keeps doubling, multiplicity and size together, matching the doubling-progression structure above.
 
 
-\section{High-Multiplicity Packing, Fourier Reduction, and Barriers Past $\frac{45}{32}$}
 
-To explore routes beyond the single-direction $(L, D)$ ceiling $\frac{45}{32} = 1.40625$ (tight for $k \in \{1, 2, 3\}$ $(2,2)$ pairs in $B(0,0)$) toward $\frac{23}{16}$, $\frac{3}{2}$, or $2$, we formalize in \texttt{MinModulusGapHighMult.lean} the high-multiplicity disjointness theorem (\texttt{highMult\_disjoint\_upperLayer}): for every threshold $r$, the upper layer $P_{\ge r} = \{\Phi(S) : |S| \ge r\}$ and the high-multiplicity sumset
-\[
-M_r = \Bigl\{\sum_{j=0}^{m-1} k_j a_j : \sum_{j=0}^{m-1} k_j \le r + 1,\; \exists j,\, k_j \ge 2\Bigr\}
-\]
-are strictly disjoint, giving $|P_{\ge r}| + |M_r| \le |G|$. Applying Cauchy--Schwarz and Parseval's identity to the convolution $\mu * \mathbf{1}_{P_{< r}}$ supported inside $A_2 + P_{< r} \subseteq M_r$ (\texttt{card\_doubleDiffs\_add\_ge\_of\_fourier\_bound}) yields Theorem~\ref{thm:fourier} for all $m \ge 1$.
+\section{Other formalized results and open problems}\label{sec:other}
 
-\paragraph{Remaining structural barriers.}
-While Lemma~\ref{lem:multistep}, the $(L, D)$ conservation law, and universal $2\times 2$ Bollob\'as blocks pushed single-direction bounds past $1.4$ to $\frac{45}{32}\cdot 2^{n-1}$, four black-box obstructions remain relevant when seeking multi-direction proofs toward $\frac{23}{16}$, $\frac{3}{2}\cdot 2^{n-1}$, or $2^n - O(1)$ (archived in \texttt{RESEARCH\_NOTES.md} and \texttt{experiments/}):
-\begin{enumerate}[nosep]
-  \item \textbf{Single-direction $(L, D)$ tightness ($\frac{45}{32}$)}: for $k \in \{1, 2, 3\}$ $(2,2)$ pairs in $B(0,0)$, the $5$-block LP admits the exact primal $c(0,0) = \frac{11}{32}$, $c(0,2) = c(2,0) = \frac{1}{4}$ ($\sum L = \sum \Delta = \frac{13}{16}$); reaching $\frac{23}{16}$ or $\frac{3}{2}$ requires multi-direction $(L, D)$ coupling.
-  \item \textbf{Non-elementary-$2$ involution overlap barrier}: in $\Z/34\Z$, the valid $5$-tuple $(0, 1, 4, 6, 16)$ has $|P \cap (P + 17)| = 10 > 8 = 2^{m-1}$, refuting naive order-$2$ subgroup packing without the local-size hypothesis $|H_I| < 2^{|I|+1}$.
-  \item \textbf{Generic sumset and non-commutative DAG barriers}: $a_j = 2^j$ in $\Z/p\Z$ ($p > 2^{m+2}$) blocks generic Kneser/Cauchy--Davenport bounds on $Q_k + P_{\le m/2 + 1 - 2k}$, and non-commutative level-drop DAGs allow $|E| = \binom{m-1}{\lfloor(m-1)/2\rfloor}$.
-  \item \textbf{Pure dissociated-set Fourier barrier}: for the non-valid dissociated set $a_j = 2^j$ in $\Z/(2^m+1)\Z$, $\eta = 1 - \Theta(1/\sqrt{m}) \to 1$, whereas valid Fonollosa sets remain flat at $\eta \approx 0.24$ to $0.31$.
-\end{enumerate}
+The repository contains a few further results that the main proofs do not need.
+\begin{itemize}[nosep]
+  \item \emph{Small-order differences} (\texttt{MinModulusGapSubgroupPacking.lean}). If some difference $g_r - g_s$ has order $3$ or $4$ then $|G| \ge \frac32 2^{n-1}$, and if it has order $5$ then $|G| \ge \frac{15}{8}2^{n-1}$; this is Lemma~\ref{lem:smallorder} after reindexing. If $I \subseteq [m]$ and $H_I = \langle a_j : j \in I\rangle$ has $|H_I| < 2^{|I|+1}$, then $|H_I|\cdot 2^{m - |I|} \le |G|$.
+  \item \emph{A Fourier criterion} (\texttt{fourier\_anticorrelation\_exact\_gap}). Let $r = \lfloor (m+1)/2 \rfloor$, $\mu = \sum_j \delta_{2a_j}$ and $P_{<r} = \{\Phi(S) : |S| < r\}$. If $\sum_{\psi \ne 0}|\widehat\mu(\psi)|^2|\widehat{P_{<r}}(\psi)|^2 \le \eta m^2 \sum_{\psi \ne 0}|\widehat{P_{<r}}(\psi)|^2$, then $|G| \ge \frac12\bigl(1 + \sqrt{m/((m+1)\eta)}\bigr)2^m$. Numerically $\eta \approx 0.24$--$0.31$ for Fonollosa's sets, while $\eta \le \frac14$ would already give $\frac32$.
+  \item The weaker constants $\frac98, \frac54, \frac43, \frac{11}{8}, \frac{45}{32}$ obtained on the way to Theorem~\ref{thm:main}.
+\end{itemize}
 
-\section{Open Conjectures}
+\paragraph{Open problems.}
+The natural next target is the ceiling of Theorem~\ref{thm:threehalves}.
 
-Our kernel-verified results and empirical probes isolate, besides the A-type, rigidity, odd-stability and U-bound conjectures of Sections~\ref{sec:typeA}--\ref{sec:gap}, two sharp open conjectures above Theorem~\ref{thm:fourthirds}:
-
-\begin{conjecture}[Exact $\frac{3}{2}\cdot 2^{n-1}$ Minimum Order for Non-Elementary-2 Groups]\label{conj:threehalves}
-For every $n \ge 2$, the exact minimum order of a non-elementary-2 finite abelian group carrying a valid $n$-tuple is $3 \cdot 2^{n-2} = \frac{3}{2}\cdot 2^{n-1}$ (attained by $\Z/3\Z \times (\Z/2\Z)^{n-2}$).
+\begin{conjecture}\label{conj:threehalves}
+Every finite abelian group other than $(\Z/2\Z)^{n-1}$ that carries a valid $n$-tuple has $|G| \ge \frac32\cdot 2^{n-1}$.
 \end{conjecture}
 
-Theorem~\ref{thm:fourthirds} establishes $|G| \ge \frac{23}{16}\cdot 2^{n-1}$ unconditionally (and $\ge \frac{3}{2}\cdot 2^{n-1}$ whenever any pair $g_r - g_s$ has order $3$, $4$, or $5$), while Theorem~\ref{thm:threehalves} verifies Conjecture~\ref{conj:threehalves} for all $2 \le n \le 7$ and all $n \ge 2$ with $2$-torsion quotient length $1 \le t \le 7$.
+By Theorem~\ref{thm:threehalves} this holds for $n \le 7$. In the proof of Theorem~\ref{thm:main}, the single-direction argument is close to its limit: an exact linear program over the $2 \times 2$ blocks of one direction cannot exceed $\frac{189}{128} < \frac32$. Reaching $\frac32$ therefore needs information that couples several directions. For cyclic groups the conjectured constant is $2$. The A-type conjecture (Conjecture~\ref{conj:typeA}) and its odd case G2 remain the main open problems; in the reduction of Section~\ref{sec:reduction} they are the missing inputs.
 
-\begin{conjecture}[Strong Fourier Anti-Correlation for Cyclic Valid Tuples]\label{conj:fourier}
-For valid cyclic $n$-tuples $A \subseteq \Z/N\Z$ ($n \ge 3$), the weighted Fourier energy ratio of Theorem~\ref{thm:fourier} satisfies $\eta \le \eta_0$ for an absolute constant $\eta_0 < \frac{4}{9}$ (empirical Fonollosa values lie in $[0.24, 0.31]$).
-\end{conjecture}
+\section{Formalization and reproducibility}\label{sec:formal}
 
-By Theorem~\ref{thm:fourier}, any proof of $\eta \le \frac{1}{4}$ for cyclic valid tuples would immediately yield $|G| \ge \frac{3}{2}\cdot 2^{n-1}$ (and $\eta < \frac{1}{4}$ would surpass the general-abelian ceiling $\frac{3}{2}\cdot 2^{n-1}$ for cyclic groups).
+All proofs are formalized in Lean~4 (\texttt{leanprover/lean4:v4.37.0-rc1}, Mathlib commit \texttt{8ec7bd8e5f837ab7e335374928e18341c4e9f385}) in 68 library targets of~\cite{repo2026}. The statement of Conjecture~1 follows the formalization in Google DeepMind's \emph{Formal Conjectures}~\cite{formalconjectures}. Running \texttt{lake build} and \texttt{lake env lean CheckAxioms.lean}, which GitHub Actions also runs, confirms that the 258 audited declarations depend only on \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. They contain no \texttt{sorryAx} and no \texttt{Lean.ofReduceBool}, so \texttt{native\_decide} is never used. The finite searches are evaluated by the kernel with \texttt{decide +kernel}. The largest modules (the order-$92$--$95$ certificates for Theorem~\ref{thm:threehalves}) need $4$--$8.5$\,GB of memory each. The C programs and scripts behind Section~\ref{sec:gap} are in \texttt{experiments/}; those results are computational evidence, not kernel-checked proofs. The independent check of the finite steps of Section~\ref{sec:proof} is \texttt{experiments/twentythree\_sixteenths/check\_finite.py}; it runs in under a minute.
 
-\section{Machine Verification and Reproducibility}
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.69\linewidth}@{}}
+\toprule
+Result & Lean declaration (module) \\
+\midrule
+Theorem~\ref{thm:main} & \texttt{non\_elem2\_abelian\_twentythree\_sixteenths\_gap}, \texttt{cyclic\_min\_modulus\_twentythree\_sixteenths\_gap} (\texttt{MinModulusGapTwentyThreeSixteenths}) \\
+Lemma~\ref{lem:conservation} & \texttt{sum\_holeLen\_le\_excess}, \texttt{sum\_defect\_eq\_sum\_holeLen} (\texttt{MinModulusGapElevenEighths}) \\
+Lemma~\ref{lem:cross}, \eqref{eq:block} & \texttt{gridBlock\_cross\_nonempty}, \texttt{gridBlock\_bollobas} (same) \\
+Lemma~\ref{lem:shortpairs}(d) & \texttt{case\_two\_smul\_one\_one\_twentythree\_sixteenths} (\texttt{MinModulusGapFortyFiveThirtySeconds}) \\
+Lemmas~\ref{lem:key}--\ref{lem:certificate} & \texttt{b00\_twentythree\_sixteenths\_core}, \texttt{per\_state\_bollobas}, \texttt{certK1a}--\texttt{certK3} \\
+Theorem~\ref{thm:threehalves}(a) & \texttt{sharp\_three\_halves\_non\_elem2} (\texttt{MinModulusGapHighMult}) \\
+Theorem~\ref{thm:threehalves}(b),(c) & \texttt{two\_torsion\_reduced\_three\_halves\_gap\_le\_seven}, \texttt{exact\_non\_elem2\_min\_order\_seven} (\texttt{MinModulusGapT7}) \\
+Theorem~\ref{thm:exact} & \texttt{exact\_min\_modulus\_three}--\texttt{\_six} (\texttt{MinModulusGapUpper}), \texttt{exact\_min\_modulus\_seven} (\texttt{MinModulusGapC7}) \\
+Theorem~\ref{thm:typeA} & \texttt{typeA\_three}--\texttt{typeA\_seven} \\
+Lemma~\ref{lem:fold} & \texttt{fold\_proj}, \texttt{cyclic\_fold} (\texttt{MinModulusGapRigidity}, \texttt{MinModulusGapFold}) \\
+Theorem~\ref{thm:reduction} & \texttt{reduction}, \texttt{conjecture\_of\_typeA\_and\_rigidity} (\texttt{MinModulusGapReduction}, \texttt{MinModulusGapRigidity}) \\
+Theorem~\ref{thm:twochain} & \texttt{chainSet\_valid} (\texttt{MinModulusGapTwoChain}) \\
+\bottomrule
+\end{tabular}
+\caption{Main results and their Lean declarations.}
+\label{tab:map}
+\end{table}
 
-All proofs are formalized in Lean~4 (\texttt{leanprover/lean4:v4.37.0-rc1}, Mathlib4 commit \texttt{8ec7bd8e5f837ab7e335374928e18341c4e9f385}) across 68 Lean library targets (plus \texttt{CheckAxioms.lean}) in \url{https://github.com/Sun16z/min-modulus-gap}. Running \texttt{lake build} and \texttt{lake env lean CheckAxioms.lean} (also enforced automatically in GitHub Actions CI) confirms that all 258 audited theorems and lemmas depend strictly on the three standard axioms \texttt{[propext, Classical.choice, Quot.sound]}, with zero \texttt{sorryAx}, zero \texttt{Lean.ofReduceBool} (\texttt{native\_decide}), and zero custom axioms. The C programs and Python scripts behind the computer experiments of Section~\ref{sec:gap} are in \texttt{experiments/rigidity\_tiling/cover/}; those results are computational evidence, not kernel-checked proofs.
+\paragraph{Use of AI tools.}
+The author is not a professional mathematician. The exploration, the proofs and the Lean formalization were developed with substantial help from AI models, which the author directed and checked; several models were used to look for errors and counterexamples. The correctness of the formal results rests on the Lean kernel, and the finite steps of Section~\ref{sec:proof} were also re-checked by an independent program.
 
-\paragraph{Transparency statement.}
-The mathematical exploration, proof engineering, and Lean~4 formalization were developed using an AI-assisted, multi-model adversarial research workflow directed and reviewed by the author (incorporating cross-model strategic feedback and dedicated counterexample hunting prior to formalization); complete logical soundness is independently guaranteed by the Lean~4 kernel.
+\paragraph{Acknowledgements.}
+We thank Jos\'e A.~R. Fonollosa for his comments, which shaped the presentation and the attributions in this version.
 
 \begin{thebibliography}{99}
+
+\bibitem{bollobas1965}
+B.~Bollob\'as,
+\emph{On generalized graphs},
+Acta Math.\ Acad.\ Sci.\ Hungar.\ \textbf{16} (1965), 447--452.
+
 
 \bibitem{fonollosa2026}
 J.~A.~R.~Fonollosa,
@@ -470,9 +684,19 @@ GitHub project notes, November 2026.
 GitHub repository, 2026.
 \url{https://github.com/hrfueinade-pixel/Cyclic-multiset-sum-proof-test}
 
+\bibitem{fonollosarepo}
+J.~A.~R.~Fonollosa et al.,
+\emph{min-modulus}, GitHub repository, branch \texttt{descent} (files \texttt{MinModulus/ReflectedValid.lean}, \texttt{MinModulus/ReflectedFamily.lean}), 2026.
+\url{https://github.com/jarfo/min-modulus}
+
+\bibitem{prove2me}
+Prove2Me,
+\emph{The min-modulus conjecture for unique multiset sums}, mission page, 2026.
+\url{https://prove2.me/missions/The_min-modulus_conjecture_for_unique_multiset_sums}
+
 \bibitem{formalconjectures}
 Google DeepMind,
-\emph{FormalConjectures}: \texttt{FormalConjectures/Arxiv/2607.08366/MinModulus.lean},
+\emph{FormalConjectures}: \path{FormalConjectures/Arxiv/2607.08366/MinModulus.lean},
 \url{https://github.com/google-deepmind/formal-conjectures}
 
 \bibitem{repo2026}
