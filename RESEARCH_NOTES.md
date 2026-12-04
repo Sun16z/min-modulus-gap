@@ -538,3 +538,53 @@ validity alone. Neither is proved. In a collision of two edges into `Y` we have 
 
 **Counterexample to the first U-bound wording** (outside report, checked by
 `check_reviews.py`): see the correction in §6.8.
+
+### 6.11 Anatomy of the Cauchy–Schwarz route for `U_b`
+
+Notation: `D = D_b`, `m = s − 1`, `Σ = Σ(D)` (`2^m` distinct sums). An *edge* is a pair `(S, x)`
+with `S ⊆ D` and `x ∈ D \ S`. Its endpoint is `Σ(S) − x`. Edges with `x ∈ S` land in `Σ`.
+There are `m·2^(m−1)` edges. Each *falls back* (endpoint in `Σ`) or lands in `Y = U_b \ Σ`.
+
+We use one rule throughout. In anchored form, validity says that a subset `T ⊆ D` of size `k`
+never has the same sum as a different multiset on `D` of size at most `k + 1`. (Replace `T` by
+the multiset and pad with the anchor.)
+
+**Lemma (fallback).** `(S, x)` falls back iff `Σ(S) = Σ(T) + 2x` for some `T ⊆ D` with
+`x ∉ S ∪ T` and `|T| ≥ |S|`.
+*Proof.* Write `Σ(S) − x = Σ(T₁)`. If `x ∉ T₁`, then `T₁ + x` and `S` are subsets with equal
+sums, so `S = T₁ + x ∋ x`, which is impossible. So `T₁ = T + x`. If `|T| < |S|`, the multiset
+`T + 2x` has size `≤ |S| + 1`, which the rule forbids. ∎
+
+**Lemma (tournament).** Let two distinct edges `(S₁, x₁)` and `(S₂, x₂)` have the same endpoint
+in `Y`. Then `x₂ ∈ S₁` or `x₁ ∈ S₂`.
+*Proof.* Otherwise `S₁ + x₂` and `S₂ + x₁` are subsets with equal sums, hence equal. Then
+`x₁ ∈ S₁`, a contradiction. ∎
+
+**Lemma (grading).** If, in addition, `x₂ ∈ S₁` and `x₁ ∉ S₂` (a *one-sided* collision), then
+`|S₁| ≥ |S₂| + 2`.
+*Proof.* `Σ(S₁ − x₂) + 2x₂ = Σ(S₂ + x₁)`. The left side is a multiset of size `|S₁| + 1`, and
+the right side is a subset of size `|S₂| + 1`. ∎
+
+Two-sided collisions (`x₂ ∈ S₁` and `x₁ ∈ S₂`) are the coincidences `P + 2x₂ = Q + 2x₁`. Both
+sides have a repeated element, so no single coincidence constrains them.
+
+**Data** (`collisions.py`, `deg_survey.py`, `deg_structure.py`; no violation of the three lemmas
+found):
+
+| quantity | `s = 5` | 6 | 7 | 8 | 9 |
+|---|---|---|---|---|---|
+| max in-degree of a point of `Y` | 3 | 4 | 5 | 5 | 5 (binary set) |
+| max fallback fraction `f` (over all anchors and sets tested) | 0.50 | 0.45 | 0.33 | 0.35 | |
+| largest two-sided clique (binary set) | | | 3 | 4 | 4 |
+| `Σ deg² / E` at the Mersenne set | 1.78 | 2.09 | 2.44 | 2.79 | |
+
+The Cauchy–Schwarz bound reads
+  `|U_b| / 2^(m) ≥ 1 + (1 − f)·m / (2·Σdeg²/E)`.
+With the separate bounds suggested by the data, `f ≤ 1/2` and `Σdeg²/E ≤ max deg ≤ m/2 + 2`,
+this only gives `1 + m/(2m + 8) → 3/2`. The extremal sets sit at about `1.82` because a large
+fallback and large in-degrees do not occur together. A proof past `3/2` along this route needs a
+**joint inequality** of the form `Σ deg²/E ≤ c·(1 − f)·m` with `c < 1`. The data have
+`c ≈ 0.6` at the Mersenne sets. Two-sided collisions are the main term (for example 160 two-sided
+against 102 one-sided at `s = 8`, `M = 255`), and they form cliques of growing size. Bounding them
+needs constraints between *several* coincidences, like Gemini's remark that `2x + y₁ + z₁` and
+`2x + y₂ + z₂` cannot both vanish. A single coincidence never suffices.
