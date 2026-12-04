@@ -148,3 +148,44 @@ it does not apply (our sets have length about `log₂ N`).
   of units between the parity classes. For the extremal sets at `14` and `62` there are exactly `n`
   such multisets (`halfturn_target.py`). This candidate invariant has not been exploited yet.
 
+
+### 6.2 Testing the covering route to Mersenne rigidity
+
+Programs: `experiments/rigidity_tiling/cover/` (`layer.c`, `distinct.c`, `centered.py`). Here `D(A)`
+means the largest number of distinct subset sums over all translates `A + t`.
+
+* **Distinct sums inside each layer are far too weak.** Validity implies that subsets of equal size
+  have distinct sums: if `Σ_S = Σ_T` with `|S| = |T|`, then `A − S + T` is another size-`s`
+  multiset with sum `ΣA`. But this layer condition alone does not force covering. Modulo 63
+  (with `0 ∈ A`), 2,272,536 sets satisfy it, only 792 have a covering translate, and 36 are valid.
+  So any proof of covering must use multisets with repeated elements.
+* **Covering is an extremal phenomenon, not a general one.** A tempting single lemma would be
+  "every valid `s`-set modulo an odd `M` has a translate with at least `2^s − 1` distinct subset
+  sums". It would imply both the odd A-type bound and Mersenne rigidity. **It is false.** For
+  `s = 5` the smallest value of `D(A)` over valid sets is 28, 29, 28, 29, 29, 30, 30 at
+  `M = 35, 37, …, 49`. For `s = 6` it is 60 at `M = 75` and 57 at `M = 77`. Only at
+  `M = 2^s − 1` do all valid sets reach `D(A) = M`. A proof of covering therefore has to use
+  `M = 2^s − 1` exactly.
+* **The Mersenne modulus is isolated.** Among odd moduli, valid `s`-sets (with `0 ∈ A`) exist at
+  `M = 2^s − 1` and then not again until a clear gap has passed:
+  * `s = 5`: valid sets at 31, none at 33, then valid sets at every odd `M` from 35 on (checked up
+    to 49);
+  * `s = 6`: valid sets at 63, none at 65, 67, 69, 71, 73, then valid sets at every odd `M` from
+    75 on (checked up to 101).
+
+  So the extremal sets are a *sporadic* family sitting below the generic odd threshold (35 ≈ 1.09·2^5,
+  75 ≈ 1.17·2^6). This suggests a stability form of the odd A-type conjecture: a valid `s`-set
+  modulo an odd `M` has either `M = 2^s − 1` and binary structure, or `M ≥ (1 + c)·2^s`.
+* **Which translate.** If `gcd(s, M) = 1`, translating so that the sum is 0 (`t = −ΣA/s`) gives
+  the covering translate for every valid set at `s = 5`. For such a centred set, covering is
+  equivalent to `∏_{a ∈ A} 2cos(π j a / M) = ±1` for every `j ≢ 0 (mod M)`. For the binary set the
+  product telescopes: `∏ 2cos(π j 2^i / M) = sin(2^s π j / M) / sin(π j / M) = (−1)^j`.
+* **Doubling reformulation.** The binary set is invariant under `x ↦ 2x` modulo `2^s − 1`, and the
+  orbit of a unit `u` under doubling is exactly `u·{1, 2, …, 2^(s−1)}`. So Mersenne rigidity is
+  equivalent to: *some translate of a valid set is closed under doubling and is not a union of
+  shorter orbits.*
+
+**Takeaway.** Mersenne rigidity cannot be separated from the A-type bound through a covering lemma
+that holds for all moduli. The most promising target is a stability theorem for odd moduli
+(sporadic binary solution, or a gap of size `c·2^s`). Its equality analysis would give the A-type
+bound and Mersenne rigidity together.
