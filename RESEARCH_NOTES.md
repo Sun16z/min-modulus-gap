@@ -816,3 +816,73 @@ all weighted relation counts:
   `E + 2C − (F²/N − F) < 2E²/N`  (`C` = all colliding pairs, `F` = fallbacks, `E = m·2^(m−1) − F`),
 for at least one anchor, uniformly in `s`. On the binary set the margin is about
 `1.687 − 1.5`.
+
+### 6.17 Fourth-round outside proposals: layered inner subtraction (checked)
+
+Tools: `experiments/rigidity_tiling/twogp/toolC.c` (one set, one anchor) and `cs_all.c`
+(every valid `s`-set containing 0, odd `M` in a range, best anchor per set, worst set reported;
+outputs `cs_all_s5.txt`, `cs_all_s6.txt`).
+
+**Checked by hand.**
+
+1. *Normalized target* (reviewer 4a). Put `f = F/(m·2^(m−1))`, so `E/N = (m/2)(1 − f)` and
+   `F/N = (m/2)f`. Then `E + 2C − (F²/N − F) < 2E²/N` is
+   `m/2 + 2C/N < (m²/4)(2 − 4f + 3f²)`.
+   The right side is smallest at `f = 2/3`, where it equals `m²/6`. So an `f`-free sufficient
+   condition is `2C/N < m²/6 − m/2`.
+2. *Layered inner subtraction* (reviewer 4b). Inner endpoints are `Σ(T)` for a unique `T`
+   (subset sums are distinct). Group them by `k = |T|` and let `F_k` be the fallbacks landing in
+   layer `k`. Cauchy–Schwarz in each layer gives `Q_in ≥ Σ_k F_k² / C(m, k)`, which is at least
+   `F²/N`. Since `Q = Q_Y + Q_in = (E + F) + 2C`,
+   `Q_Y ≤ E + F + 2C − max(F, Σ_k F_k² / C(m, k))`.
+   *Correction:* the reviewer's boxed form omits the `max(F, ·)`. Without it the bound can be
+   weaker than the global one when the layered sum is below `F`. At `s = 5`, `M = 31` it gives
+   1.7645 against 1.7689. `Q_in ≥ F` always holds because degrees are integers.
+3. *Integer correction.* Write `F_k = q_k C(m,k) + r_k`. Then by convexity
+   `Q_in,k ≥ (C(m,k) − r_k) q_k² + r_k (q_k + 1)²`, and this is automatically at least `F_k`.
+4. *Layer of a fallback.* A fallback `Σ(S) − x = Σ(T)` forces `x ∈ T`; otherwise `S` and
+   `T ∪ {x}` would be distinct subsets with equal sums. Write the reduced relation as
+   `Σ(S₀) = Σ(T₀) + 2x`, with `h = m − 1 − |S₀| − |T₀|` free coordinates. It then contributes
+   `C(h, k − 1 − |T₀|)` fallbacks to layer `k`. So the `F_k` are weighted relation counts, like
+   `E`, `F` and `C`.
+
+**Measured (binary set, anchor 0; the reviewer's figures for `s = 8 … 18` are reproduced exactly).**
+
+| `s` | `f` | `2C/N` | `m²/6 − m/2` | CS true | global (§6.16) | layered | layered + integer |
+|---|---|---|---|---|---|---|---|
+| 8 | 0.348 | 5.45 | 4.67 | 1.816 | 1.697 | 1.757 | 1.776 |
+| 10 | 0.369 | 9.91 | 9.00 | 1.807 | 1.692 | 1.746 | 1.757 |
+| 12 | 0.384 | 15.64 | 14.67 | 1.801 | 1.689 | 1.739 | 1.747 |
+| 14 | 0.394 | 22.65 | 21.67 | 1.797 | 1.687 | 1.733 | 1.739 |
+| 16 | 0.401 | 30.92 | 30.00 | 1.794 | 1.687 | 1.729 | 1.734 |
+| 18 | 0.407 | 40.47 | 39.67 | 1.792 | 1.687 | 1.726 | 1.730 |
+| 20 | 0.412 | 51.28 | 50.67 | 1.791 | 1.687 | 1.724 | 1.726 |
+| 22 | 0.415 | 63.36 | 63.00 | 1.789 | 1.687 | 1.722 | 1.724 |
+
+* The layered bound still drifts down, but its steps shrink like `1/m²`
+  (0.0106, 0.0075, 0.0056, 0.0041, 0.0032, 0.0025, 0.0020). Extrapolating gives a limit near
+  1.70–1.72.
+* On the binary set, the `f`-free condition `2C/N < m²/6 − m/2` fails narrowly for `s ≤ 22`.
+  The excess is 0.79, 0.91, 0.97, 0.98, 0.92, 0.80, 0.61, 0.36, and it is now shrinking.
+  So a proof must use `f`, at least for moderate `s`.
+* Two-chain sets (`s = 8 … 16`, anchors 0, 1, 2, `s − 1`) satisfy the `f`-free condition at
+  every anchor tested. Their best-anchor CS is 2.04–2.09 (layered).
+
+**Exhaustive check over all valid sets (small `s`).** Each valid set containing 0 gets its
+best anchor; the table gives the worst set.
+
+| `s` | odd `M` range | worst best-anchor CS (global / layered / layered + integer) | worst set |
+|---|---|---|---|
+| 5 | 31 … 61 | 1.769 / 1.769 / 1.806 (at `M = 31`) | binary `{0,1,3,7,15}` |
+| 6 | 63 … 95 | 1.733 / 1.765 / 1.794 (at `M = 63`) | binary `{0,1,3,7,15,31}` |
+
+For larger `M` the worst value rises steadily: above 1.95 from `M = 35` (`s = 5`) and above
+2.0 from `M = 75` (`s = 6`). So for `s ≤ 6` every valid set on an odd modulus beats 3/2 through
+this single inequality, and the binary set is the extremal case. That is consistent with the
+target being true and the binary set being the bottleneck.
+
+**Updated target.** For at least one anchor,
+  `E + F + 2C − max(F, Σ_k F_k²/C(m,k)) < 2E²/N`,
+where all of `E`, `F`, `F_k` and `C` are weighted counts of reduced relations in `L ∩ Δ`-type
+shapes. The binary margin is about 0.22. What is missing is still a proof of an upper bound
+on `C` (or on `2C/N − (m²/4)(2 − 4f + 3f²)`) valid for every valid set.

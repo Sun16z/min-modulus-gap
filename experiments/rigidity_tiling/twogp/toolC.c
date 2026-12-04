@@ -1,0 +1,43 @@
+/* Round-4 check: layered forced-inner subtraction.  Input: s M a_1..a_s anchor.
+   Endpoint of edge (S, x), x ∉ S, is Σ(S) - x.  Inner endpoints lie in Σ(D) and are Σ(T) for a unique T.
+   Q = Σ_y d(y)^2 = (E + F) + 2C.   Q_Y = Q - Q_in.
+   Bounds on Q_in: global F^2/N (round 3), layered Σ_k F_k^2 / C(m,k), layered integer
+   Σ_k (n_k - r_k) q_k^2 + r_k (q_k + 1)^2.   CS ratio printed as 1 + E^2 / (Q_Y bound) / N. */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdint.h>
+int main(int argc, char **argv) {
+  int s = atoi(argv[1]); long M = atol(argv[2]); long A[64];
+  for (int i = 0; i < s; i++) A[i] = atol(argv[3 + i]);
+  int b = atoi(argv[3 + s]);
+  int m = s - 1; long N = 1L << m; long D[64]; int k = 0;
+  for (int i = 0; i < s; i++) if (i != b) D[k++] = ((A[i] - A[b]) % M + M) % M;
+  long *sum = malloc(N * sizeof(long)); int *who = malloc(M * sizeof(int));
+  for (long y = 0; y < M; y++) who[y] = -1;
+  sum[0] = 0;
+  for (long mask = 1; mask < N; mask++) { long low = mask & -mask; int i = __builtin_ctzl(low); sum[mask] = (sum[mask ^ low] + D[i]) % M; }
+  for (long mask = 0; mask < N; mask++) { if (who[sum[mask]] >= 0) { printf("subset sums not distinct\n"); return 1; } who[sum[mask]] = (int)mask; }
+  long *d = calloc(M, sizeof(long));
+  for (long mask = 0; mask < N; mask++) for (int i = 0; i < m; i++) if (!(mask >> i & 1)) d[(sum[mask] - D[i] + M) % M]++;
+  double E = 0, F = 0, C = 0, QY = 0, Qin = 0, Fk[64] = {0}; double nk[64];
+  nk[0] = 1; for (int j = 1; j <= m; j++) nk[j] = nk[j - 1] * (m - j + 1) / j;
+  for (long y = 0; y < M; y++) {
+    double t = d[y]; if (!t) continue; C += t * (t - 1) / 2;
+    if (who[y] >= 0) { F += t; Qin += t * t; Fk[__builtin_popcount(who[y])] += t; } else { E += t; QY += t * t; }
+  }
+  double h = N, glob = F * F / h - F, lay = -F, layI = -F;
+  if (glob < 0) glob = 0;
+  for (int j = 0; j <= m; j++) {
+    lay += Fk[j] * Fk[j] / nk[j];
+    double q = (double)(long)(Fk[j] / nk[j]), r = Fk[j] - q * nk[j];
+    layI += (nk[j] - r) * q * q + r * (q + 1) * (q + 1);
+  }
+  if (lay < 0) lay = 0;
+  double base = E + 2 * C;
+  double f = F / (m * h / 2), twoCN = 2 * C / h, ffree = m * m / 6.0 - m / 2.0;
+  printf("s=%2d M=%ld b=%d f=%.4f 2C/N=%.3f (m^2/6-m/2=%.3f) | CS true %.4f  all-pairs %.4f  global %.4f  layered %.4f  layered+int %.4f\n",
+         s, M, b, f, twoCN, ffree, 1 + E * E / QY / h, 1 + E * E / base / h, 1 + E * E / (base - glob) / h,
+         1 + E * E / (base - lay) / h, 1 + E * E / (base - layI) / h);
+  return 0;
+}
