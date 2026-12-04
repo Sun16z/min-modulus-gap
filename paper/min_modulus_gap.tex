@@ -29,22 +29,22 @@
 \newcommand{\C}{\mathbb{C}}
 \newcommand{\pop}{\operatorname{pop}_2}
 
-\title{Exact $(L, D)$ Conservation Law, Local Subgroup Packing, and Unconditional $\frac{23}{16}\cdot 2^{n-1}$ Lower Bounds for the Unique Multiset-Sum Problem}
+\title{Unconditional $\frac{23}{16}\cdot 2^{n-1}$ Lower Bounds, Exact Values for $n \le 7$, and a Reduction of Fonollosa's Conjecture to an A-Type Bound with Rigidity for the Unique Multiset-Sum Problem}
 
 \author{Chi Hsien Hsieh\thanks{Independent Researcher. Email: \texttt{bigchisan@gmail.com}. Lean~4 formalization and verification artifacts: \url{https://github.com/Sun16z/min-modulus-gap}.}}
-\date{December 2, 2026}
+\date{December 4, 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We prove an unconditional constant-factor exponential-gap lower bound exceeding $1.4\cdot 2^{n-1}$ for the unique multiset-sum problem in finite abelian groups, advancing Conjecture~1 of J.~A.~R.~Fonollosa (\texttt{arXiv:2607.08366}). Every theorem and lemma in this paper (134 audited declarations across 20 Lean library modules) has been formally verified inside the Lean~4.37.0-rc1 kernel with zero \texttt{sorry}, zero \texttt{native\_decide}, and strictly standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}).
+We prove an unconditional constant-factor exponential-gap lower bound exceeding $1.4\cdot 2^{n-1}$ for the unique multiset-sum problem in finite abelian groups, advancing Conjecture~1 of J.~A.~R.~Fonollosa (\texttt{arXiv:2607.08366}). Apart from the computer experiments and the one hand-proved lemma marked as such in Section~\ref{sec:gap}, every theorem and lemma in this paper (258 audited declarations across 68 Lean library targets) has been formally verified inside the Lean~4.37.0-rc1 kernel with zero \texttt{sorry}, zero \texttt{native\_decide}, and strictly standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}).
 
 Advancing past our earlier $\frac{9}{8}$, $\frac{5}{4}$, $\frac{4}{3}$, and $\frac{11}{8}$ bounds, we combine our \emph{lossless $(L, D)$ global conservation law} ($\sum \Delta(S) = \sum L(S) \le |G| - 2^{n-1}$) and \emph{universal $2\times 2$ symmetric Bollob\'as blocks} $\{L_0, L_0+1\}\times\{D_0, D_0+1\}$ with an upgraded $\frac{23}{16}$ $(1,1)$-direction quadrant analysis and a sharpened $5$-block integer dual certificate ($160 B(0,0) + 43 B(0,1) + 21 B(0,2) + 43 B(1,0) + 21 B(2,0) \le 288$, coupled with the no-$4$-clique $(2,2)$ theorem), yielding
 \[
 |G| \ge \frac{23}{16}\cdot 2^{n-1} = 1.4375\cdot 2^{n-1}
 \]
-for every non-elementary-$2$ finite abelian group ($n \ge 2$) and every cyclic group $\Z/N\Z$ ($n \ge 3$), capturing $87.5\%$ of the gap to the exact general-abelian ceiling $\frac{3}{2}\cdot 2^{n-1}$. We further prove arbitrary-difference small-order ceilings for any pair $g_r - g_s$ of order $3$, $4$, or $5$ ($\frac{3}{2}$, $\frac{3}{2}$, and $\frac{15}{8} > \frac{3}{2}$), together with a universal local subgroup packing theorem ($|H_I| < 2^{|I|+1} \Rightarrow |H_I|\cdot 2^{m-|I|} \le |G|$) and minimal counterexample structural restrictions. Second, we prove that $\frac{3}{2}\cdot 2^{n-1}$ is sharp via $\Z/3\Z \times (\Z/2\Z)^{n-2}$ and holds for all $n \ge 2$ with $2$-torsion quotient length $1 \le t \le 7$, establishing exact non-elementary-$2$ minimum orders $3, 6, 12, 24, 48, 96$ ($n = 2..7$). Third, we establish matching cyclic upper bounds $N_{\min}(n) \le 2^n - 4$ ($n \ge 4$) and $N_{\min}(n) \le 2^n - 8$ ($n \ge 8$) and exact pure-kernel cyclic values $N_{\min}(n) = 6, 12, 28, 60, 124$ ($n = 3..7$). We prove a cyclic folding lemma, which gives $N \ge 248$ for $8$-sets containing a half-turn pair. We also propose an \emph{A-type conjecture}: valid sets with no half-turn pair need $N \ge 2^n - 2$ for even $n$ and $N \ge 2^n - 1$ for odd $n$. We prove it for $n \le 7$. Finally, we present an all-$m$ Fourier anti-correlation reduction, analyze remaining structural barriers past $\frac{45}{32}$ toward $\frac{23}{16}$, $\frac{3}{2}$, and $2$, and formulate two open conjectures.
+for every non-elementary-$2$ finite abelian group ($n \ge 2$) and every cyclic group $\Z/N\Z$ ($n \ge 3$), capturing $87.5\%$ of the gap to the exact general-abelian ceiling $\frac{3}{2}\cdot 2^{n-1}$. We further prove arbitrary-difference small-order ceilings for any pair $g_r - g_s$ of order $3$, $4$, or $5$ ($\frac{3}{2}$, $\frac{3}{2}$, and $\frac{15}{8} > \frac{3}{2}$), together with a universal local subgroup packing theorem ($|H_I| < 2^{|I|+1} \Rightarrow |H_I|\cdot 2^{m-|I|} \le |G|$) and minimal counterexample structural restrictions. Second, we prove that $\frac{3}{2}\cdot 2^{n-1}$ is sharp via $\Z/3\Z \times (\Z/2\Z)^{n-2}$ and holds for all $n \ge 2$ with $2$-torsion quotient length $1 \le t \le 7$, establishing exact non-elementary-$2$ minimum orders $3, 6, 12, 24, 48, 96$ ($n = 2..7$). Third, we establish matching cyclic upper bounds $N_{\min}(n) \le 2^n - 4$ ($n \ge 4$) and $N_{\min}(n) \le 2^n - 8$ ($n \ge 8$) and exact pure-kernel cyclic values $N_{\min}(n) = 6, 12, 28, 60, 124$ ($n = 3..7$). We prove a cyclic folding lemma, which gives $N \ge 248$ for $8$-sets containing a half-turn pair. We also propose an \emph{A-type conjecture}: valid sets with no half-turn pair need $N \ge 2^n - 2$ for even $n$ and $N \ge 2^n - 1$ for odd $n$. We prove it for $n \le 7$. We then show in Lean that Conjecture~1 follows, for every $n$, from the A-type conjecture together with two rigidity statements for its extremal sets (Mersenne rigidity at $2^s - 1$ and even rigidity at $2(2^m - 1)$), and that without rigidity it can fail only at the single critical modulus $2^n - 2^{\lfloor \log_2 n \rfloor + 1}$. Exhaustive searches show that above the Mersenne modulus the odd moduli carry no valid $s$-set until $5(2^{s-2} - 1)$ ($s = 5, \dots, 8$, and partially $s = 9$), where the unique class is an explicit \emph{two-chain} set; we prove in Lean that this set is valid modulo $5(2^{s-2} - 1)$ for every $s \ge 4$. We also prove by hand that a single doubling progression has an exact gap of length $2^{s-3}$ above $2^s$, and we propose a modulus-free sumset strengthening of the A-type conjecture. Finally, we present an all-$m$ Fourier anti-correlation reduction, analyze remaining structural barriers past $\frac{45}{32}$ toward $\frac{23}{16}$, $\frac{3}{2}$, and $2$, and formulate the remaining open conjectures.
 \end{abstract}
 
 \section{Introduction and Main Results}
@@ -64,7 +64,7 @@ For every $n \ge 2$ and every $0 < N < 2^n - 2^{\lfloor \log_2 n \rfloor}$, no $
 Inal~\cite{inal2026} proved the general abelian lower bound $|G| \ge 2^{n-1}$ for all finite abelian groups carrying a valid $n$-tuple, with equality if and only if $G \cong (\Z/2\Z)^{n-1}$. Sitjar~\cite{sitjar2026} subsequently proved the cyclic lower bound $N \ge 2^{n-1} + \max\bigl(2n - 2,\, \lceil (2^{n-1}-1)/(n-1) \rceil\bigr)$ for $n \ge 5$ and verified Conjecture~1 for $n = 8, 9$ ($N_{\min}(8) = 248$, $N_{\min}(9) = 504$) via unverified computer-assisted exhaustive search. All prior lower bounds in the literature—including our earlier Bollob\'as--Hoeffding bound $|G| \ge 2^{n-1} + 2^{n-1}/(16\sqrt{n-1})$—remained asymptotically of the form $(1 + o(1))\cdot 2^{n-1}$ as $n \to \infty$.
 
 \paragraph{Scope and contributions.}
-While Fonollosa's full cyclic Conjecture~1 ($N_{\min}(n) = 2^n - 2^{\lfloor \log_2 n \rfloor}$) remains open for $n \ge 8$ (formally verified in Lean~4 through $n \le 7$ by the present work), we break the $1 + o(1)$ threshold across all cyclic and non-elementary-$2$ finite abelian groups:
+While Fonollosa's full cyclic Conjecture~1 ($N_{\min}(n) = 2^n - 2^{\lfloor \log_2 n \rfloor}$) remains open for $n \ge 8$ (formally verified in Lean~4 through $n \le 7$ by the present work, and reduced in Lean to an A-type bound plus rigidity in Section~\ref{sec:reduction}), we break the $1 + o(1)$ threshold across all cyclic and non-elementary-$2$ finite abelian groups:
 
 \begin{theorem}[Unconditional $\frac{23}{16}\cdot 2^{n-1}$ Lower Bound]\label{thm:fourthirds}
 For every finite abelian group $G$, every $n \ge 2$, and every valid $n$-tuple $g : \operatorname{Fin} n \to G$, either $|G| = 2^{n-1}$ with $2x = 0$ for all $x \in G$, or
@@ -111,6 +111,14 @@ then
 In particular, if $\eta \le 1 - \delta$ with $\delta \ge 0$ and $\delta(m+1) \ge 2$, then $|G| \ge (1 + \delta/8)\cdot 2^m$. When $m$ is odd, the sharper bound $|G| \ge \frac{1 + 1/\sqrt{\eta}}{2}\cdot 2^m \ge (1 + \delta/4)\cdot 2^m$ holds for all $\delta \ge 0$.
 \end{theorem}
 
+\begin{theorem}[Conjecture~1 from the A-Type Conjecture and Rigidity]\label{thm:reduction}
+Assume (i) the weak A-type conjecture: every valid $s$-subset of $\Z/M\Z$ with no two elements differing by $M/2$ satisfies $2^s \le M + 2$; (ii) Mersenne rigidity: for $s \ge 5$, every valid $s$-subset of $\Z/(2^s - 1)\Z$ is an affine image $x \mapsto ux + t$ ($u$ a unit) of $\{1, 2, 4, \dots, 2^{s-1}\}$; (iii) even rigidity: for $m \ge 5$, every valid $(m+1)$-subset of $\Z/2(2^m - 1)\Z$ without a half-turn pair is an affine image of $\{0, 1\} \cup \{2^m - 2^i : 1 \le i \le m - 1\}$. Then Conjecture~1 holds for every $n$. Under (i) alone, Conjecture~1 can fail only at $N = 2^n - 2^{\lfloor \log_2 n \rfloor + 1}$ with $n$ not a power of two.
+\end{theorem}
+
+\begin{theorem}[The Two-Chain Family]\label{thm:twochain}
+For every $m \ge 2$, the $(m+2)$-set $\{2, 4\} \cup \{5\cdot 2^k : 0 \le k \le m - 1\}$ is valid modulo $5(2^m - 1)$. Equivalently, $\{0, 1, 3\} \cup \{-5(2^k - 1) : 1 \le k \le m - 1\}$ is valid modulo $5(2^{s-2} - 1)$ with $s = m + 2$.
+\end{theorem}
+
 Table~\ref{tab:map} summarizes the correspondence between our main results and the verified Lean~4 declarations in the repository~\cite{repo2026}.
 
 \begin{table}[h]
@@ -135,10 +143,15 @@ Theorem~\ref{thm:threehalves}(c) ($n \le 6$ abelian) & \texttt{exact\_non\_elem2
 Theorem~\ref{thm:exact}(a) (upper bounds) & \texttt{fonollosa\_upper\_bound\_sub\_four}, \texttt{\_eight} & \texttt{MinModulusGapUpper.lean} \\
 Theorem~\ref{thm:exact}(b) ($N_{\min}(3..6)$) & \texttt{exact\_min\_modulus\_three} .. \texttt{\_six} & \texttt{MinModulusGapUpper.lean} \\
 Theorem~\ref{thm:fourier} (all-$m$ Fourier) & \texttt{fourier\_anticorrelation\_exact\_gap}, \texttt{\_delta\_gap} & \texttt{MinModulusGapHighMult.lean} \\
+Folding is reduction mod $N/2$ & \texttt{fold\_proj} & \texttt{MinModulusGapRigidity.lean} \\
+Theorem~\ref{thm:reduction} (critical modulus) & \texttt{reduction}, \texttt{conjecture\_of\_typeA\_and\_critical} & \texttt{MinModulusGapReduction.lean} \\
+Theorem~\ref{thm:reduction} (A-type + rigidity) & \texttt{chain}, \texttt{conjecture\_of\_typeA\_and\_rigidity} & \texttt{MinModulusGapRigidity.lean} \\
+No over-folding of the binary set & \texttt{mersenne\_no\_overfold} & \texttt{MinModulusGapMersenneLift.lean} \\
+Theorem~\ref{thm:twochain} (two-chain family) & \texttt{chainSet\_valid}, \texttt{merge}, \texttt{core} & \texttt{MinModulusGapTwoChain.lean} \\
 \bottomrule
 \end{tabular}%
 }
-\caption{Selected headline theorems and their kernel-verified Lean~4 declarations (169 audited declarations across 59 library targets).}
+\caption{Selected headline theorems and their kernel-verified Lean~4 declarations (258 audited declarations across 68 library targets).}
 \label{tab:map}
 \end{table}
 
@@ -255,7 +268,7 @@ Per-state Bollob\'as conditioning together with a universal No-Swap lemma closes
 \subsection{The cyclic case $n = 7$: $N_{\min}(7) = 124$}
 The non-elementary-$2$ bound gives $N \ge 96$ for every valid $7$-subset of $\Z/N\Z$. For $96 \le N \le 123$, we normalize a hypothetical valid set by an affine map $x \mapsto u(x - p)$ with $u$ a unit, and then sort it. If some difference is a unit, the set starts $0, 1, c$, where the third point $c$ is minimal over all affine maps that send two of its points to $0$ and $1$. Otherwise it starts $0, g$, where $g > 1$ is the least value of $\gcd(\text{difference}, N)$; this case uses the fact that every residue is a unit multiple of its $\gcd$ with $N$. A sorted depth-first search with bitset sumsets then prunes by hereditary invalidity, the canonical third point, and the minimal $\gcd$. Its soundness (\texttt{not\_isValidMod\_of\_checks}) is proved in Lean, and the $28$ searches (about $1.6\times 10^7$ nodes in $926$ theorems) are evaluated by the kernel with \texttt{decide +kernel}. Together with the construction at $2^7 - 4 = 124$, this gives \texttt{exact\_min\_modulus\_seven}.
 
-\subsection{Cyclic folding and the A-type conjecture}
+\subsection{Cyclic folding and the A-type conjecture}\label{sec:typeA}
 Call a valid set \emph{B-type} if two of its elements differ by $N/2$, and \emph{A-type} otherwise. Sitjar~\cite{sitjar2026} already uses this split: an antipodal pair reduces a valid set to a smaller one. We give a kernel-checked form of that reduction. Quotienting by the order-$2$ subgroup $\{0, N/2\}$ maps a valid $(n+1)$-subset of $\Z/N\Z$ of B-type to a valid $n$-subset of $\Z/(N/2)\Z$ (\texttt{cyclic\_fold}). Hence B-type sets have $N \ge 2N_{\min}(n)$, and $N_{\min}(7) = 124$ gives $N \ge 248$ for B-type $8$-sets (\texttt{eight\_half\_turn\_ge}). For A-type sets we propose:
 
 \begin{conjecture}[A-type conjecture]
@@ -263,6 +276,121 @@ If $n \ge 3$ and $A \subseteq \Z/N\Z$ is a valid $n$-subset with no two elements
 \end{conjecture}
 
 The bound exceeds $2^n - 2^{\lfloor \log_2 n \rfloor}$, so every extremal set for Conjecture~1 is B-type. For odd $N$ the A-type condition holds automatically. In that case the bound $2^n - 1$ is the cyclic case of the odd-order conjecture $|G| \ge 2^n - 1$ of~\cite{leaning2026}. The conjecture above extends it to even $N$ without an antipodal pair. The value is attained by $\{2^k - 1\}$ modulo $2^n - 1$ for odd $n$, and by $\{0, 1\} \cup \{2^{n-1} - 2^j : 1 \le j \le n-2\}$ modulo $2^n - 2$ for even $n$; we checked both families by computer for $3 \le n \le 11$. We prove the lower bound in Lean for $n = 3, \dots, 7$ (values $7, 14, 31, 62, 127$; \texttt{typeA\_three}--\texttt{typeA\_seven}) with kernel-checked half-turn-free searches. For $n = 8$, an exhaustive C search, which is not a proof, finds the minimum at $254$. Independent exhaustive searches~\cite{sitjar2026,nadeaujonny2026,leaning2026} report $N_{\min}(8) = 248$, and \cite{sitjar2026} also reports $N_{\min}(9) = 504$. A Lean development of $N_{\min}(8) = 248$ that relies on \texttt{native\_decide} appears in~\cite{hrfueinade2026}.
+
+\section{Reduction of Conjecture~1 to the A-Type Conjecture and Rigidity}\label{sec:reduction}
+
+\paragraph{Folding is reduction modulo $N/2$.}
+Let $N = 2K$ and let $A \subseteq \Z/N\Z$ be a valid $(n+1)$-set containing a half-turn pair $a, b = a + K$. Then the image of $A$ under $\Z/N\Z \to \Z/K\Z$ is a valid $n$-subset of $\Z/K\Z$ (\texttt{fold\_proj}). Indeed, a competing size-$n$ multiset in $\Z/K\Z$ lifts to $A \setminus \{a\}$ (with $a$ and $b$ identified) and has sum $\Sigma(A \setminus \{a\})$ or $\Sigma(A\setminus\{a\}) + K$ in $\Z/N\Z$. Adding one copy of $b$ in the first case, or of $a$ in the second, gives a size-$(n+1)$ multiset with sum $\Sigma A$, so validity of $A$ forces the lift to be trivial. Unlike the earlier \texttt{cyclic\_fold}, which only produced an isomorphic copy, this identifies the folded set concretely, and so connects folding with the lifting theorems of \texttt{MinModulusGapMersenneLift.lean}.
+
+\paragraph{Descent and the critical modulus.}
+Folding until no half-turn pair remains writes $N = 2^k M$ and $n = s + k$, together with a valid half-turn-free $s$-subset of $\Z/M\Z$ (\texttt{descent}). Under the weak A-type conjecture $2^s \le M + 2$, there are three cases: $M \ge 2^s$, which gives $N \ge 2^n$; $M = 2^s - 1$, which gives $N = 2^n - 2^k$; and $M = 2^s - 2$, which gives $N = 2^n - 2^{k+1}$. Hence every valid $n$-set satisfies Conjecture~1 or has $N = 2^n - 2^j$ with $2^j > n$ (\texttt{reduction}). A strong induction on $n$ that folds once and applies the induction hypothesis gives $N \ge 2^n - 2^{\lfloor \log_2 (n-1)\rfloor + 1}$. Together with the previous constraint, this pins $j = \lfloor \log_2 n \rfloor + 1$. This value is possible only when $\lfloor \log_2(n-1) \rfloor = \lfloor \log_2 n \rfloor$, that is, when $n$ is not a power of two (\texttt{conjecture\_of\_typeA\_and\_critical}).
+
+\paragraph{Rigidity closes the critical case.}
+Let $L = \lfloor \log_2 n \rfloor$ and $N = 2^n - 2^{L+1} = 2^{L+1}(2^{s} - 1)$ with $s = n - L - 1$. If Mersenne rigidity holds at size $s$ and even rigidity at size $s + 1$, then every valid $(s+k)$-subset of $\Z/2^k(2^s - 1)\Z$ is a $k$-fold iterated valid lift of the binary set (\texttt{chain}). The only exception would be a half-turn-free set at $k = 1$. Even rigidity identifies such a set with the even construction, which has no valid lift (\texttt{even\_construction\_affine\_no\_lift}). Finally, the binary set has no $k$-step valid lift once $s + k < 2^k$ (\texttt{mersenne\_no\_overfold}). Here $k = L + 1$ and $s + k = n < 2^{L+1}$. For $n \le 8$ the exact values $N_{\min}(n)$ already exclude the critical modulus. This proves Theorem~\ref{thm:reduction} (\texttt{conjecture\_of\_typeA\_and\_rigidity}).
+
+\paragraph{Evidence for rigidity.}
+Exhaustive searches (C programs, not kernel-checked) find exactly one affine class of valid $s$-sets modulo $2^s - 1$ for $s = 5, \dots, 9$. Modulo $2^s - 2$ they find exactly one half-turn-free class for $s = 4, 6, 8$ and none for $s = 5, 7, 9$. Mersenne rigidity fails at $s = 4$: the set $\{0, 1, 3, 10\}$ is valid modulo $15$ and is not binary. It is the $m = 2$ member of the two-chain family below, since $5(2^2 - 1) = 2^4 - 1$.
+
+\section{Above the Mersenne Modulus: Gap, Two Chains, and Doubling Progressions}\label{sec:gap}
+
+This section collects structural results and computer evidence aimed at the A-type and rigidity hypotheses of Theorem~\ref{thm:reduction}. Theorem~\ref{thm:twochain} is kernel-checked. Lemma~\ref{lem:singlegp} is proved by hand. Everything else is computational evidence.
+
+\subsection{The odd gap}
+For odd moduli the A-type condition is automatic. Exhaustive searches over canonical representatives (translation and unit scaling) give the following (\texttt{casea\_w9.c}, \texttt{casea\_w11.c}).
+
+\begin{center}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$s$ & sporadic & empty odd $M$ & next odd $M$ & classes \\
+\midrule
+$5$ & $31$ & $\{33\}$ & $35$ & -- \\
+$6$ & $63$ & $[65, 73]$ & $75$ & -- \\
+$7$ & $127$ & $[129, 153]$ & $155$ & $1$ \\
+$8$ & $255$ & $[257, 313]$ & $315$ & $1$ \\
+$9$ & $511$ & $[513, 617]^{*}$ & $635$ & $1$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+${}^{*}$The search over $[619, 633]$ was still running at the time of writing. In every case the first odd modulus after the gap is $5(2^{s-2} - 1)$, and for $s = 7, 8, 9$ it carries a unique class, the \emph{two-chain set} $\{0, 1, 3\} \cup \{-5(2^k - 1) : 1 \le k \le s - 3\}$. (An early version of the search used $320$- and $576$-bit residue sets beyond their range and reported spurious classes; the programs now refuse $N > 64W$, and the figures above come from runs within range.)
+
+\begin{conjecture}[Odd stability]\label{conj:oddstab}
+For $s \ge 5$, a valid $s$-subset of $\Z/M\Z$ with $M$ odd has either $M = 2^s - 1$, or $M \ge 5(2^{s-2} - 1)$. Equality in the second case holds only for affine images of the two-chain set.
+\end{conjecture}
+
+\subsection{The two-chain family (Theorem~\ref{thm:twochain})}
+Let $m \ge 2$, $M = 5(2^m - 1)$ and $A' = \{2, 4\} \cup \{5\cdot 2^k : 0 \le k < m\}$. The affine map $x \mapsto 5 - x$ sends the two-chain set onto $A'$, and $\Sigma A' \equiv 6 \pmod M$.
+
+\begin{lemma}[Cyclic binary weight; \texttt{merge}, \texttt{zero\_case}, \texttt{pos\_case}]
+In $\Z/(2^m - 1)\Z$, let a multiset of $T \ge 1$ powers $2^k$ ($0 \le k < m$) have sum $r$. Repeatedly replacing $2^k + 2^k$ by $2^{(k+1) \bmod m}$ preserves $r$, lowers the count, and ends at a set $S$ of distinct powers with $1 \le |S| \le T$, where $|S| = T$ only if there were no repeats. Consequently:
+\begin{enumerate}[label=(\alph*),nosep]
+  \item if $r \equiv 0$ and $T \le m$, then $T = m$ and the multiset is $\{1, 2, \dots, 2^{m-1}\}$;
+  \item if $r \equiv -K$ with $0 < K < 2^m - 1$, then $K + 1 \ge 2^{m - T}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}[Proof of Theorem~\ref{thm:twochain}]
+Suppose a size-$(m+2)$ multiset uses $2$ exactly $n_2$ times, $4$ exactly $n_4$ times, and $5\cdot 2^k$ exactly $t_k$ times, with sum $\equiv 6$. Put $n = n_2 + n_4$, $T = \sum t_k = m + 2 - n$, and $2n_2 + 4n_4 - 6 = 5K$. Reducing modulo $5$ shows that $K$ is an integer, and reducing modulo $2^m - 1$ gives $\sum t_k 2^k \equiv -K$. Here $K$ is even and $K \ge -1$, so $K \ge 0$.
+
+If $K = 0$, then $(n_2, n_4) \in \{(1,1), (3,0)\}$. In the case $(1, 1)$, part (a) gives $t_k = 1$ for all $k$, which is the trivial multiset. In the case $(3, 0)$ we have $T = m - 1$ and $r \equiv 0$, which (a) excludes.
+
+If $K \ge 2$, then $n \ge (5K + 6)/4 \ge 4$, so $T \le m - 2$, and (b) gives $K \ge 2^{n-2} - 1$. This contradicts $K \le (4n - 6)/5$ for $n \ge 4$.
+\end{proof}
+
+So $5(2^{s-2} - 1) = \frac{5}{4}2^s - 5$ is attained for every $s \ge 4$. The residues $2$ and $4$ absorb $\Sigma A' \equiv 1 \pmod 5$, counting modulo $5$ fixes $(n_2, n_4)$, and the cyclic binary weight forces the chain. The Lean proof (\texttt{MinModulusGapTwoChain.lean}) follows this argument.
+
+\subsection{One doubling progression: an exact gap}
+A \emph{doubling progression} is a set $c + u\cdot\{1, 2, 4, \dots, 2^{L-1}\}$, an orbit segment of $x \mapsto 2x - c$. The Mersenne set is a single progression.
+
+\begin{lemma}[proved by hand, not formalized]\label{lem:singlegp}
+Let $s \ge 4$ and $B = \{1, 2, \dots, 2^{s-1}\}$. Then $B$ is not valid modulo $2^s + d$ for any $1 \le d < 2^{s-3}$. The range is sharp: $B$ is valid modulo $2^s - 2$, $2^s - 1$, $2^s$ and $2^s + 2^{s-3}$ (checked for $4 \le s \le 11$).
+\end{lemma}
+
+\begin{proof}
+We have $\Sigma B = 2^s - 1 \equiv 2^{s+1} + d - 1 \pmod{2^s + d}$. Four copies of $2^{s-1}$ together with the at most $s - 4$ binary digits of $d - 1 \le 2^{s-3} - 2$ form a multiset of at most $s$ elements of $B$ with integer sum $2^{s+1} + d - 1$. Splitting a term $2^k$ ($k \ge 1$) into two copies of $2^{k-1}$ keeps the sum and adds one term, so we can reach exactly $s$ terms. The result has the required residue and differs from $B$, because its integer sum differs.
+\end{proof}
+
+\subsection{Near-extremal sets are one or two doubling progressions}
+Validity forbids any coincidence $P \sim Q$ (equal size, equal sum, $P \ne Q$) in which one side is a subset of $A$: replacing that subset by the other side would give a competitor to $A$. Hence every allowed coincidence has a repeated element on both sides. In size $3$ the allowed shapes are $d + 2a = 3b$ (a doubling triple), $2a + b = 2c + d$, and $3a = 3b$. The first is a link of a doubling progression. Let $P(A)$ be the least number of doubling progressions partitioning $A$; trivially $P(A) \le \lceil s/2 \rceil$. Over all canonical valid classes:
+
+\begin{center}
+\begin{tabular}{@{}cll@{}}
+\toprule
+$s$ & $M$ & $P(A)$ \\
+\midrule
+$7$ & $127, 128$ & $1$ \\
+$7$ & $144$ & $1$ (one class), $2$ (three classes) \\
+$7$ & $155, 157, 161, 163$ & $2$ (all classes) \\
+$7$ & $159$ & $1$ (all classes) \\
+$8$ & $255, 256, 319$ & $1$ \\
+$8$ & $315, 317$ & $2$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+This includes prime moduli, where no subgroup decomposition is available. For example, $\{0, 1, 3, 7, 15, 94, 125\} = -1 + (\{1, 2, 4, 8, 16\} \cup -31\cdot\{1, 2\})$ modulo $157$. Near-extremal sets are also saturated with allowed size-$3$ coincidences: $21$ per class at $127$, and $13$--$17$ at $155$--$163$. The count decreases as $M$ grows.
+
+\begin{conjecture}[Two progressions]\label{conj:twogp}
+There is $c > 0$ such that for $s \ge 7$, every valid $s$-subset of $\Z/M\Z$ with $M < (1 + c)2^s$ is a union of at most two doubling progressions.
+\end{conjecture}
+
+(At $s = 6$ the set at $M = 70$ needs three progressions.) By Lemma~\ref{lem:singlegp}, the one-progression case of the odd gap is settled. Conjecture~\ref{conj:twogp} would reduce the A-type and rigidity hypotheses near the extremum to the two-parameter family of two progressions.
+
+\subsection{A modulus-free strengthening}
+For an anchor $b \in A$ put $D_b = (A - b)\setminus\{0\}$. Its $2^{s-1}$ subset sums $\Sigma(D_b)$ are pairwise distinct, which is the classical $2^{s-1}$ bound. Let $U_b = \Sigma(D_b) \cup \bigcup_{x \in D_b} (\Sigma(D_b) - x)$ be the set of subset sums with at most one element subtracted.
+
+\begin{conjecture}[U-bound]\label{conj:ubound}
+For $s \ge 5$, every valid half-turn-free $s$-set and every anchor satisfy $|U_b| \ge 2^s - 2$. Moreover $|U_b| \ge 2^s - 1$ unless the set is the even construction modulo $2^s - 2$.
+\end{conjecture}
+
+Since $U_b \subseteq \Z/M\Z$, this implies the weak A-type conjecture, and in odd moduli the bound $M \ge 2^s - 1$. It holds for every canonical class tested ($s = 5, 6, 7$, all anchors). The minimum is $2^s - 1$ at $M = 2^s - 1$ and $M = 2^s$, and $62$ at the even construction for $s = 6$. Away from these it is at least $2^s$. Two natural inductions fail on the data. Removing one element does not double $|U_b|$, because subsets of a valid set sit far above their own extremal modulus. For a split $D_b = D_1 \sqcup D_2$, the sumset $U(D_1) + \Sigma(D_2)$ retains only $65$--$71\%$ of the product size in the worst split. The collisions are exactly the allowed coincidences, so a working induction must count them.
+
+\paragraph{Odd non-cyclic groups.}
+Exhaustive searches in odd non-cyclic abelian groups find no valid $n$-tuple below $2^n - 1$: none in $\Z_3^2$ ($n = 4$); none in $\Z_5^2$, $\Z_3\times\Z_9$ or $\Z_3^3$ ($n = 5$); none in $\Z_3\times\Z_{15}$, $\Z_7^2$, $\Z_3\times\Z_{21}$ or $\Z_5\times\Z_{15}$ ($n = 6$). By comparison, $\Z/63$ and $\Z/75$ do carry valid $6$-sets. In $\Z_3\times\Z_3\times\Z_9$ (order $81$) valid $6$-tuples exist, and $\min |U_b| = 71$ over a sample of $3000$ of them. This suggests that the odd-order conjecture $|G| \ge 2^n - 1$~\cite{leaning2026} has cyclic groups as its extremal case, so methods valid in all odd-order groups (Fourier analysis, Kneser- and Pl\"unnecke-type sumset bounds) are not ruled out.
+
+\paragraph{Two reformulations.}
+(i) One-variable generating functions cannot detect validity: $\{1, 2, 4, 8\}$ and $\{1, 2, 4, 7\}$ modulo $15$ have the same subset-sum distribution up to translation, but only the first is valid. The size of a multiset must be tracked as well. (ii) With $F_A(y, x) = \prod_{a}(1 + y x^a)$ and $H_A(y, x) = \prod_a (1 - y x^a)^{-1}$ in $\Z[\Z/M][[y]]$, one has $H_A(y, x) = F_A(y, x)\, H_A(y^2, x^2)$. Iterating this writes each multiplicity in binary. Validity then says that the only solution of $\sum_j 2^j |S_j| = s$, $\sum_j 2^j \Sigma S_j \equiv \Sigma A$ with $S_j \subseteq A$ is $S_0 = A$, $S_j = \emptyset$ ($j \ge 1$). This keeps doubling, multiplicity and size together, matching the doubling-progression structure above.
+
 
 \section{High-Multiplicity Packing, Fourier Reduction, and Barriers Past $\frac{45}{32}$}
 
@@ -283,13 +411,13 @@ While Lemma~\ref{lem:multistep}, the $(L, D)$ conservation law, and universal $2
 
 \section{Open Conjectures}
 
-Our kernel-verified results and empirical probes isolate two sharp open conjectures above Theorem~\ref{thm:fourthirds}:
+Our kernel-verified results and empirical probes isolate, besides the A-type, rigidity, odd-stability and U-bound conjectures of Sections~\ref{sec:typeA}--\ref{sec:gap}, two sharp open conjectures above Theorem~\ref{thm:fourthirds}:
 
 \begin{conjecture}[Exact $\frac{3}{2}\cdot 2^{n-1}$ Minimum Order for Non-Elementary-2 Groups]\label{conj:threehalves}
 For every $n \ge 2$, the exact minimum order of a non-elementary-2 finite abelian group carrying a valid $n$-tuple is $3 \cdot 2^{n-2} = \frac{3}{2}\cdot 2^{n-1}$ (attained by $\Z/3\Z \times (\Z/2\Z)^{n-2}$).
 \end{conjecture}
 
-Theorem~\ref{thm:fourthirds} establishes $|G| \ge \frac{45}{32}\cdot 2^{n-1}$ unconditionally (and $\ge \frac{3}{2}\cdot 2^{n-1}$ whenever any pair $g_r - g_s$ has order $3$, $4$, or $5$), while Theorem~\ref{thm:threehalves} verifies Conjecture~\ref{conj:threehalves} for all $2 \le n \le 6$ and all $n \ge 2$ with $2$-torsion quotient length $1 \le t \le 6$.
+Theorem~\ref{thm:fourthirds} establishes $|G| \ge \frac{23}{16}\cdot 2^{n-1}$ unconditionally (and $\ge \frac{3}{2}\cdot 2^{n-1}$ whenever any pair $g_r - g_s$ has order $3$, $4$, or $5$), while Theorem~\ref{thm:threehalves} verifies Conjecture~\ref{conj:threehalves} for all $2 \le n \le 7$ and all $n \ge 2$ with $2$-torsion quotient length $1 \le t \le 7$.
 
 \begin{conjecture}[Strong Fourier Anti-Correlation for Cyclic Valid Tuples]\label{conj:fourier}
 For valid cyclic $n$-tuples $A \subseteq \Z/N\Z$ ($n \ge 3$), the weighted Fourier energy ratio of Theorem~\ref{thm:fourier} satisfies $\eta \le \eta_0$ for an absolute constant $\eta_0 < \frac{4}{9}$ (empirical Fonollosa values lie in $[0.24, 0.31]$).
@@ -299,7 +427,7 @@ By Theorem~\ref{thm:fourier}, any proof of $\eta \le \frac{1}{4}$ for cyclic val
 
 \section{Machine Verification and Reproducibility}
 
-All proofs are formalized in Lean~4 (\texttt{leanprover/lean4:v4.37.0-rc1}, Mathlib4 commit \texttt{8ec7bd8e5f837ab7e335374928e18341c4e9f385}) across 20 Lean library modules (plus \texttt{CheckAxioms.lean}) in \url{https://github.com/Sun16z/min-modulus-gap}. Running \texttt{lake build} and \texttt{lake env lean CheckAxioms.lean} (also enforced automatically in GitHub Actions CI) confirms that all 134 audited theorems and lemmas depend strictly on the three standard axioms \texttt{[propext, Classical.choice, Quot.sound]}, with zero \texttt{sorryAx}, zero \texttt{Lean.ofReduceBool} (\texttt{native\_decide}), and zero custom axioms.
+All proofs are formalized in Lean~4 (\texttt{leanprover/lean4:v4.37.0-rc1}, Mathlib4 commit \texttt{8ec7bd8e5f837ab7e335374928e18341c4e9f385}) across 68 Lean library targets (plus \texttt{CheckAxioms.lean}) in \url{https://github.com/Sun16z/min-modulus-gap}. Running \texttt{lake build} and \texttt{lake env lean CheckAxioms.lean} (also enforced automatically in GitHub Actions CI) confirms that all 258 audited theorems and lemmas depend strictly on the three standard axioms \texttt{[propext, Classical.choice, Quot.sound]}, with zero \texttt{sorryAx}, zero \texttt{Lean.ofReduceBool} (\texttt{native\_decide}), and zero custom axioms. The C programs and Python scripts behind the computer experiments of Section~\ref{sec:gap} are in \texttt{experiments/rigidity\_tiling/cover/}; those results are computational evidence, not kernel-checked proofs.
 
 \paragraph{Transparency statement.}
 The mathematical exploration, proof engineering, and Lean~4 formalization were developed using an AI-assisted, multi-model adversarial research workflow directed and reviewed by the author (incorporating cross-model strategic feedback and dedicated counterexample hunting prior to formalization); complete logical soundness is independently guaranteed by the Lean~4 kernel.
