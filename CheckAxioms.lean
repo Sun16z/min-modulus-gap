@@ -280,3 +280,4 @@ zero `Lean.ofReduceBool` (`native_decide`), and zero custom axioms.
 #print axioms MinModulusGap.Reduction.descent
 #print axioms MinModulusGap.Reduction.reduction
 #print axioms MinModulusGap.Reduction.conjecture_of_typeA_and_sparse
+#print axioms MinModulusGap.Reduction.conjecture_of_typeA_and_critical

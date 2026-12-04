@@ -13,6 +13,10 @@ valid `s`-subset of `ZMod M` (`descent`).
 Conjecture 1, `2^n ≤ N + 2^⌊log₂ n⌋`, unless `N = 2^n − 2^j` for some `j` with `2^j > n`
 (`reduction`).
 
+**Critical modulus.** Combining this with one fold and induction on `n`, a counterexample can sit
+only at the single modulus `N = 2^n − 2^(⌊log₂ n⌋ + 1)`, and only when `n` is not a power of two
+(`conjecture_of_typeA_and_critical`).
+
 So under the A-type conjecture, a counterexample to Conjecture 1 can only sit at a modulus of the
 sparse form `2^n − 2^j`. Such a modulus arises from a half-turn-free endpoint at
 `M = 2^s − 1` or `M = 2^s − 2` lifted `k` times.
@@ -93,5 +97,55 @@ theorem conjecture_of_typeA_and_sparse
   rcases reduction hA n N hN A hcard hval with h | ⟨j, hj, hNj⟩
   · exact h
   · exact (hS n N j A hn hN hcard hval hj hNj).elim
+
+/-- **Critical-modulus form.** Under the weak A-type conjecture, Conjecture 1 holds for every `n`
+as soon as no valid `n`-subset exists at the single *critical* modulus
+`N = 2^n − 2^(⌊log₂ n⌋ + 1)`.
+
+Proof by strong induction on `n`. A half-turn-free set is handled by the A-type bound. Otherwise
+one fold and the induction hypothesis give `N ≥ 2^n − 2^(⌊log₂(n−1)⌋ + 1)`, while `reduction`
+forces `N = 2^n − 2^j` with `2^j > n`; together these pin `j = ⌊log₂ n⌋ + 1`. (When `n` is a power
+of two the two constraints are incompatible, so no critical case arises.) -/
+theorem conjecture_of_typeA_and_critical
+    (hA : ∀ (s M : ℕ) (E : Finset (ZMod M)), 0 < M → #E = s → IsValidMod E →
+      HalfTurnFree E → 2 ^ s ≤ M + 2)
+    (hC : ∀ (n N : ℕ) (A : Finset (ZMod N)), 0 < N → #A = n → IsValidMod A →
+      N + 2 ^ (Nat.log 2 n + 1) = 2 ^ n → False) :
+    ∀ (n N : ℕ) (A : Finset (ZMod N)), 0 < N → #A = n → IsValidMod A →
+      2 ^ n ≤ N + 2 ^ Nat.log 2 n := by
+  intro n
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    intro N A hN hcard hval
+    rcases Nat.lt_or_ge n 2 with hn | hn
+    · have h1 : 2 ^ n ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) (by omega)
+      have h2 : 1 ≤ 2 ^ Nat.log 2 n := Nat.one_le_two_pow
+      omega
+    have hL1 : 1 ≤ Nat.log 2 n := Nat.le_log_of_pow_le (by norm_num) (by simpa using hn)
+    have hL2 : 2 ≤ 2 ^ Nat.log 2 n := by
+      calc 2 = 2 ^ 1 := by norm_num
+        _ ≤ 2 ^ Nat.log 2 n := Nat.pow_le_pow_right (by norm_num) hL1
+    by_cases hH : HalfTurnFree A
+    · have := hA n N A hN hcard hval hH
+      omega
+    · simp only [HalfTurnFree, not_forall, not_not] at hH
+      obtain ⟨a, ha, b, hb, hab, h2⟩ := hH
+      have : NeZero N := ⟨Nat.pos_iff_ne_zero.mp hN⟩
+      obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+      obtain ⟨hN2, hpos, B, hB, hBv⟩ := cyclic_fold hcard hval ha hb hab h2
+      have hm := ih m (by omega) (N / 2) B hpos hB hBv
+      -- one fold: `2^(m+1) ≤ N + 2^(log m + 1)`
+      have hfold : 2 ^ (m + 1) ≤ N + 2 ^ (Nat.log 2 m + 1) := by
+        rw [pow_succ, pow_succ]; omega
+      rcases reduction hA (m + 1) N hN A hcard hval with h | ⟨j, hj, hNj⟩
+      · exact h
+      · exfalso
+        have hjL : Nat.log 2 (m + 1) < j := Nat.log_lt_of_lt_pow (by omega) hj
+        have hmono : Nat.log 2 m ≤ Nat.log 2 (m + 1) := Nat.log_mono_right (by omega)
+        have hjle : j ≤ Nat.log 2 m + 1 := by
+          have : 2 ^ j ≤ 2 ^ (Nat.log 2 m + 1) := by omega
+          exact (Nat.pow_le_pow_iff_right (by norm_num)).mp this
+        have hjeq : j = Nat.log 2 (m + 1) + 1 := by omega
+        exact hC (m + 1) N A hN hcard hval (hjeq ▸ hNj)
 
 end MinModulusGap.Reduction

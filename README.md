@@ -8,7 +8,7 @@ This repository contains complete, **Lean 4 kernel-verified** proofs (**169 audi
 
 ## Current research at the even-modulus coupling bound
 
-The axiom audit now lists 243 declarations. The newer structural modules and the
+The axiom audit now lists 244 declarations. The newer structural modules and the
 coupling obstruction below extend the v9 results described in the historical overview.
 
 **Reduction to the A-type conjecture (`MinModulusGapReduction.lean`).**
@@ -20,12 +20,21 @@ has `2^s ≤ M + 2` (proved for `s ≤ 7`). Then every valid `n`-subset of `ZMod
 satisfies Conjecture 1, `2^n ≤ N + 2^⌊log₂ n⌋`, **unless `N = 2^n − 2^j` with
 `2^j > n`** (`reduction`). So, conditionally on the A-type conjecture, Conjecture 1 is
 equivalent to the absence of counterexamples at these sparse moduli
-(`conjecture_of_typeA_and_sparse`). Such moduli come only from half-turn-free endpoints
+(`conjecture_of_typeA_and_sparse`). Adding one fold and induction on `n` narrows this to a
+**single critical modulus per `n`**: under the weak A-type conjecture, Conjecture 1 holds for all
+`n` provided no valid `n`-subset exists modulo `2^n − 2^(⌊log₂ n⌋ + 1)`
+(`conjecture_of_typeA_and_critical`). For `n` a power of two there is no critical case at all.
+The critical moduli are 24, 56, 120 for `n = 5, 6, 7` (below the proved minima 28, 60, 124),
+then 496 for `n = 9` and 1008 for `n = 10`. Sparse moduli come only from half-turn-free endpoints
 at `M = 2^s − 1` or `2^s − 2` lifted `k` times. `MinModulusGapMersenneLift` and
 `even_construction_no_lift` already rule out over-lifting for the binary and even
 canonical endpoints. Computer searches of all half-turn-free endpoints for `s ≤ 6`
 found no lift of any endpoint at `M = 2^s − 2`, and lift depths at `M = 2^s − 1`
-that never exceed what Conjecture 1 allows.
+that never exceed what Conjecture 1 allows. For `s = 7` there is no half-turn-free valid
+7-set at `M = 126` at all. Together with the `n = 8` A-type search (none below 254), this
+means the critical moduli 496 (`n = 9`) and 1008 (`n = 10`) can only be reached by a
+half-turn-free set at the top level, so (by computer, not yet in Lean) Conjecture 1 for
+`n ≤ 10` follows from the A-type conjecture for `s = 8, 9, 10` alone.
 
 A kernel-checked counterexample in `MinModulusGapCouplingObstruction.lean` rules out
 using dissociation, no order-two differences, and only the singleton conditions
