@@ -269,3 +269,46 @@ two-progression sets.
 
 **Overnight check in progress.** `s = 9`, odd `M = 513 … 635`. The prediction from §6.3 is that
 `M = 513 … 633` carry no valid set and `M = 635` carries exactly one class (the two-chain set).
+
+### 6.5 A proved lemma for one progression, and why doubling progressions appear
+
+**Lemma (single progression, proved).** Let `s ≥ 4`, `B = {1, 2, 4, …, 2^(s−1)}` and `M = 2^s + d`
+with `1 ≤ d < 2^(s−3)`. Then `B` is not valid modulo `M`, and hence neither is any `u·B + t` with
+`u` a unit.
+
+*Proof.* `ΣB = 2^s − 1 ≡ 2^(s+1) + d − 1 (mod M)`. Take four copies of `2^(s−1)` together with the
+binary digits of `d − 1`. Since `d − 1 ≤ 2^(s−3) − 2` has at most `s − 4` binary digits, this is a
+multiset of at most `s` elements of `B`, with integer sum `2^(s+1) + d − 1`. Splitting a term
+`2^k` (`k ≥ 1`) into two copies of `2^(k−1)` keeps the sum and adds one term. The all-ones
+multiset has more than `s` terms, so splitting reaches exactly `s` terms. The resulting size-`s`
+multiset hits `ΣB` modulo `M`, and it differs from `B` because its integer sum differs. ∎
+
+The bound is sharp (`single_gp.py`, `4 ≤ s ≤ 11`): near `2^s`, `B` is valid exactly at
+`M = 2^s − 2, 2^s − 1, 2^s` and then next at `2^s + 2^(s−3)`. At that value `d − 1` has `s − 3`
+digits and the witness would need `s + 1` terms. So **for one progression the gap above `2^s` is
+proved**, and its exact length is `2^(s−3)`. (For the general structural conjecture the remaining
+case is two progressions, a two-parameter family.)
+
+**Why doubling progressions.** Validity says that no size-`h` multiset with *distinct* elements
+(a subset) shares its sum with any other size-`h` multiset. So every coincidence `P ~ Q` must have
+a repeated element on both sides. In size 3, after cancelling common elements (which would leave a
+forbidden size-2 coincidence), the only allowed shapes are
+* `{a, a, d} ~ {b, b, b}`: `d + 2a = 3b`, i.e. `(a, b, d)` is a doubling triple `c + u·{1, 2, 4}`;
+* `{a, a, b} ~ {c, c, d}`: `2a + b = 2c + d`;
+* `{a, a, a} ~ {b, b, b}`, which needs `3 | M`.
+
+So doubling progressions are chains of the cheapest coincidences that validity allows.
+`rel3.py` counts size-3 coincidences per canonical class:
+
+| `s` | `M` | per class |
+|---|---|---|
+| 7 | 127 (Mersenne) | 21 (7 doubling, 14 two-pairs) |
+| 7 | 155 | 17 |
+| 7 | 157, 159, 161, 163 | 13, 16, 13, 13 |
+| 6 | 75, 77, 79, 81 | 12, 9.5, 10.3, 8.8 |
+| 6 | 95, 101 | 6.8, 6.3 |
+
+Near-extremal sets are saturated with the allowed low-order coincidences, and the count falls as
+`M` grows. This is the shape of an *inverse theorem* (in the spirit of Freiman): small modulus ⇒
+many allowed coincidences ⇒ doubling structure. That is a plausible route to the structural
+conjecture of §6.4.
