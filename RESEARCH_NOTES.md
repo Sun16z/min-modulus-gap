@@ -497,7 +497,7 @@ multiset-count DP. It agrees with the exhaustive searches (0 at 33, 65–73, 129
 | 11 | 2047 … 2555 | only at 2047 (7 sets) and 2555 (76 sets) |
 
 So the two-progression conjecture of §6.4 implies the odd gap (odd stability, §6.3) at least for
-`s ≤ 11`. For `s = 9` this also covers 619–633, where the full exhaustive search is still running.
+`s ≤ 11`. For `s = 9` the full exhaustive search has since finished (§6.15) and agrees.
 `s = 11` finished (`gap_s11/summary.txt`, 255 odd moduli).
 
 *Small witnesses are not enough.* Many gap candidates pass the size-2 and size-3 tests (for
