@@ -588,3 +588,30 @@ fallback and large in-degrees do not occur together. A proof past `3/2` along th
 against 102 one-sided at `s = 8`, `M = 255`), and they form cliques of growing size. Bounding them
 needs constraints between *several* coincidences, like Gemini's remark that `2x + y₁ + z₁` and
 `2x + y₂ + z₂` cannot both vanish. A single coincidence never suffices.
+
+### 6.12 The U-bound as a sumset inequality; fallback as a Kraft sum
+
+**Reformulation** (`twogp/sumset_form.py`, checked on 377 set/anchor pairs). `Σ(D)` is symmetric:
+`Σ(D) = ΣD − Σ(D)`. Reflecting `U_b` therefore gives
+  `|U_b| = |Σ(D) + D₀|`,  `D₀ = D ∪ {0}`,  and  `Σ(D) + D₀ = Σ(D) ∪ ⋃_x (Σ(D \ x) + 2x)`.
+So the U-bound is the sumset inequality
+  **`|Σ(D) + D₀| ≥ 2|Σ(D)| − 1`** (odd moduli; `− 2` in general),
+that is, adding one more element of `D₀` (with repetition allowed) almost doubles the set of
+subset sums. Kneser and Cauchy–Davenport only give `|Σ(D)| + m` here. The doubling has to come
+from validity, through the translates `Σ(D \ x) + 2x`, each of size `2^(m−1)`.
+
+**Fallback as a Kraft sum** (`twogp/kraft.py`). Fix a direction `x`. `T ⊆ D \ x` falls back iff
+`Σ(T) + 2x = Σ(S)` with `S ⊆ D \ x` and `|S| ≤ |T|` (§6.11). Cancelling `S ∩ T` leaves a
+*reduced relation* `r = (T₀, S₀)` of length `w(r) = |T₀| + |S₀|`. Each reduced relation accounts
+for a fraction `2^(−w)` of all `T`, so
+  `f_x ≤ K_x := Σ_r 2^(−w(r))`.
+Here `w = 1` happens only for `y + 2x = 0`, a doubling triple through the anchor, which gives
+exactly `1/2` (Gemini's observation). On all half-turn-free valid two-progression sets tested
+(`s = 5, 6, 7`), `f_x = K_x`, so the covered families are disjoint. The maximum is
+`0.5625 = 1/4 + 1/4 + 1/16` (lengths 2, 2, 4). So bounding the fallback is a Kraft-type question:
+which families of reduced relations can coexist in a valid set? This is the same obstruction as
+for the collisions of §6.11. Single coincidences are always allowed, and only interactions
+between several of them are constrained.
+
+*s = 9 exhaustive gap run:* `N = 619 … 631` all carry no valid set. Only `N = 633` is still
+running.
