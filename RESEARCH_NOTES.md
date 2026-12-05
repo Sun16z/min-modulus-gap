@@ -1512,3 +1512,48 @@ is balanced.
 **Status.** Lemma K is a clean, validity-free conjecture. It is verified for `n ≤ 7` at the
 critical modulus, and it would remove the even-rigidity hypothesis. A proof needs an adaptive
 (set-dependent) argument; it is the same obstacle as for Mersenne rigidity.
+
+### 6.29 Lemma K as linear algebra over `F_2`; the case `|O| = 2` (2026-12-06)
+
+Programs: `experiments/abelian_typeA/span.c`, `consistent.c`.
+
+**`F_2` form.** For a short relation `d`, its parity vector is `w = d mod 2`. The entry 2 and
+the zero entries vanish, so `w = 1_{P ∪ Q}`, of even weight. A colouring `f ∈ F_2^n` escapes
+every short killer iff `⟨f, w⟩ = 1` for all `w ∈ W(C)`. The escaping colourings form either the
+empty set or a coset `f₀ + W^⊥`, and `1 ∈ W^⊥` (complements). The system is inconsistent exactly
+when an odd number of short relations sum to a vector in `2Z^n`. Lemma K says that **every
+escaping colouring is a singleton** `e_b` (or its complement).
+
+**Data at `M = 2^(n−1) − 1`.**
+
+| `n` | sets | rank of `span W` (count) | consistent sets | solution weights |
+|---|---|---|---|---|
+| 4 | 20 | 2 (12), 3 (8) | 8 | all 1 |
+| 5 | 1,001 | 2 (150), 3 (640), 4 (211) | 50 | all 1 |
+| 6 | 142,506 | 3 (19,500), 4 (87,750), 5 (35,256) | 576 | all 1 |
+
+* The span is often far from full (the maximum is `n − 1`). Then the system is always
+  inconsistent, through an odd dependency among short relations. Solutions appear only at
+  rank `n − 1`, and at rank `n − 2` for `n = 5` (two singleton solutions).
+* A consistent set need not be "binary plus one point". For `n = 6`, only 36 of the 576 solutions
+  have `C \ {b}` an affine binary set. An example is `C = {0, 1, 2, 5, 7, 15}` mod 31 with
+  `b = 0`. Short relations therefore force the colouring, not the set. Rigidity of `C` needs
+  longer relations.
+
+**The case `|O| = 2` for valid lifts (all relations, not only short ones).** Let `O = {u, v}`,
+`R = E` and `w = (u + v)/2` (`M` odd). Consider the multisets
+`m(S, α, β) = 1_S + α·δ_u + β·δ_v` with `S ⊆ R` and `α + β = n − |S|`. All of them have the
+same parity `Σ_O m ≡ n − |S|`. The difference of two of them is a `Δ`-relation, up to sign, unless
+the anchor differences cross by `≥ 2` in opposite directions. Inside one size layer this allows
+only two splits per `S` (`α − β ∈ {δ, δ + 2}`), so each parity class gets at most `2^(n−2)`
+points. That is half of what pigeonhole needs. The clique search confirms the cap: `n = 6` with
+4 + 2 colours gives 26 against 32, the same as 3 + 3. For `n = 5`, 3 + 2 reaches 16 only because
+of extra exclusions (distinctness, odd multipliers). So `|O| = 2` is not easier for packing.
+
+**What a proof must do.** Pigeonhole guarantees one anchored collision per anchor (`M + 1`
+points in `M` residues). In a balanced valid lift each such collision is parity-odd. A
+contradiction needs **two** collisions whose difference is a short parity-even vector. That is a
+lattice-closure step (`r₁ − r₂ ∈ L`), the same kind as the three-relation obstruction of §6.22.
+So the natural next tool is a relation-level branch-and-cut for the balanced statement at
+`n = 6, 7`, of the kind in §6.25. Its certificates may show which two-collision patterns always
+occur.
