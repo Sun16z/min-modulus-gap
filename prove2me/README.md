@@ -37,6 +37,18 @@ All proofs are checked by the Lean kernel. Nothing uses `native_decide`. `#print
 `[propext, Classical.choice, Quot.sound]` for the soundness theorem and `[propext]` for a search
 part.
 
+## Connecting to the mission tree
+
+`tools/gen_connect.py` prepares one more step for after the main theorem is public. The Open node
+`MinModulusMission.no_minimal_critical_tuple_with_no_large_full_core_below_145` (the `n ≤ 144`
+residual of the minimal-critical leaf) assumes `n = 7 → Even N` and
+`N < 2^n - 2^⌊log₂ n⌋`. So for `n = 7` it has `N` even and `N < 124`, which the even-modulus
+theorem excludes. The reduction
+`Solutions/Sol_MinModulusMission_no_minimal_critical_tuple_with_no_large_full_core_below_145.lean`
+closes dimension seven and leaves the new child `…_from_eight_below_145` (`8 ≤ n ≤ 144`, every
+other hypothesis verbatim). It is submitted with `submit/prove2me_submit.py --connect`, which
+refuses to run until the even theorem is public.
+
 ## Files
 
 * `Definitions/Def_MinModulusSevenSearch.lean` is the new definition. `Def_MinModulusValidTuple.lean`

@@ -5,7 +5,9 @@ Run from the workspace root:
 
     python3 submit/prove2me_submit.py            # upload everything as PRIVATE, resumable
     python3 submit/prove2me_submit.py --status   # refresh and print the current state
-    python3 submit/prove2me_submit.py --make-public   # LAST step, irreversible, asks to confirm
+    python3 submit/prove2me_submit.py --make-public   # irreversible, asks to confirm
+    python3 submit/prove2me_submit.py --connect       # after --make-public: attach n = 7 to the
+                                                      # open leaf below_145 (public, asks to confirm)
 
 The API key is read from the environment variable PROVE2ME_TOKEN, or typed at a hidden prompt.
 It is never printed and never written to disk. Progress is kept in submit/state.json, so the
@@ -289,6 +291,61 @@ def make_public(st):
     print(code, json.dumps(r, indent=1)[:2000])
 
 
+def connect(st):
+    """After make-public: attach the n = 7 result to the open leaf below_145 (PUBLIC submissions)."""
+    C = json.load(open(os.path.join(HERE, "connect.json")))
+    cs = st.setdefault("connect", {})
+    for name in C["requires_public"]:
+        tid = st["problems"].get(name, {}).get("theorem_id")
+        if not tid:
+            sys.exit(f"{name} was never created; run the main upload first.")
+        _, r = request("GET", f"/theorems/{tid}")
+        if r.get("visibility") != "public" or r.get("status") != "Proved":
+            sys.exit(f"{name} is {r.get('status')} / {r.get('visibility')}: run --make-public first.")
+    _, r = request("GET", f"/theorems/{C['parent']['theorem_id']}")
+    print(f"target: {C['parent']['theorem_name']}  status {r.get('status')}")
+    if r.get("status") != "Open":
+        sys.exit("The target is no longer Open; nothing to do.")
+    if not cs.get("child_id"):
+        print("\nThis creates the PUBLIC open problem")
+        print("  " + C["child"]["theorem_name"])
+        print("and submits a PUBLIC reduction of the target to it. It cannot be undone.")
+        if input("Type CONNECT to continue: ").strip() != "CONNECT":
+            sys.exit("Cancelled; nothing was changed.")
+        if not cs.get("job_id") or cs.get("job_status") in ("FAILED", "ERROR"):
+            code, r = request("POST", "/submit-problem", {"problems": [C["child"]]})
+            if code >= 300 or not r.get("jobs"):
+                sys.exit(f"submit-problem refused ({code}): {r}")
+            cs["job_id"] = r["jobs"][0]["job_id"]; cs["job_status"] = "PENDING"; save(st)
+        while cs["job_status"] not in DONE_JOB:
+            time.sleep(POLL)
+            r = poll_job(cs["job_id"])
+            cs["job_status"] = r.get("status", cs["job_status"])
+            if r.get("theorem_id"):
+                cs["child_id"] = r["theorem_id"]
+            save(st)
+        if cs["job_status"] != "PUBLISHED":
+            sys.exit(f"The child did not publish: {r.get('error_message')}")
+        say("child problem PUBLISHED")
+    if not cs.get("submission_id") or cs.get("status") == "ERROR":
+        content = open(os.path.join(ROOT, C["parent"]["solution"]), "rb").read()
+        raw, hdr = multipart({"theorem_id": C["parent"]["theorem_id"],
+                              "explanation": C["parent"]["explanation"]},
+                             {"file": ("solution.lean", content)})
+        code, r = request("POST", "/verify", raw=raw, headers=hdr)
+        if code >= 300 or "submission_id" not in r:
+            sys.exit(f"/verify refused ({code}): {r}")
+        cs["submission_id"] = r["submission_id"]; cs["status"] = "PENDING"; save(st)
+        say("reduction submitted")
+    while cs["status"] not in DONE_PROOF:
+        time.sleep(POLL)
+        _, r = request("GET", f"/verify?submission_id={cs['submission_id']}")
+        cs["status"] = r.get("status", cs["status"]); cs["error"] = r.get("error_message", ""); save(st)
+    print("reduction:", cs["status"], cs.get("error", "")[:1500])
+    if cs["status"] in OK_PROOF:
+        say("Done: dimension seven is now part of the mission tree.")
+
+
 def main():
     global API_KEY
     API_KEY = os.environ.get("PROVE2ME_TOKEN") or getpass.getpass("Prove2Me API key (hidden): ").strip()
@@ -301,6 +358,8 @@ def main():
         return status(st)
     if "--make-public" in sys.argv:
         return make_public(st)
+    if "--connect" in sys.argv:
+        return connect(st)
     say("1/4 definition (private)")
     step_definition(st)
     say(f"2/4 {len(MANIFEST['problems'])} theorem statements (private)")
