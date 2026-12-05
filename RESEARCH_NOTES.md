@@ -1881,3 +1881,55 @@ use Mersenne rigidity.
 2. *AP case, triangle, odd `n`.* The order-3 coset reduction in (c).
 3. *AP-free.* Prove the minimum-support cross-anchor statement (e), using excess ≥ 3 at every
    anchor from (b).
+
+### 6.34 Piece 3, first attack on the star case: what one anchor and the minimum-support rule can and cannot do (2026-12-06)
+
+Programs: `experiments/mersenne_rigidity/star.c`, `msall2.c`, `msheavy.c`.
+
+**Lemma (no triple fibres).** In a Rule-1-free set, every anchored cube has fibres of size at
+most 2.
+
+Proof. Write `p_U = 1_U − |U|·e_a`. If `p_V − p_U ∈ L`, then `p_V − p_U ∈ Δ` whenever
+`|U| ≥ |V|`. Take three subsets with one sum, ordered `|U₁| ≥ |U₂| ≥ |U₃|`. Then
+`(p_{U₂} − p_{U₁}) + (p_{U₃} − p_{U₂}) = p_{U₃} − p_{U₁}` is a nonzero element of `L ∩ Δ`. It is the
+sum of two `Δ`-relations, so it is parity-even. ∎
+
+Consequences. The excess `e_a` equals the number of doubled values, and `e_a − 1` residues are
+missed. Complementation pairs the doubled values. Only one of them can be self-complementary,
+namely `2v = ΣY`, coming from a relation of full support.
+
+**The star case is not small at its centre.** Count pairs (set, centre) at `n = 6` that pass
+Codex's centre test (every collision at the centre has `k ≥ 1` and `S ⊇` the leaves). There
+are 4,176:
+* single edge (`l = 1`): excess 4–9;
+* `l = 2`: excess 3;
+* `l = 5`: the binary sets, excess 1.
+
+So, as in the AP-free branch, the work is cross-anchor.
+
+**Minimum-support rule, all sets at `n = 6`.** Rule: take a relation `r` with minimum `|N(r)|`
+and look for an anchor `b ∈ N(r)` with a CUBE relation `r'` such that `N(r') ∩ N(r) = ∅`.
+* It works for 142,110 of 142,506 sets.
+* The 396 failures are the 36 binary sets plus 360 non-binary sets. These 360 have no anchor
+  without short collisions, so Theorem B does not cover them.
+* In those failures the minimum relation is a QUAD (both signs). Example: in
+  `{0, 1, 3, 7, 10, 18}` mod 31 the minimum relation is `0 + 10 = 3 + 7`, and **no** killing pair
+  involves it. The killing pairs are heavy relations with `|N| = 3`, e.g.
+  `3·0 = 3 + 10 + 18` at anchor 0 against `3 + 2·18 = 0 + 1 + 7` at anchor 18 (`b = 18 ∈ N(r)`).
+* Restricting `r` to **heavy** relations (some coefficient `≥ 2`) fixes these, but 570 sets
+  still fail (`msheavy.c`). Their minimum heavy relation is an AP edge (the star case), or they
+  are AP-free with QUADs (210 sets).
+
+Codex's form is AP-free, QUAD-free, `r` any CUBE with minimum `N`. It held for all 204,960 such
+sets at `n = 7`, but it does not extend unchanged.
+
+**Working picture for piece 3.** Three regimes, each needing its own cross-anchor witness:
+* **(i)** AP present: an AP edge `{a, v}` forces every relation to meet `{a, v}`.
+* **(ii)** AP-free with a QUAD: every relation's `N` meets both sides of the QUAD.
+* **(iii)** AP-free and QUAD-free: the minimum-`N` heavy CUBE with `b ∈ N(r)`, verified at
+  `n = 7`.
+
+Regimes (i) and (ii) give each other relation a strong "hitting" constraint. The next step is to
+use it as in Theorem B: a constraint "every collision at `b` hits the set `H`" makes the cube of
+`C \ H` at `b` injective, as with the leaf `v` in the centre test. Then a counting or domino
+argument has to show that this injectivity is impossible.
