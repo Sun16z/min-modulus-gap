@@ -1711,3 +1711,76 @@ At the anchor `b` the pair `{b − u, b + u} ~ ∅` is a collision with `|S| = 2
 input for "balanced exclusion for all `n`" is **(A)**: a clique of size `2^(n−1)` modulo every
 **short** parity-odd anchored collision shape. This is the case computed for `n ≤ 7`
 (`J = 2`, `R = 2`). Theorem B also shows the near-full shapes never need a clique.
+
+### 6.32 Disjoint negative supports: a colour-free test that leaves only the binary sets (2026-12-06)
+
+Programs: `experiments/mersenne_rigidity/apstar.c`, `intersect.c`. The 3-AP observations below
+were suggested by Codex in reply to `BRIEF_balanced_exclusion.md`. The numbers are reproduced here.
+
+**Rule 1.** In a valid lift every nonzero `r ∈ L ∩ Δ` is parity-odd. Take two such relations
+`r, r'` with `r' ≠ −r`. Their sum `r + r'` is a nonzero parity-even element of `L`. It lies in `Δ`
+exactly when the **negative supports** `{i : r_i = −1}` and `{i : r'_i = −1}` are disjoint. So,
+if `C` has a valid lift with any colouring, balanced or not, **the negative supports of all
+nonzero relations in `L ∩ Δ` pairwise intersect** (antipodal pairs `±r` excepted).
+
+Three cheap families of relations in `L ∩ Δ`:
+* **AP**: `2e_y − e_x − e_z` when `x + z = 2y`. The negative support is `{x, z}`. Validity makes
+  `x` and `z` differently coloured.
+* **QUAD**: `±(e_x + e_y − e_z − e_w)` when `x + y = z + w`. Both signs are in `Δ`.
+* **CUBE**: a collision of the anchored cube at `a`, written `1_T + k·e_a − 1_S` with
+  `k = |S| − |T| ≥ 0`. Both signs are in `Δ` when `k = 0`.
+
+**Consequences for the AP graph** (Codex). Join `x` and `z` whenever their midpoint is in `C`.
+By Rule 1 the edges pairwise intersect. So the graph is empty or a star; a triangle cannot be
+2-coloured on every edge. In a star the centre has one colour and every leaf the other.
+
+Combined with the normal forms of §6.31:
+* **F** `c + u{0, 1, 2, …, 2^(m−1)}`: the star centred at `c` covers all of `C`. The edge `{c, c + u}`
+  comes from `2·2^(m−1) ≡ 1`. So the centre is alone in its colour, and the set is unbalanced.
+* **N+** (normalised, `L = 2^(n−3)`, `M = 4L − 1`): the disjoint edges `{0, 4}` (midpoint 2) and
+  `{1, 2}` (midpoint `2L + 1`) mean there is no valid lift.
+* **N−**: the disjoint edges `{0, −L}` (midpoint `−L/2`) and `{1, 2L − 2}` (midpoint `−L`) mean
+  there is no valid lift.
+
+Hence, strengthening Theorem B: **in a balanced valid counterexample (`n ≥ 5`), every anchor has a
+short collision.** So (A) may be attacked at an anchor of our choice.
+
+Codex's star test: anchor at the star centre. Every CUBE relation there must have `k > 0` and
+`S ⊇` all leaves. Otherwise Rule 1 applies with an AP edge. Reproduced exactly:
+
+| `n` | sets (`0 ∈ C`) | AP-free | have AP and pass | excluded |
+|---|---|---|---|---|
+| 5 | 1,001 | 0 | 140 | 861 |
+| 6 | 142,506 | 10,980 | 720 | 130,806 |
+
+**Rule 1 on all three families together (`intersect.c`, exhaustive, no colouring used):**
+
+| `n` | `M` | sets | killed by Rule 1 | survivors | survivors with a balanced colouring (F₂ check) |
+|---|---|---|---|---|---|
+| 5 | 15 | 1,001 | 851 | 150 (10 binary) | 0 |
+| 6 | 31 | 142,506 | 142,470 | **36 = all affine binary images** | 0 |
+| 7 | 63 | 61,474,519 | 61,474,477 | **42 = all affine binary images** | 0 |
+
+The pair that kills a set:
+* `n = 6`: AP-only 65,286; needs QUAD 58,537; needs CUBE 18,647.
+* `n = 7`: AP-only 22.6M; needs QUAD 29.7M; needs CUBE 9.2M.
+
+At `n = 6` the 10,980 AP-free sets are all killed. 10,920 of them have a QUAD; the other 60 are
+killed by CUBE pairs. At `n = 7` the run took 8.6 CPU-minutes. Its 42 survivors were checked
+separately to be exactly the affine images of `{0, 1, 2, 4, …, 32}` that contain 0.
+
+**Conjecture S (colour-free).** For `n ≥ 6` and `M = 2^(n−1) − 1`, every `n`-set `C ⊂ Z/M` that is
+not an affine image of `{0, 1, 2, 4, …, 2^(n−2)}` has two AP / QUAD / CUBE relations, not
+negatives of each other, with disjoint negative supports.
+
+Conjecture S would imply the following. Every half-turn-free valid `n`-set mod `2^n − 2` reduces
+mod `M` to a binary set. Its colouring is then forced to be the star (centre alone). So
+**balanced exclusion holds, and the residues are pinned without using Mersenne rigidity**. The
+threshold `n ≥ 6` is the same as in even rigidity (`m ≥ 5`). At `n = 5` there are 140 non-binary
+survivors, none balanced.
+
+Status:
+* `n = 6, 7`: an independent computer proof of balanced exclusion, much shorter than the cliques
+  of §6.30.
+* General `n`: Conjecture S is now the cleanest single target. It is a statement about short
+  relations of one set mod `2^(n−1) − 1`, with no colouring and no lattice packing.
