@@ -24,23 +24,58 @@ DONE_JOB = {"PUBLISHED", "FAILED", "ERROR"}
 OK_PROOF = {"ACCEPTED", "SKETCH_ACCEPTED"}
 DONE_PROOF = OK_PROOF | {"CE", "WA", "SORRY", "FAILED", "ERROR"}
 
+API_KEY = None
 TOKEN = None
+TOKEN_EXP = 0.0
 
 
 def say(*a):
     print(time.strftime("%H:%M:%S"), *a, flush=True)
 
 
+def refresh_token():
+    """Exchange the API key (p2m_...) for a one-hour access token (POST /agent/refresh)."""
+    global TOKEN, TOKEN_EXP
+    if API_KEY.startswith("eyJ"):          # an access token was pasted directly
+        TOKEN, TOKEN_EXP = API_KEY, time.time() + 3000
+        return
+    body = json.dumps({"api_key": API_KEY}).encode()
+    for attempt in range(8):
+        req = urllib.request.Request(API + "/agent/refresh", data=body, method="POST",
+                                     headers={"Content-Type": "application/json",
+                                              "User-Agent": "prove2me-submit/1.0"})
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                d = json.loads(r.read().decode())
+            TOKEN = d["access_token"]
+            TOKEN_EXP = float(d.get("expires_at") or time.time() + 3600)
+            return
+        except urllib.error.HTTPError as e:
+            if e.code in (401, 403):
+                sys.exit("The API key was rejected by /agent/refresh (expired or mistyped).\n"
+                         "Copy a fresh key from the website (account menu > API key) and run again.")
+            if e.code in (429, 500, 502, 503, 504):
+                time.sleep(15 * (attempt + 1)); continue
+            sys.exit(f"/agent/refresh failed ({e.code}): {e.read().decode(errors='replace')[:300]}")
+        except (urllib.error.URLError, TimeoutError) as e:
+            say(f"  network problem ({e}); retrying"); time.sleep(15 * (attempt + 1))
+    sys.exit("Could not reach /agent/refresh; run the script again later.")
+
+
 def request(method, path, body=None, headers=None, raw=None):
-    h = {"Authorization": f"Bearer {TOKEN}", "User-Agent": "prove2me-submit/1.0"}
     data = None
+    base = {"User-Agent": "prove2me-submit/1.0"}
     if body is not None:
         data = json.dumps(body, ensure_ascii=False).encode()
-        h["Content-Type"] = "application/json"
+        base["Content-Type"] = "application/json"
     if raw is not None:
         data = raw
-    h.update(headers or {})
+    base.update(headers or {})
+    renewed = False
     for attempt in range(8):
+        if time.time() > TOKEN_EXP - 300:
+            refresh_token()
+        h = dict(base, Authorization=f"Bearer {TOKEN}")
         req = urllib.request.Request(API + path, data=data, headers=h, method=method)
         try:
             with urllib.request.urlopen(req, timeout=120) as r:
@@ -48,13 +83,17 @@ def request(method, path, body=None, headers=None, raw=None):
                 return r.status, (json.loads(txt) if txt else {})
         except urllib.error.HTTPError as e:
             txt = e.read().decode(errors="replace")
+            if e.code == 401 and not renewed:
+                renewed = True
+                refresh_token()
+                continue
+            if e.code == 401:
+                sys.exit(f"Request {method} {path} was refused (401) even with a fresh token: {txt[:300]}")
             if e.code in (429, 500, 502, 503, 504):
                 wait = 15 * (attempt + 1)
                 say(f"  server answered {e.code}; retrying in {wait}s")
                 time.sleep(wait)
                 continue
-            if e.code == 401:
-                sys.exit("The API key was rejected (401). Check the key and run again.")
             try:
                 return e.code, json.loads(txt)
             except ValueError:
@@ -251,10 +290,12 @@ def make_public(st):
 
 
 def main():
-    global TOKEN
-    TOKEN = os.environ.get("PROVE2ME_TOKEN") or getpass.getpass("Prove2Me API key (hidden): ").strip()
-    if not TOKEN:
+    global API_KEY
+    API_KEY = os.environ.get("PROVE2ME_TOKEN") or getpass.getpass("Prove2Me API key (hidden): ").strip()
+    if not API_KEY:
         sys.exit("No API key given.")
+    refresh_token()
+    say("API key accepted; access token obtained.")
     st = load_state()
     if "--status" in sys.argv:
         return status(st)
