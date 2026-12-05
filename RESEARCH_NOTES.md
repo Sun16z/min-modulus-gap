@@ -1336,3 +1336,42 @@ unchecked `n = 3` minimality does not weaken the bound. Together with the constr
 lower bound `101/8` (§6.24) is verified; the reported upper bound `368/16 = 23` is only a
 search bound. The trend `10.5, 12.5, 12.5, ≥ 12.625` is still below the target `13.5`.
 
+
+### 6.26 Mersenne rigidity: two quick tests (2026-12-06)
+
+Programs: `experiments/mersenne_rigidity/`.
+
+**Multiplicity cap (`capped.c`).** Call `A` *`c`-capped valid* if the only size-`s` multiset with
+every multiplicity `≤ c` and sum `ΣA` is `A` itself. Among `s`-sets modulo `2^s − 1` containing
+`{0, 1}`, capped validity forces the binary set exactly when
+
+| `s` | smallest sufficient cap | non-binary survivors one cap lower |
+|---|---|---|
+| 5 | 4 | 20 (cap 3) |
+| 6 | 5 | 2 (cap 4), e.g. `{0, 1, 7, 12, 15, 40}` mod 63 |
+| 7 | ≤ 5 | — |
+
+The survivors are killed by relations that use one element `s − 1` times, for example
+`{0^5, 12}` against `{0, 1, 7, 12, 15, 40}`. These are anchored subset-sum coincidences
+(`Σ(A \ {0, 12}) ≡ 0`), so a proof must use the anchor with high multiplicity. Short relations
+with small multiplicities do not suffice.
+
+**Difference-set packing (`omega_clique.py`, `omega_transversal.py`, `omega_transversal_M.py`).**
+Relations form the lattice `L ⊂ H = {e ∈ Z^s : Σe = 0}`, and validity is `L ∩ Δ = {0}` with
+`Δ = {e ∈ H : e ≥ −1}`. If `H/L` has order coprime to `k`, then `kw ∈ L` forces `w ∈ L`, so `L`
+also avoids `k·(Δ \ {0})`. Let `Ω` be the union of `±k·Δ` over such `k`. Any `X ⊂ H` with
+`X − X ⊆ Ω` injects into `H/L`, so `|X| ≤ M`. An `X` of size `2^s − 1` would prove the odd A-type
+bound (G2) for that `s`, and at `M = 2^s − 1` it would be a fundamental domain of every valid
+lattice (a tiling formulation of rigidity).
+
+* With `k` ranging over powers of 2 (valid for every odd `M`), such `X` exist for `s = 3` (7 points)
+  and `s = 4` (15 points: `0`, the six `±1` vectors with sum 0, and the eight `±(4δ_i − 1)`).
+  So G2 holds for `s = 3, 4` by pure packing.
+* For `s = 5` there is none. An `X` of size 31 would be a transversal of the binary lattice. The
+  exhaustive transversal search finds none with entries `|e_i| ≤ 6`. Allowing every `k` coprime to
+  31 does not help either (none with `|e_i| ≤ 4`). The largest clique found has 24 points.
+
+**Conclusion.** From `s = 5` on, difference-set packing in the relation lattice cannot reach the
+Mersenne modulus, even with every dilation the modulus allows. Like covering in §6.2, a proof has
+to use validity beyond "the lattice avoids a fixed set of differences". It must use how the
+relations of a single set fit together.
