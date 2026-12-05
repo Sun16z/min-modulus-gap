@@ -1784,3 +1784,100 @@ Status:
   of §6.30.
 * General `n`: Conjecture S is now the cleanest single target. It is a statement about short
   relations of one set mod `2^(n−1) − 1`, with no colouring and no lattice packing.
+
+### 6.33 Toward Conjecture S: small-excess anchors, the AP triangle, and the AP-free branch (2026-12-06)
+
+Programs: `experiments/mersenne_rigidity/excess.c`, `local.c`, `killstat.c`, `minsupp.c`, `s8.c`.
+Parts (b), (c) and (e) are from a second Codex reply. They were checked here (proof read,
+example recomputed, (e) re-run).
+
+Notation as in §6.31: `Y = (C − a) \ {0}` (`m` elements). The **excess** of the anchor is
+`e_a = 2^m − |image of the anchored cube|`. Since `2^m = M + 1`, the cube misses `e_a − 1`
+residues.
+
+**(a) Excess 1 ⇒ signed binary.** Assume `e_a = 1`, so the cube covers `Z/M` with one value
+doubled. Then the colliding pair `(P, U)` has `P ⊔ U = Y`: an unused coordinate would give a second
+pair. Take any `y₁ ∈ Y` and let `A` be the set of subset sums of `Y \ {y₁}`. It has `2^(m−1)`
+distinct values, because `y₁` separates the pair. Moreover `A ∪ (A + y₁) = Z/M` with
+`|A ∩ (A + y₁)| = 1`.
+* Along a cycle of `x ↦ x + y₁`, the 0/1 membership in `A` has no `00` and exactly one `11`
+  overall. Odd cycles force a single cycle, so `y₁` is a unit.
+* The sequence is then `1 0 1 0 … 1 1`, so `A = v + 2y₁·{0, 1, …, 2^(m−1) − 1}`, an arithmetic
+  progression.
+* Lemma G (§6.31, Step 4) gives `Y \ {y₁} = 2y₁·{±1, ±2, …, ±2^(m−2)}`.
+
+Hence `C = a + u·{0, ±1, ±2, …, ±2^(m−1)}` (any signs). Conversely, every signed binary set has
+excess exactly 1.
+
+**(b) Excess 2 (Codex).** Complementation `U ↦ Y \ U` maps the fibre of `v` to the fibre of `ΣY − v`.
+* A single triple fibre would be closed under complementation, so it would have even size. That
+  is impossible.
+* A self-complementary pair needs `2v = ΣY`, which happens for one value only.
+
+So the two doubled values are complements of each other and come from **one** relation with
+support `m − 1`. Flipping the sign of the generators on the `T` side turns it into a `T = ∅`
+relation and translates the cube. Theorem B then gives normal form F or N for the sign-flipped set.
+
+**Consequence (AP-free branch).** Every set from (a) or (b) contains `0` and `±u, ±2u, ±4u` (this
+needs `m ≥ 3` for (a) and F, and `m ≥ 5` for N). Any choice of signs gives a 3-AP:
+* two adjacent equal signs give `0, u, 2u`;
+* alternating signs give `−2u + 4u = 2u`.
+
+Also, distinctness after sign flips is guaranteed by AP-freeness, since `y = −y'` makes `a` a
+midpoint. Hence: **if `C` has no 3-AP and `n ≥ 6`, every anchor has excess ≥ 3**, i.e. misses at
+least two residues.
+
+**(c) AP triangle (Codex).** Let `x, y, z` be a triangle in the AP graph with midpoints
+`p = (x+y)/2`, `q = (x+z)/2`, `r = (y+z)/2`.
+* Two midpoints inside the triangle force `3(x − y) = 0`. So if `3 ∤ M`, two edges sharing a vertex
+  `x` have midpoints `p, q` outside the triangle.
+* Then `p + q = x + r` is an AP relation (`x = r`) or a QUAD. Its negative support `{p, q}` is
+  disjoint from the edge `{x, y}`. This gives an S-witness directly, without colourings.
+* `3 | M` exactly when `n` is odd, so **for even `n` the triangle case is done**.
+
+For odd `n` the triangle may be a coset of the subgroup of order 3. Codex reduces this case to the
+quotient `Z/(M/3)`: a set of size `n − 2` whose anchored cubes are all injective. It reports none
+for `n = 7` (`Z/21`) and `n = 9` (`Z/85`). Not reproduced here.
+
+**(d) One anchor is not enough.**
+* Many anchors have pairwise-intersecting negative supports among their own cube relations even
+  with AP/QUAD added: 41,076 of 855,036 at `n = 6`, 41,040 of which still have a short collision.
+* Self-killing anchors appear from excess 3 on, but anchors of excess up to 15 can survive alone
+  (`excess.c`).
+* The best killing pair always has small supports at `n = 6` (`killstat.c`; max support of the
+  pair: 3 for 68,250 sets, 4 for 71,280, 5 for 2,940). For large `n`, however, short relations
+  become rare, so a general proof has to use cube collisions.
+
+**(e) Cross-anchor step in the AP-free branch (Codex's proposal, verified).** Take a CUBE relation
+`r` whose negative support `N(r)` has minimum size. Then some anchor `b ∈ N(r)` has a cube relation
+`r'` with `N(r') ∩ N(r) = ∅`.
+* Codex's example: `C = {0, 1, 3, 8, 12, 18}` mod 31. It uses `3·0 = 1 + 12 + 18` and
+  `2·12 + 18 = 0 + 3 + 8`.
+* `minsupp.c` checks the statement on every AP-free and QUAD-free set:
+  * `n = 6`: 60 sets, all one affine class, all pass;
+  * `n = 7`: **204,960 sets, all pass**.
+
+**(f) Conjecture S at `n = 8` (`s8.c`).** `M = 127` is prime, so every 8-set has an affine image
+containing `{0, 1}`. A DFS prunes by AP/QUAD Rule-1 pairs as the set grows, which is valid since
+relations persist in supersets. It finishes with all anchored-cube collisions.
+* **Result:** 889,162,352 leaves survive AP/QUAD pruning. Exactly **8 survivors**, and they are the
+  8 affine images of `{0, 1, 2, 4, …, 64}` that contain `{0, 1}`. Run time: 15.8 CPU-minutes.
+* So **Conjecture S holds for `n = 6, 7, 8`**.
+
+**What the `n = 8` result gives.**
+* Every half-turn-free valid 8-set mod `254 = 2(2^7 − 1)` reduces mod 127 to an affine binary set.
+* Its colouring is the star: the binary set's AP graph is a star centred at the image of 0 that
+  covers `C`, so the centre is alone in its colour.
+* The lift is then unique by CRT.
+
+This is even rigidity at `m = 7`, for `n = 6, 7, 8` (`m = 5, 6, 7`) with Rule 1 as the only
+ingredient. The proof is by computer (exhaustive C search, not yet Lean-checked) and does not
+use Mersenne rigidity.
+
+**Remaining for all `n`.**
+1. *AP case, star.* The AP graph is a star with centre `a`. Every relation must meet each edge
+   `{a, v}`, so every anchored collision at `a` has `S ⊇` leaves and `k ≥ 1`. Show that this forces
+   binary.
+2. *AP case, triangle, odd `n`.* The order-3 coset reduction in (c).
+3. *AP-free.* Prove the minimum-support cross-anchor statement (e), using excess ≥ 3 at every
+   anchor from (b).
