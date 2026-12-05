@@ -1557,3 +1557,62 @@ lattice-closure step (`r₁ − r₂ ∈ L`), the same kind as the three-relatio
 So the natural next tool is a relation-level branch-and-cut for the balanced statement at
 `n = 6, 7`, of the kind in §6.25. Its certificates may show which two-collision patterns always
 occur.
+
+### 6.30 One-level adaptive packing: balanced exclusion for `n = 6, 7` up to near-full-sum relations (2026-12-06)
+
+Programs: `experiments/mersenne_rigidity/adaptive_clique.py` and `adaptive_clique.c` (same
+algorithm, C for `n = 7`), `fullsum_sets.c`. Outputs: `experiments/mersenne_rigidity/adaptive_out/`.
+
+**Idea.** Static packing (§6.27, §6.29) uses one family `X ⊂ H` for every set and stops at 26 < 32
+for `n = 6`. A proof must depend on the set. The cheapest set-dependent input is free: for any
+anchor `a`, the anchored cube has `2^(n−1) = M + 1` points, so it has a collision
+`r = 1_S − 1_T − k·e_a ∈ L` (`S ∩ T = ∅`, `a ∉ S ∪ T`, `k = |S| − |T| ≥ 0` after a sign change).
+Every anchored difference lies in `±Δ`, so in a balanced valid lift `r` is **parity-odd**. Branch on
+the shape of `r` up to the colour-class symmetry, `(es, et, os, ot)` = numbers of even / odd
+elements in `S` and `T`. For each shape, `X` is a clique if every difference `d` has some
+`j ∈ [−J, J]` with `d + j·r` forbidden. Forbidden means `d + j·r = 2^i·k'·w` with `k'` odd and
+coprime to `M`, `w ∈ ±Δ`, and `w` parity-even or `w = e_p − e_q`. If `d ∈ L`, then every `d + j·r` is in
+`L`, so a clique of size `M + 1` rules the shape out. Box `R = 2`, `J = 2`, `M = 2^(n−1) − 1`.
+
+**Results.**
+
+| `n` | colourings (even + odd, anchor even) | shapes | cliques of size `M + 1` | failures |
+|---|---|---|---|---|
+| 5 | 2+3 | 7 | all (sizes 23–45 against 16) | none |
+| 6 | 3+3, 2+4, 4+2 | 16 + 7 + 8 | all but one | `r = (−5, 1, 1, 1, 1, 1)` (3+3): the **full sum** `ΣC = n·a` |
+| 7 | 2+5, 3+4, 4+3, 5+2 | 16 + 16 + 28 + 13 | all but six | only `T = ∅` with `|S| ∈ {n − 2, n − 1}` (`k = 5, 6`) |
+
+Anchors in the odd class are covered by the swapped colouring. Every failing shape is a **full**
+or **near-full** sum: `Σ_{c ∈ C \ {a}} (c − a) = 0`, or the same with one element `b` left out. Its
+large anchor entry cannot be cancelled by small `j`, and the failing clique sizes (26 at `n = 6`;
+32–34 at `n = 7`) equal the static ones.
+
+**Escaping through another anchor.** The anchor is ours to choose. A counterexample must
+therefore have, at **every** anchor `c`, only full or near-full collisions. In particular
+`σ ≡ n·c` or `σ ≡ (n − 1)·c + b` for some `b ∈ C \ {c}` (`σ = ΣC`). Both say that the affine map
+  `φ(x) = σ − (n − 1)·x`
+sends `c` into `C`. So **a counterexample is `φ`-closed**, `φ(C) ⊆ C`, in the same way that the
+binary set is closed under doubling. Exhaustive count with `0 ∈ C` (`fullsum_sets.c`):
+* `n = 6`, `M = 31`: 30 of 142,506 sets are `φ`-closed. Here `φ` is a bijection
+  (`gcd(5, 31) = 1`). For `n = 6` only the full sum fails, which would give `6(c − c') ≡ 0`, so
+  in fact no set survives.
+* `n = 7`, `M = 63`: 407 of 61,474,519 sets are `φ`-closed (`gcd(6, 63) = 3`, so `φ` is not
+  injective).
+
+These few sets have short killers for every balanced colouring (§6.28), so for `n ≤ 7` the
+exclusion follows from one adaptive level plus a small residual family. For `n = 6` it is a
+complete computer proof that needs no search over sets.
+
+**Route to all `n`.** Two statements would prove the balanced exclusion, and with it even
+rigidity ⇐ Mersenne rigidity:
+* **(A)** For every anchored collision shape other than the (near-)full sums, there is a family of
+  `2^(n−1)` points in `H` that is a clique modulo `r`. This needs an explicit construction
+  parametrised by `(es, et, os, ot)`. The cliques found have plenty of slack: 23–45 against 16 at
+  `n = 5`.
+* **(B)** `φ`-closed sets (`φ(x) = σ − (n − 1)x`) have no balanced valid lift. This is an
+  algebraic family. When `gcd(n, M) = 1`, translating the centroid `σ/n` to 0 makes `C` invariant
+  under multiplication by `λ = 1 − n`. So `C` is a union of `λ`-orbits, and each full orbit sums
+  to 0. That gives many relations.
+
+(B) looks tractable. (A) is the real work, but it is now a construction problem with explicit
+targets for each shape, not a search over sets.

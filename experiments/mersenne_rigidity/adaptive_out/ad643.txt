@@ -1,0 +1,9 @@
+n=6 e=4 R=2 M=31 J=2: 1751 points, target clique 32
+  shape (es,et,os,ot)=(1, 0, 1, 0) r=[-2, 1, 0, 0, 1, 0]: clique >= 32 OK
+  shape (es,et,os,ot)=(1, 1, 1, 0) r=[-1, 1, -1, 0, 1, 0]: clique >= 32 OK
+  shape (es,et,os,ot)=(2, 0, 0, 1) r=[-1, 1, 1, 0, -1, 0]: clique >= 32 OK
+  shape (es,et,os,ot)=(2, 0, 1, 0) r=[-3, 1, 1, 0, 1, 0]: clique >= 32 OK
+  shape (es,et,os,ot)=(2, 1, 0, 1) r=[0, 1, 1, -1, -1, 0]: clique >= 32 OK
+  shape (es,et,os,ot)=(2, 1, 1, 0) r=[-2, 1, 1, -1, 1, 0]: clique >= 32 OK
+  shape (es,et,os,ot)=(3, 0, 0, 1) r=[-2, 1, 1, 1, -1, 0]: clique >= 32 OK
+  shape (es,et,os,ot)=(3, 0, 1, 0) r=[-4, 1, 1, 1, 1, 0]: clique >= 32 OK
