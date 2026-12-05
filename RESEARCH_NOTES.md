@@ -1375,3 +1375,67 @@ lattice (a tiling formulation of rigidity).
 Mersenne modulus, even with every dilation the modulus allows. Like covering in §6.2, a proof has
 to use validity beyond "the lattice avoids a fixed set of differences". It must use how the
 relations of a single set fit together.
+
+### 6.27 Balanced sets, parity colourings, and the A-type bound in all abelian groups (2026-12-06)
+
+Programs: `experiments/mersenne_rigidity/parity_clique.py`, `experiments/abelian_typeA/`
+(`gen.c`, `colk.c`, `killers.c`), `experiments/rigidity_tiling/balanced_search.c`.
+
+**Setting.** Let `M` be odd. A half-turn-free `n`-subset `B` of `Z/2M = Z/2 × Z/M` is the same as a
+set `C` of `n` distinct residues mod `M` together with a colouring `O ⊆ C` (the odd elements). Let
+`R(C)` be the nonzero `Δ`-relations of `C` modulo `M`. Then `B` is valid iff `Σ_{i∈O} d_i` is odd
+for every `d ∈ R(C)`. Only `d mod 2` matters, so the valid colourings of a fixed `C` are the
+linear functionals `f` on the even-weight space `E_n ⊂ F_2^n` with `f ≡ 1` on the reductions
+`R̄(C)`. They form an affine subspace, possibly empty. Two consequences:
+
+* If `B` is valid, then `d + d' ∉ Δ` for any `d, d' ∈ R(C)`: their `−1` entries meet.
+* The same holds for `(Z/2)^k × K` with `|K|` odd. A tuple without order-2 differences is a set `C`
+  of distinct elements of `K` with a colouring `col : C → (Z/2)^k`. It is valid iff
+  `Σ d_i col_i ≠ 0` for every `d ∈ R(C)`. Equivalently, the kernel of `col` (a subspace of `E_n`
+  of codimension at most `k`) misses `R̄(C)`.
+
+**Balanced sets.** Call `B` *balanced* if both colour classes have size at least 2. Even rigidity
+reduces to Mersenne rigidity once balanced sets are excluded at `2M = 2^n − 2` (§6.1). The least
+`N ≡ 2 (mod 4)` with a balanced half-turn-free valid `n`-set is 22, 42, 78 for `n = 4, 5, 6`
+(`balanced_search.c`, case A).
+
+* *Packing (`parity_clique.py`).* Look for `X ⊂ H` whose pairwise differences can never lie in the
+  relation lattice of `C`. Such differences are `2^j·k·w` (`k` odd and coprime to `M`), where `w ∈ ±Δ`
+  is either parity-even or of the form `δ_i − δ_j` (residues are distinct). Then `|X| ≤ M`.
+  The target is `|X| = 2^(n−1) > M = 2^(n−1) − 1`.
+
+  | `n` | colour classes | largest `X` | target |
+  |---|---|---|---|
+  | 4 | 2 + 2 | 11 | 8 ✓ |
+  | 5 | 2 + 3 | 16 | 16 ✓ |
+  | 6 | 3 + 3 | 26 (box `R = 3`) | 32 ✗ |
+
+  Without the `δ_i − δ_j` rule the clique sizes are only 7 (`n = 4`) and 13 (`n = 5`). Using the
+  index-`2M` lattice instead is weaker (10 against 15 at `n = 4`). So packing dies at `n = 6`, as it
+  did for Mersenne rigidity at `s = 5`.
+* *Killers are short (`killers.c`).* For every `n`-set `C ∋ 0` modulo `M = 2^(n−1) − 1` and every
+  balanced colouring, some parity-even `Δ`-relation has every multiplicity `≤ 3` and changes at most
+  5 coordinates, for `n = 4, 5, 6` (3,562,650 pairs at `n = 6`). This is much shorter than the
+  multiplicity 5 that capped validity needs to force the binary set (§6.26). It suggests that
+  balanced colourings die for a local reason, but no proof is known.
+
+**The A-type bound in all finite abelian groups (`gen.c`).** Proposed generalisation: *if `G` is a
+finite abelian group carrying a valid `s`-tuple with no order-2 differences, then `2^s ≤ |G| + 2`.*
+For cyclic `G` this is the weak A-type conjecture. The general-abelian extremal family
+`Z/3 × (Z/2)^(n−2)` of §3 has order-2 differences, so it is not a counterexample. Exhaustive checks
+(0 in the tuple, every subset):
+
+* `s = 4`: no valid tuple in `Z2²`, `Z2×Z4`, `Z2³`, `Z3²`, `Z2×Z6`.
+* `s = 5`: none in any of the 15 non-cyclic groups of order `< 30`, among them `Z2×Z14`, `Z2²×Z7`,
+  `Z3×Z9`, `Z5²` and `Z2³×Z3`.
+* `s = 6`: none in any non-cyclic group of order 44–63. That is `Z2×Z22`, `Z3×Z15`, all five
+  non-cyclic groups of order 48, `Z5×Z10`, `Z2×Z26`, `Z3×Z18`, `Z3²×Z6`, `Z2×Z28`, `Z2²×Z14`,
+  `Z2×Z30`, `Z7²` and `Z3×Z21`. Orders below 42 are excluded by `no_two_torsion_diff_linear_gap`.
+* For odd orders: `(Z/3)³` (order 27) carries valid 4-tuples but no valid 5-tuple, and `Z5²`, `Z3×Z9`
+  carry none either. So for `s ≤ 6`, every odd-order group with a valid `s`-tuple has order at
+  least `2^s − 1`.
+
+So for `s ≤ 6` the bound holds in every finite abelian group. Every group of order `2^s − 2` or
+`2^s − 1` that carries such a tuple is cyclic (`Z3×Z21` has none, while `Z63` does). A general-abelian
+statement allows induction through non-cyclic quotients and products (for example
+`Z/2M ≅ Z/2 × Z/M` and the colouring picture above). A cyclic-only statement does not.
