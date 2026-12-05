@@ -1616,3 +1616,98 @@ rigidity ⇐ Mersenne rigidity:
 
 (B) looks tractable. (A) is the real work, but it is now a construction problem with explicit
 targets for each shape, not a search over sets.
+
+### 6.31 Statement (B) proved: for `n ≥ 5` some anchor always has a short collision (2026-12-06)
+
+Programs: `experiments/mersenne_rigidity/onlyfull.c`, `residual.c`, `classify.c`.
+
+Notation: `m = n − 1`, `M = 2^m − 1`, `C ⊂ Z/M` with `|C| = n`. At an anchor `c ∈ C`, the
+**anchored cube** is the list of the `2^m` sums `Σ_{x ∈ U} (x − c)`, `U ⊆ C \ {c}`. A collision
+reduces to disjoint `(S, T)`. It is **short** unless `T = ∅` and `|S| ≥ m − 1` (up to sign).
+§6.30 showed that, in a balanced valid lift at `n = 6, 7`, every collision shape except the
+(near-)full ones is ruled out by a clique. The next theorem shows the (near-)full shapes cannot
+occur alone. It is proved for all `n`, and it does not use colourings.
+
+**Theorem B.** For `n ≥ 5` and every `n`-set `C ⊂ Z/(2^(n−1) − 1)`, some anchor has a short
+collision.
+
+Together with §6.30 this gives: **for `n = 6` and `n = 7` there is no balanced half-turn-free
+valid set mod `2^n − 2`.** The `n = 7` case rests on the 73 clique certificates (`ad7_*.txt`) plus
+Theorem B. The 407 `φ`-closed sets need no separate argument.
+
+**Proof.**
+
+*Step 1: collision types.* Fix `c` and write `Y = (C − c) \ {0}` (`m` nonzero residues). Suppose
+`c` has no short collision. A pair `(P, U)` with equal sums whose reduction is (near-)full is
+`(Y, ∅)` or `(Y \ {y}, ∅)` / `(Y, {y})`. The condition `Σ_{Y \ {y}} = 0` is shared by the last two
+pairs. Two different such conditions cannot both hold, since `Y` has distinct nonzero entries.
+Because `2^m > M` some collision exists, so exactly one of the following holds:
+* **F**: `ΣY = 0`. This is the only collision, so the `2^m − 1` proper subset sums are distinct
+  and cover `Z/M`.
+* **N(y)**: `Σ_{Y \ {y}} = 0` for one `y ∈ Y`. There are exactly two collisions, `∅ ~ Y \ {y}` and
+  `{y} ~ Y`.
+
+*Step 2: a domino lemma.* Suppose `A ⊂ Z/M` satisfies `A ⊔ (A + g) = Z/M \ {t}` (a disjoint union).
+Then `g` is a unit and `A = {t + k·g : k odd, 1 ≤ k ≤ M − 2}`.
+Proof: membership in `A` must alternate along every cycle of `x ↦ x + g`. Every cycle has odd
+length `M / gcd(g, M)`. So there is only one cycle, and it is broken at `t`. ∎
+
+*Step 3: type N.* Let `D = Y \ {y}` and let `A` be the set of proper subset sums of `D`
+(`|A| = 2^(m−1) − 1`). The subset sums of `Y` are `A`, `A + y` and two doubled values. Summing
+them gives `t = y/2` for the one missed residue, so `A ⊔ (A + y) = Z/M \ {y/2}`. By Step 2, `y` is
+a unit and `A = y·{(2k + 1)/2 : k odd}`. Computing mod `M = 4K − 1` (`K = 2^(m−2)`) gives
+  `E := D / (2y)` has its proper subset sums **exactly the interval** `I = [−(K − 1), K − 1]`,
+  each sum once, and `ΣE = 0`.
+
+*Lift to the integers.* Represent each `e ∈ E` by its integer in `I` (singletons are proper
+subsets). Add the positive elements one at a time. A partial sum that first exceeds `K − 1` lies
+in `[K, 2K − 2]`, which is not in `I` mod `M`. So the sum of the positive elements is at most
+`K − 1`, the sum of the negative elements is at least `−(K − 1)`, and every integer subset sum
+lies in `I`. It follows that the integer total is `0`, and that `E` has both signs (an all-positive
+`E` would have a total in `(0, 2K − 2]` that is `≡ 0`). Hence, as Laurent polynomials,
+  `Π_{e ∈ E} (1 + z^e) = 1 + Σ_{|j| ≤ K−1} z^j`, and so
+  `Π_{e ∈ E} (1 + z^{|e|}) = z^{K−1} + (1 + z + … + z^{2K−2}) = (1 + z^{K−1}) · Π_{i=0}^{m−3} (1 + z^{2^i})`.
+
+*Cyclotomic factorisation.* `1 + z^a = Π Φ_d` over `d | 2a`, `d ∤ a`. On the right-hand side,
+`Φ_{2^j}` for `j ≥ 2` appears once. `Φ_2` appears twice. `Φ_{2d}` for every `d | K − 1`, `d > 1`
+appears once. Matching factors forces the multiset `{|e|}` to be
+`{1, 2, …, 2^(m−3), K − 1}`. From `ΣE = 0` all powers of two then share one sign. So
+  `E = ±{1, 2, 4, …, 2^(m−3), −(2^(m−2) − 1)}`, and
+  `C = c + y·({0, 1} ∪ ±{2, 4, …, 2^(m−2), −(2^(m−1) − 2)})`.
+
+*Step 4: type F.* Pick any `y₁ ∈ Y` and let `D = Y \ {y₁}`. The proper subset sums of `Y` are the
+sums of `D` (`2^(m−1)` of them, one of which is `s_D = −y₁`) and the proper sums of `D` plus
+`y₁`. So `A' ⊔ (A' + y₁) = Z/M \ {−y₁}`. Step 2 gives `y₁` a unit, and the subset sums of
+`D / (2y₁)` are exactly `[0, 2^(m−1) − 1]`. This is an interval of length `2^(m−1) = (M + 1)/2`.
+For each `e`, the sums split as `J = A_e ⊔ (A_e + e)`. The length bound lets us lift this to an
+integer tiling of an interval by `{0, ê}`, which forces `2|ê|` to divide `2^(m−1)`. The `|ê|`
+are distinct (`e, −e ∈ E` would collide with `∅`), so they are `1, 2, …, 2^(m−2)`. The interval
+starts at `0`, so all signs are `+`. Hence
+  `C = c + y₁·{0, 1, 2, 4, …, 2^(m−1)}`.
+
+*Step 5: conclusion.* Suppose every anchor of `C` had no short collision. Classify `C` at any one
+anchor. Each of the three normal forms contains a 3-term progression `b − u, b, b + u` (`u ≠ 0`):
+* `{0, y, 2y}` in F and in N with sign `+`;
+* `{0, −2y, −4y}` in N with sign `−`, which needs `m ≥ 4`.
+
+At the anchor `b` the pair `{b − u, b + u} ~ ∅` is a collision with `|S| = 2 < m − 1` once
+`m ≥ 4`, that is `n ≥ 5`. This collision is short. ∎
+
+**Computer checks (exhaustive, `0 ∈ C`).**
+* `onlyfull.c`: at `n = 5, 6`, no set has more than **one** anchor without short collisions
+  (`n = 5`: 911 sets have none, 90 have one; `n = 6`: 142,110 have none, 396 have one).
+* `residual.c`: sets with no short collision at any anchor. `n = 4`: 8, the translates and
+  multiples of `{0, 1, 2, 4}` mod 7, which is why the theorem needs `n ≥ 5`. `n = 5, 6, 7`: none.
+* `classify.c`: anchors without short collisions, sorted by normal form. Predicted counts are
+  `φ(M)/m` (F) and `2·φ(M)` (N, two signs; at `n = 4` the two signs coincide). Observed:
+  * `n = 4`: 2 + 6;
+  * `n = 5`: 2 + 16;
+  * `n = 6`: 6 + 60;
+  * `n = 7`: 6 + 72.
+
+  These match the predictions, with no other sets.
+
+**Where this leaves the route of §6.30.** Statement (B) is now unconditional. The only open
+input for "balanced exclusion for all `n`" is **(A)**: a clique of size `2^(n−1)` modulo every
+**short** parity-odd anchored collision shape. This is the case computed for `n ≤ 7`
+(`J = 2`, `R = 2`). Theorem B also shows the near-full shapes never need a clique.
