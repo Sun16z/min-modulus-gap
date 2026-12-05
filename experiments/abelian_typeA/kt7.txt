@@ -1,0 +1,4 @@
+new worst #3s 0: C= 0 1 2 3 4 5 6 O=6
+new worst #3s 1: C= 0 1 2 3 4 7 13 O=62
+n=7 M=63 cap<=3: multisets=1127 sets=61474519 pairs=3442573064
+least number of triples needed: 0:2839679780 1:602893284

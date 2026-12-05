@@ -1,0 +1,4 @@
+new worst cap 2: C= 0 1 2 3 4 5 6 O=6
+new worst cap 3: C= 0 1 2 3 4 7 13 O=62
+n=7 M=63 cap<=3: multisets=1127 sets=61474519 pairs=3442573064
+least cap needed: 2:2839679780 3:602893284

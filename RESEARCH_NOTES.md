@@ -1439,3 +1439,76 @@ So for `s ≤ 6` the bound holds in every finite abelian group. Every group of o
 `2^s − 1` that carries such a tuple is cyclic (`Z3×Z21` has none, while `Z63` does). A general-abelian
 statement allows induction through non-cyclic quotients and products (for example
 `Z/2M ≅ Z/2 × Z/M` and the colouring picture above). A cyclic-only statement does not.
+
+### 6.28 Why short killers exist: the "one 2" lemma (conjecture), verified for `n ≤ 7` (2026-12-06)
+
+Programs: `experiments/abelian_typeA/` (`killers2.c` least cap, `killers3.c` least number of
+entries equal to 2, `killsup.c` least support, `hard.c` lists the hard cases). Outputs:
+`k7.txt`, `kt7.txt`, `ks7.txt`.
+
+**The phenomenon of §6.27, sharpened.** Call `d ∈ H \ {0}` *short* if every entry is in
+`{−1, 0, 1}` except at most one entry equal to 2. A short `d` with `Σ d_i c_i ≡ 0` is one of two
+coincidences between disjoint `P, Q ⊆ C`:
+* `|P| = |Q|` and `ΣP = ΣQ` (no 2);
+* `|Q| = |P| + 2` and `2a + ΣP = ΣQ` for some `a ∉ P ∪ Q` (one 2, at `a`).
+
+In both cases the parity condition `Σ_{i∈O} d_i ≡ 0` is simply `|P ∩ O| ≡ |Q ∩ O| (mod 2)`.
+
+> **Lemma K (conjecture).** Let `M` be odd with `M ≤ 2^(n−1) − 1`, let `C` be `n` distinct residues
+> mod `M`, and let `O ⊆ C` with `2 ≤ |O| ≤ n − 2`. Then `C` has a short relation with
+> `|P ∩ O| ≡ |Q ∩ O| (mod 2)`.
+
+A short relation lies in `Δ`, so it is a relation of the lift `B ⊂ Z/2M`. Hence Lemma K at
+`M = 2^(n−1) − 1` says that **no balanced half-turn-free valid `n`-set exists modulo `2^n − 2`**.
+That is the missing step of §6.1. Together with `even_modulus_parity_decomposition`, Mersenne
+rigidity and the binary-weight pinning, it would make even rigidity a consequence of Mersenne
+rigidity. Lemma K does not mention validity: it is a statement about every `n`-set.
+
+**Verified (exhaustive, `0 ∈ C`, every balanced colouring up to complement).**
+
+| `n` | odd `M` checked | (C, O) pairs at the largest `M` | needs a 2 | no killer |
+|---|---|---|---|---|
+| 4 | 5, 7 | 60 | 24 | 0 |
+| 5 | 5 … 15 | 10,010 | 4,200 | 0 |
+| 6 | 7 … 31 | 3,562,650 | 1,053,600 | 0 |
+| 7 | 63 | 3,442,573,064 | 602,893,284 | 0 |
+
+**Sharpness.** The statement is tight near `2^(n−1)`:
+* *Killers with every multiplicity `≤ 3`* (any number of 2s) exist for every odd `M` up to
+  7, 17, 33 (`n = 4, 5, 6`). They first fail at 9, 19, 35. At 19 and 39 the counterexamples are
+  binary: `C = {0, 1, 2, 4, 8, …}` with `O` the large powers.
+* *Short killers (at most one 2)* already fail at `n = 6`, `M = 33`, where 360 pairs need two 2s.
+  So for `n = 6` Lemma K holds exactly up to `2^(n−1) − 1`.
+
+**Killers are global, not local.** At `M = 2^(n−1) − 1` the least support of a cap-3 killer is
+3, 4, 5, 6 or `n`. Full support is needed for 2,160 pairs at `n = 6` and for 252 pairs at `n = 7`,
+for example `C = {0, 1, 3, 7, 15, 38, 50}` mod 63, `O = {1, 3, 15, 38}`. So no finite list of
+small configurations (3-term progressions, additive quadruples, …) can prove Lemma K. In
+anchored language, a short killer is a collision `Σ_S(c − a) = Σ_T(c − a)` in the anchored cube
+of some anchor `a`, with `||S| − |T|| ≤ 2` and equal parity labels.
+
+**Why the obvious proofs fail.**
+* *Pigeonhole / packing.* Any fixed family `X ⊂ H` whose pairwise differences are all forbidden
+  gives `|X| ≤ M`. Such families reach only 26 points against the 32 needed at `n = 6` (§6.27),
+  even with 2-saturation and the distinctness rule. Lemma K holds anyway, so the proof must choose
+  its family depending on `C`, or combine several relations (lattice closure), as in the
+  three-relation obstruction of §6.22.
+* *Averaging over translates or characters.* The anchored cube has exactly `M + 1` points. A
+  Fourier count with a kernel supported on size differences `≤ 2` loses a factor of about
+  `√n`, because the cube spreads over about `√n` layers. On the binary set there are no
+  `{−1, 0, 1}` relations at all, only the one-2 relations `2·2^i = 2^(i+1) + 0`. So any analytic
+  count must be exact on the binary family.
+* *Polynomial method (Chevalley–Warning with Legendre-symbol variables).* It needs `n ≥ M`,
+  which is useless at `n ≈ log₂ M`.
+
+**A structural reformulation for valid `B`.** If every relation is parity-odd and `a ∈ E`, put
+`D_E = {c − a : c ∈ E \ {a}}` and `D_O = {c − a : c ∈ O}`. Then both
+`Σ(D_E) + Σ_even(D_O)` and `Σ(D_E) + Σ_odd(D_O)` are direct sums of size `2^(n−2)`. Here `Σ`
+denotes all subset sums, and `Σ_even`, `Σ_odd` those over subsets of even or odd size. Their
+union has `2^(n−1) = M + 1` elements counted with multiplicity, so they meet. Every anchored
+collision is parity-odd. Lemma K says this cannot happen when `M = 2^(n−1) − 1` and the colouring
+is balanced.
+
+**Status.** Lemma K is a clean, validity-free conjecture. It is verified for `n ≤ 7` at the
+critical modulus, and it would remove the even-rigidity hypothesis. A proof needs an adaptive
+(set-dependent) argument; it is the same obstacle as for Mersenne rigidity.

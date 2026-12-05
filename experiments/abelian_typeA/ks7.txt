@@ -1,0 +1,7 @@
+new worst support 3: C= 0 1 2 3 4 5 6 O=6
+new worst support 4: C= 0 1 2 3 5 6 7 O=3c
+new worst support 5: C= 0 1 2 4 7 11 16 O=e
+new worst support 6: C= 0 1 2 4 8 16 21 O=3e
+new worst support 7: C= 0 1 3 7 15 38 50 O=36
+n=7 M=63 cap<=3: multisets=1127 sets=61474519 pairs=3442573064
+least support needed: 3:1974548660 4:1019431770 5:445392108 6:3200274 7:252
