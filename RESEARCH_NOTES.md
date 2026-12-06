@@ -2357,3 +2357,54 @@ coset inserted. All were killed:
 
 Earlier `s9_sample.c` had excluded small subgroups (`M/d ≥ n`). Next suggested experiment: adversarial
 search minimising the number of killing pairs, instead of more uniform samples.
+
+### 6.41 Star case (a): the full star is binary; halving chains; what remains is "one AP" (2026-12-06)
+
+Setting: `C` is Rule-1-free (AP / QUAD / CUBE). Its AP graph (edges = endpoint pairs) is a nonempty
+star at 0, with leaf set `V` (`|V| = ℓ`) and the rest `W` (`|W| = m − ℓ`). Every leaf `v` has its
+midpoint `h(v) = v/2` in `C \ {0}`. The map `h` is multiplication by `2^(−1) = 2^(m−1)`, which is
+injective.
+
+**Lemma H (halving chains).** Under `h`, the leaves form disjoint chains and cycles:
+* a **cycle** is a full orbit `O = {x, 2x, …, 2^(d−1)x} ⊆ V` with `2^d x = x`, `d ≥ 2`;
+* a **chain** is `{2w, 4w, …, 2^t w} ⊆ V` ending at `w = h(2w) ∈ W`.
+
+A cycle sums to `(2^d − 1)x = 0`. This is the anchor-0 CUBE relation `d·0 = ΣO`, with `N = O`. By the
+star slice lemma (§6.40) every anchor-0 relation has `N ⊇ V`. So **a cycle exists only if it is all of
+`V`**, and then `V` has no chains.
+
+**Theorem (full star).** If `ℓ = m` (i.e. `W = ∅`), then `C` is an affine image of the binary set.
+* Proof: `W = ∅` leaves no room for chains, so `V` is one cycle of length `m`:
+  `V = {x, 2x, …, 2^(m−1)x}`.
+* If `x` is a unit, `C = x·{0, 1, 2, …, 2^(m−1)}`.
+* Otherwise `C` lies in the proper subgroup `gZ/M` (`g = gcd(x, M) ≥ 3`), of size `≤ M/3`. Then the
+  anchor-0 cube puts `2^m = M + 1` points into at most `M/3` values. That makes a fibre of size
+  ≥ 4, contradicting "no triple fibres" (§6.34). ∎
+
+**Cycle case with `W ≠ ∅`.** `V = x·{1, 2, …, 2^(ℓ−1)}` is a full orbit with `(2^ℓ − 1)x = 0`. An
+orbit of length `ℓ` inside the subgroup of order `2^gcd(ℓ,m) − 1` forces `ℓ | m`. So `{0} ∪ V` is a
+binary set of the subgroup of order `2^ℓ − 1`, and `ℓ` is a proper divisor of `m`. Example: `ℓ = 2`
+is a coset of the order-3 subgroup, which is case (b).
+
+**Where the star sets actually are (`starprofile.c`).** Star sets that survive every anchor-0 test, by
+number of leaves. The counts in brackets classify them by how many leaves have their half among the
+leaves.
+
+| `n` | passed centre | `ℓ = 1` | `ℓ = 2` | `ℓ = 3` | `ℓ = m` (binary) |
+|---|---|---|---|---|---|
+| 6 | 696 | 660 | 30 (one chain of 2) | — | 6 |
+| 7 | 60,930 | 56,880 | 2,268 (468 two chains, 1,800 one chain) | 1,776 (180 chain, 1,596 cycle `7x = 0`) | 6 |
+
+All non-binary ones are killed at another anchor: by a leaf, a midpoint, or a vertex of `W`
+(`ℓ = 1` at `n = 7`: 13,963 / 5,108 / 37,809).
+
+**Consequence.** Over 93% of the hard star sets have `ℓ = 1`: the set has **exactly one AP**
+`0 + v = 2y`. That subcase is close to case (d) with one extra relation, so it is the real core of
+(a), as ChatGPT predicted. What it gives at anchor 0: with `A'` the subset sums of
+`W \ {y}` (all distinct), the anchor-0 image is `A' + {0, y, 2y, 3y}`, and
+`e_0 = 2·|A' ∩ (A' + 2y)| + |A' ∩ (A' + 3y)|`.
+
+Status of (a):
+* full star (`ℓ = m`): proved;
+* cycle case: reduced to a binary set of a proper subgroup (`ℓ | m`, `ℓ < m`);
+* chains with `ℓ ≥ 2` and the one-AP case `ℓ = 1`: open.
