@@ -1629,16 +1629,20 @@ Programs: `experiments/mersenne_rigidity/onlyfull.c`, `residual.c`, `classify.c`
 Notation: `m = n − 1`, `M = 2^m − 1`, `C ⊂ Z/M` with `|C| = n`. At an anchor `c ∈ C`, the
 **anchored cube** is the list of the `2^m` sums `Σ_{x ∈ U} (x − c)`, `U ⊆ C \ {c}`. A collision
 reduces to disjoint `(S, T)`. It is **short** unless `T = ∅` and `|S| ≥ m − 1` (up to sign).
-§6.30 showed that, in a balanced valid lift at `n = 6, 7`, every collision shape except the
-(near-)full ones is ruled out by a clique. The next theorem shows the (near-)full shapes cannot
+§6.30 claimed (invalidly, see §6.36) that, in a balanced valid lift at `n = 6, 7`, every collision
+shape except the (near-)full ones is ruled out by a clique. The next theorem shows the (near-)full shapes cannot
 occur alone. It is proved for all `n`, and it does not use colourings.
 
 **Theorem B.** For `n ≥ 5` and every `n`-set `C ⊂ Z/(2^(n−1) − 1)`, some anchor has a short
 collision.
 
-Together with §6.30 this gives: **for `n = 6` and `n = 7` there is no balanced half-turn-free
-valid set mod `2^n − 2`.** The `n = 7` case rests on the 73 clique certificates (`ad7_*.txt`) plus
-Theorem B. The 407 `φ`-closed sets need no separate argument.
+> **[Superseded, §6.36.]** The next paragraph relied on the §6.30 cliques, which are invalid.
+> Balanced exclusion for `n = 6, 7` is now proved by Rule 1 and `intersect.c` (§6.32). Theorem B
+> stands on its own.
+
+~~Together with §6.30 this gives: for `n = 6` and `n = 7` there is no balanced half-turn-free
+valid set mod `2^n − 2`. The `n = 7` case rests on the 73 clique certificates (`ad7_*.txt`) plus
+Theorem B. The 407 `φ`-closed sets need no separate argument.~~
 
 **Proof.**
 
@@ -2130,17 +2134,19 @@ positive weight 3, so it is one of three shapes (max coefficient, size of positi
 disjoint negative supports (204,960 / 204,960). Pairs of two `(2, 2)` relations alone cover
 204,204 sets. At `n = 6` every killing pair is `(2, 2)` + `(3, 1)`.
 
-**Random sets, `n = 7, …, 15`** (`bestpair_sample.c`; 100 samples each for `n = 9, 11, 13`, 10 at
-`n = 15`, plus 2,000 / 1,000 / 2,000 / 1,000 / 300 AP-free QUAD-free samples at `n = 7, …, 11`). The best killing pair always has
+**Random sets, `n = 7, …, 15`.** `bestpair_sample.c` draws *uniform* random sets (100 samples each for
+`n = 9, 11, 13`, 10 at `n = 15`). The AP-free QUAD-free samples (2,000 / 1,000 / 2,000 / 1,000 / 300 at
+`n = 7, …, 11`) come from a separate program, `sidon_bestpair_sample.c`, with a greedy Sidon filter (not
+uniform over Sidon sets). The best killing pair always has
 `max |N| ≤ 3`. The reason is counting, not structure. The `C(n + 2, 3)` sums of three elements
 (with repetition) give about `C(n + 2, 3)^2 / (2M)` coincidences, about 14 at `n = 15`, but below 1
 from `n ≈ 22` on.
 
-**Consequence.** For `n ≤ 15` both case (d) and the minimum-support picture are dominated by
-"three against three" coincidences, a small-`n` effect. For large `n` a proof must use anchored-cube
-collisions with supports growing in `n`. So no rule extracted from minimum relations at
-`n ≤ 8` can be trusted to persist. The hard sets for large `n` are the structured ones with few
-relations (small excess), as in Theorem B.
+**Consequence (corrected in §6.40).** The estimate is a birthday heuristic for *uniform* random sets
+only. Structured AP-free QUAD-free families keep many `|N| = 3` relations for all `n` (§6.40), while
+greedy `B₃` sets avoid them once `M` is large. So a general proof cannot assume that `|N| = 3` relations
+exist. That does not make the small-`n` structural lemmas worthless. The table above rules out the
+single-shape rules and the max-coefficient rule, not every conceivable choice rule.
 
 **A structural lemma for any `n` (Lemma U).** *In a Rule-1-free set, at a fixed anchor `a`, each
 negative support `S` occurs with at most one `T`.*
@@ -2171,7 +2177,8 @@ All negative supports have size `n − 3 > n/2`, so they pairwise intersect. Lem
 anchor has excess 4, and there are no triple fibres. So a proof must use that all anchors share one
 set of residues; the intersecting-family data is not enough.
 
-**2. Lemma OB (ordered Bollobás; for valid lifts, i.e. full Rule 1).** Two distinct collisions
+**2. Lemma OB (ordered Bollobás; assumes full Rule 1, which every valid lift satisfies — full Rule 1 is
+necessary for a valid lift, not equivalent to it).** Two distinct collisions
 `r_i, r_j` at the same anchor with `k_i ≥ k_j` satisfy `S_i ∩ T_j ≠ ∅`.
 * Proof: otherwise `d = r_i − r_j` has no entry `−2`, since `−2` needs `x ∈ S_i ∩ T_j`. Its anchor
   entry is `k_i − k_j ≥ 0`, and `d_x = (r_i)_x + 1 ≥ 0` on `S_j`. So `d ∈ L ∩ Δ` and
@@ -2222,8 +2229,10 @@ If no anchored cube has a triple fibre, then `rank_{F_p} A' ≤ n − 2` for eve
     Lemma DC;
   * discard any family whose relations have full `F_p`-rank for some `p | M`.
 * The open statement it isolates, "Conjecture MR-d" (a Rule-1-free AP-free QUAD-free family
-  always reaches full rank mod some `p | M`), is a reformulation of case (d), not a reduction of
-  it.
+  always reaches full rank mod some `p | M`), is an algebraic sufficient condition. It may be
+  strictly stronger than case (d), because it quantifies over formal families that no set realises.
+  Per-prime rank, `M | det` of every maximal minor, and realisability by distinct residues are three
+  different conditions (§6.40).
 * The defect identity looks like the most useful new tool for large `n`.
 
 ### 6.39 Full Rule 1 as "half-validity"; it removes nothing beyond AP / QUAD / CUBE for `n ≤ 8` (2026-12-06)
@@ -2239,18 +2248,24 @@ Call `Y ⊆ C` **unique** if `1_Y` is the only multiset of size `|Y|` on `C` wit
 Equivalently, no nonzero `r ∈ L ∩ Δ` has `N(r) ⊆ Y`. Unique sets form a down-set `𝒰`. Full
 Rule 1 then reads:
 
-> **Half-validity.** For every `Y ⊆ C`, `Y` or `C \ Y` is unique (up to the antipodal exception
-> `r = 1_P − 1_N`, `|P| = |N|`, `ΣP = ΣN`, `N ⊆ Y`, `P ⊆ C \ Y`).
+> **Half-validity (corrected, §6.40).** Write `𝓡(Y)` for the nonzero `r ∈ L ∩ Δ` with
+> `N(r) ⊆ Y`. For every `Y ⊆ C`, either `𝓡(Y) = ∅`, or `𝓡(C \ Y) = ∅`, or
+> `𝓡(Y) = {r}` and `𝓡(C \ Y) = {−r}` for a single `r`.
 
-The non-unique sets form an intersecting up-set, so `|𝒰| ≥ 2^(n−1)`. Validity of `C` itself is
-the case `Y = C`.
+The earlier wording ("up to an antipodal exception") is too weak: `{0, 1, 2, 5, 12}` mod 15 has an
+antipodal pair on each doubly non-unique split, yet fails full Rule 1. The claimed bound
+`|𝒰| ≥ 2^(n−1)` is **false**: `{0, 1, 2, 5, 7}` mod 15 satisfies full Rule 1 with only 14 unique
+subsets. The exact count is `|𝒰| = 2^(n−1) − E + B`. Here `B` counts splits with both sides unique
+and `E = Σ_{±r} 2^(n − 2|N(r)|)` counts the doubly non-unique splits (one term per antipodal pair).
+Validity of `C` itself is the case `Y = C`.
 
 **Anchored form.** Let `φ_a(Y) = Σ_Y (x − a)` for `Y ⊆ C \ {a}`. If `φ_a(Y) = φ_a(Y')` with
 `|Y| ≤ |Y'|` and `Y ≠ Y'`, then `1_Y + (|Y'| − |Y|) e_a` competes with `1_{Y'}`, so `Y'` is not
 unique. Hence each fibre of `φ_a` contains at most one unique set, and that set is its strictly
 smallest member. Since `Y` or `(C \ {a}) \ Y` is unique for every `Y ⊆ C \ {a}`, this gives
-`2^(n−2) ≤ |𝒰 ∩ 2^(C\{a})| ≤ 2^(n−1) − e_a`. This is consistent, so counting alone gives no
-contradiction (in line with §6.38, part 1).
+`|𝒰 ∩ 2^(C\{a})| ≤ 2^(n−1) − e_a`. The lower bound `2^(n−2)` stated here earlier is
+**unproved**: it ignores the antipodal splits. The fibre statement itself is correct and does not
+even need Rule 1.
 
 **Data (`halfvalid.c`, all competing multisets).** These are the half-valid `n`-sets with
 `0 ∈ C`. The non-binary ones are exactly the Conjecture S survivors:
@@ -2265,3 +2280,80 @@ So for `n ≤ 8`, allowing every relation (which balanced exclusion permits) kil
 AP / QUAD / CUBE do not already kill. Conjecture S loses nothing against the weaker statement
 **S\*** ("every non-binary `n`-set, `n ≥ 6`, is not half-valid"). S\* is the statement actually
 needed for balanced exclusion, and Lemma OB (§6.38) is available for it.
+
+### 6.40 Second red-team round: corrections, the binary set under full Rule 1, Star-AC for `n ≤ 8` (2026-12-06)
+
+A second red-team review (prompt `PROMPT_redteam2.md`, verdict "major revision") checked §6.31–§6.39.
+It found no error in the finite proofs: `intersect.c` (`n = 6, 7`), `s8.c` (`n = 8`), Lemma U,
+Lemma OB, the defect identity and Lemma DC all stand. It reproduced the `n = 4, 5` half-validity counts
+independently. Corrections, each checked here and applied in place above:
+
+1. **Half-validity (§6.39).**
+   * The exact form is `𝓡(Y) = {r}`, `𝓡(C \ Y) = {−r}` on doubly non-unique splits. An antipodal pair
+     merely existing is not enough: `{0, 1, 2, 5, 12}` mod 15 fails Rule 1 via
+     `5 + 12 = 0 + 2` against `2·1 = 5 + 12`.
+   * `|𝒰| ≥ 2^(n−1)` is false: `{0, 1, 2, 5, 7}` mod 15 has 7 relations, passes full Rule 1, and has
+     14 unique subsets. The only disjoint pair is the antipodal `2 + 5 = 0 + 7`, so `E = 2`, `B = 0`,
+     and the corrected formula gives 14.
+2. **Sampling programs (§6.37).**
+   * `bestpair_sample.c` has no AP-free filter. The AP-free QUAD-free samples were produced by a
+     separate program, now committed as `sidon_bestpair_sample.c`.
+   * `minrule.c` measures the minimum over CUBE relations. At `n = 6, 7` this equals the minimum over all
+     of `L ∩ Δ`: AP-free QUAD-free forces `|N| ≥ 3`, and every `|N| = 3` relation (positive weight 3)
+     is a CUBE relation.
+3. **The random model is not a model of structured sets.** `C_n = {3n²·i + i² : 0 ≤ i < n}` (for
+   `n ≥ 22`, no wrap-around mod `M`) is a Sidon set, hence AP-free and QUAD-free. Yet
+   `0 + 4 + 5 = 1 + 2 + 6` and `0² + 4² + 5² = 1² + 2² + 6²` give
+   `a_t + a_{t+4} + a_{t+5} = a_{t+1} + a_{t+2} + a_{t+6}` for every `t ≤ n − 7`. So there are at least
+   `n − 6` three-against-three relations for every `n`. Greedy `B₃` sets go the other way and avoid them.
+4. **Rank conditions (§6.38).**
+   * Per-prime rank ≤ `n − 2`, `M | det` of every maximal minor, and realisability by distinct
+     residues are different conditions. Example: `diag(21, 1, 1, 1, 1, 1)` at `M = 63` has `F_3`- and
+     `F_7`-rank 5, but `63 ∤ 21`.
+   * Suggested instead: close the relation span (`F_p`-rowspan for prime `M`, Smith form otherwise) and
+     test it for forced equalities and new AP / QUAD / CUBE witnesses.
+   * For `p > C(n, 2)`, a kernel not inside any `x_i = x_j` hyperplane contains a solution with
+     distinct coordinates (union bound).
+
+**The binary set satisfies full Rule 1 (any `n`)** (reviewer's argument, checked).
+* Let `P = {1, 2, …, 2^(m−1)}` mod `M = 2^m − 1`. In a multiset from `{0} ∪ P`, carrying
+  (`2·2^i = 2^(i+1)`, `2·2^(m−1) ≡ 1`) strictly lowers the number of nonzero elements.
+* For a proper nonempty `Y ⊊ P`, `ΣY` is a nonzero residue whose binary form has `|Y|` ones. So a
+  multiset of size `|Y|` with that sum has no zeros and no repeats, and therefore equals `1_Y`. Every
+  proper subset of `P` is unique.
+* In any split of `C = {0} ∪ P`, the side without 0 is a proper subset of `P` (hence unique), or it
+  is `P` and the other side `{0}` is unique.
+
+With §6.32–§6.33 this completes `S = S*` (the same survivors) for `n ≤ 8`.
+
+**Star-AC (proposed by the reviewer).** Take sets whose AP graph (edges = endpoint pairs) is a
+nonempty star at 0. Ask whether one AP edge `{0, v}` plus one anchored-cube relation `r` (any anchor,
+both `Δ` directions) with `N(r) ∩ {0, v} = ∅` always kills a non-binary set. `starac.c`:
+
+| `n` | `M` | star-at-0 sets | survive AP × CUBE | non-binary |
+|---|---|---|---|---|
+| 6 | 31 | 16,116 | 6 | 0 |
+| 7 | 63 | 6,802,558 | 6 | 0 |
+| 8 | 127 | 80,580,611 (a leaf scaled to 1, so `C ⊇ {0, 1, 64}`) | 1 | 0 |
+
+The `n = 6` row matches the reviewer's independent count. So **case (a) needs only AP × CUBE pairs
+for `n ≤ 8`**.
+
+**Star slice lemma (reviewer's, checked).** Let 0 be the centre, `V` the leaves (`|V| = ℓ`), and
+`W` the rest. Put `A = {ΣU : U ⊆ W}` and `σ = ΣV`. Every relation at anchor 0 has `N ⊇ V`. Hence:
+* the subset sums of `W` are distinct, so `|A| = 2^(m−ℓ)`;
+* the slices `A + ΣJ` (`J ⊆ V`) are pairwise disjoint, except the pair `J = ∅`, `J = V`;
+* `e_0 = |A ∩ (A + σ)|`, so `1 ≤ e_0 ≤ 2^(m−ℓ)`.
+
+For `ℓ = m − 1` this gives `e_0 ≤ 2`, so the excess-1 and excess-2 classifications apply. The hard
+star cases are those with one or two leaves.
+
+**Targeted coset sampling (case (b)), `coset_sample.c`.** These are sets containing one or two
+*full* cosets of a small subgroup (order `q | M`, `3 ≤ q ≤ n − 1`), and binary sets with an order-3
+coset inserted. All were killed:
+* `n = 9`: `q = 3, 5`, 558,914 sets;
+* `n = 10`: `q = 7`, 95,338 sets;
+* `n = 11`: `q = 3`, 195,453 sets.
+
+Earlier `s9_sample.c` had excluded small subgroups (`M/d ≥ n`). Next suggested experiment: adversarial
+search minimising the number of killing pairs, instead of more uniform samples.
