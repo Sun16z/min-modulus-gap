@@ -2155,3 +2155,73 @@ So every anchor's collisions form a function `S ↦ T_S` on an intersecting fami
 supports. Each relation accounts for `2^(m − |S| − |T_S|)` collision pairs, and the anchor has
 `e_a ≥ 3` of them when the set is AP-free (§6.33). A proof of (d) for all `n` could weigh these
 against an intersecting-family bound. This is the suggested direction, not yet a proof.
+
+### 6.38 Round-5 reply: ordered Bollobás condition, defect identity, rank bound (2026-12-06)
+
+A collaborating model answered the §6.37 question. Every claim below was checked by hand here,
+plus a short arithmetic script for the recurrences. Notation: at anchor `a`, `r = 1_T + k e_a − 1_S`,
+`R = C \ ({a} ∪ S ∪ T)`, weight `w(r) = 2^|R|` (collision pairs carried by `r`).
+
+**1. The §6.37 conditions alone do not suffice.** For `n ≥ 7`, index `C` by `Z/n` and give anchor
+`i` two formal collisions:
+* `S = I \ {i, i+1, i+2}`, `T = {i+1}`, `R = {i+2}`;
+* `S' = I \ {i, i+3, i+4}`, `T' = {i+3}`, `R' = {i+4}`.
+
+All negative supports have size `n − 3 > n/2`, so they pairwise intersect. Lemma U holds, every
+anchor has excess 4, and there are no triple fibres. So a proof must use that all anchors share one
+set of residues; the intersecting-family data is not enough.
+
+**2. Lemma OB (ordered Bollobás; for valid lifts, i.e. full Rule 1).** Two distinct collisions
+`r_i, r_j` at the same anchor with `k_i ≥ k_j` satisfy `S_i ∩ T_j ≠ ∅`.
+* Proof: otherwise `d = r_i − r_j` has no entry `−2`, since `−2` needs `x ∈ S_i ∩ T_j`. Its anchor
+  entry is `k_i − k_j ≥ 0`, and `d_x = (r_i)_x + 1 ≥ 0` on `S_j`. So `d ∈ L ∩ Δ` and
+  `N(d) ∩ N(r_j) = ∅`. Also `d ≠ 0` and `d ≠ −r_j` (as `r_i ≠ 0`), so Rule 1 is violated.
+* `d` may carry several 2s, so it is not always an AP / QUAD / CUBE relation. Lemma OB is a lemma
+  for balanced exclusion, **not** for Conjecture S.
+* Corollary: a collision with `T = ∅` has the strictly largest `k` at its anchor.
+* Corollary: collisions with equal `k` form a Bollobás system (`S_i ∩ T_i = ∅`,
+  `S_i ∩ T_j ≠ ∅` for `i ≠ j`). Hence `Σ_{k(r)=k} 1/C(|S|+|T|, |T|) ≤ 1` and
+  `Σ_{k(r)=k} w(r) ≤ 2^m · max_t C(2t+k, t) / 2^(2t+k)`.
+* Lemma U (§6.37) is the Conjecture-S-compatible part: `r₁ − r₂` there is itself a CUBE relation at
+  `a`.
+
+**3. Defect identity.** With `Q = ΣC`, every anchored collision gives
+  `Q ≡ (k + 1)·a + 2·ΣT + ΣR (mod M)`, where `k + 1 = n − 2|T| − |R|`.
+* A collision with a large `S` becomes an equation in the few elements of `{a} ∪ T ∪ R`. This is
+  the useful form for large `n`, where supports grow.
+* **Lemma DC.** Collisions at anchors `a ≠ b` with the same `(T, R)` give `(k + 1)(a − b) ≡ 0`.
+  * If `M` is prime, each `(T, R)` occurs at most at one anchor (`k + 1 ≤ n < M`).
+  * Otherwise the `h` anchors sharing `(T, R)` lie in a coset of the order-`d` subgroup,
+    `d = gcd(k + 1, M)`.
+  * For an AP-free, QUAD-free set this gives `C(h + 1, 2) ≤ d`, since all pair sums are distinct.
+  * No triple fibres gives `2^(h−2) ≤ d`.
+
+**4. Lemma MR (rank).** Let `A'` be the matrix of relations with the column of `x₀ = 0` removed.
+If no anchored cube has a triple fibre, then `rank_{F_p} A' ≤ n − 2` for every prime `p | M`.
+* Proof: full rank forces `C` into one residue class mod `p`. Then a cube image has at most
+  `M/p ≤ M/3` values. Without triple fibres it has at least `2^(n−2) = (M + 1)/2` values.
+* Equivalently, `gcd(M, x₁, …, x_{n−1}) = 1`, so every `(n − 1)`-minor `B` of relations has
+  `M | det B`.
+* This is the standard fact that `L` has index `M` in `H` once the differences generate `Z/M`. It
+  is a **realisability filter** for formal collision families.
+
+**5. The abstract family of 1 is not realisable.**
+* Subtracting the two defect identities at anchor `i` gives `2d_{i+1} + d_{i+2} = 0`, with
+  `d_i = x_{i+2} − x_i`. Going round the cycle gives `((−2)^n − 1)·d ≡ 0`.
+* Since `2^(n−1) ≡ 1`, this is `d ≡ 0` for even `n` (so `x_i = x_{i+2}`) and `3d ≡ 0` for odd `n`
+  (60 ≡ −3 mod 63, 252 ≡ −3 mod 255). For odd `n` the whole set then sits in one coset of size
+  at most 3.
+* For `n = 6` the proposer's example dies already by Lemma DC: two anchors share `(T, R)` with
+  `k + 1 = 3`, and `gcd(3, 31) = 1`.
+
+**Assessment.**
+* Items 2–4 are correct but modest. Lemma OB is new and constrains valid lifts directly.
+  Lemma MR restates the index of `L`.
+* The real proposal is a **collision-family feasibility search**:
+  * enumerate formal families satisfying Rule 1, Lemma U, excess ≥ 3, no triple fibres and
+    Lemma DC;
+  * discard any family whose relations have full `F_p`-rank for some `p | M`.
+* The open statement it isolates, "Conjecture MR-d" (a Rule-1-free AP-free QUAD-free family
+  always reaches full rank mod some `p | M`), is a reformulation of case (d), not a reduction of
+  it.
+* The defect identity looks like the most useful new tool for large `n`.
