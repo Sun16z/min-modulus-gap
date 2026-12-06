@@ -2408,3 +2408,64 @@ Status of (a):
 * full star (`ℓ = m`): proved;
 * cycle case: reduced to a binary set of a proper subgroup (`ℓ | m`, `ℓ < m`);
 * chains with `ℓ ≥ 2` and the one-AP case `ℓ = 1`: open.
+
+### 6.42 Case (b) closed for S\* via the 23/16 theorem; one-AP data (2026-12-06)
+
+From here on the target is **S\***: every non-binary `n`-set (`n ≥ 6`) violates *full* Rule 1. This is
+what balanced exclusion needs (§6.39–§6.40), and it lets the lifted relations below be arbitrary
+`L ∩ Δ` relations.
+
+**Theorem (case (b)).** Let `n ≥ 7` be odd, so `3 | M`, and put `t = M/3`. Suppose `C` contains a full
+coset of the order-3 subgroup, translated to `K = {0, t, 2t}`. Then `C` violates full Rule 1.
+
+*Proof.*
+1. **The three APs inside `K`.** `0 + t = 2·2t`, `t + 2t = 2·0` and `0 + 2t = 2·t`. Their endpoint
+   pairs are the three edges of `K`. A relation `d ∈ L ∩ Δ` whose negative support meets `K` in at most
+   one element misses one of these edges, so with that AP it violates Rule 1. (`d` is never the
+   antipode of an AP, since that has an entry `−2`.)
+2. **The quotient.** Let `π : Z/M → Z/M'`, `M' = M/3 = (2^(n−1) − 1)/3`, and `R = C \ K`. Put
+   `R' = π(R) ∪ {0}`.
+3. **Lifting.** Take a relation `d` on the multiset `R'`: `Σd = 0`, `Σ d_x π(x) ≡ 0 (mod M')`, all
+   `d_x ≥ −1`. Lift it to `d̃` on `C` with the same coefficients on `R`. The coefficient `d₀` of
+   `π(K) = 0` is spread over `K` so as to cancel the error `Σ d_x x ∈ ⟨t⟩`:
+   * if `d₀ ≥ 1`, move one copy from `0` to `t` or `2t`;
+   * if `d₀ = 0`, add `e_t − e_0` or `e_{2t} − e_0`;
+   * if `d₀ = −1`, put the `−1` on the right element of `K`.
+
+   Then `d̃ ∈ L ∩ Δ`, `d̃ ≠ 0`, and `|N(d̃) ∩ K| ≤ 1`. By step 1 this is a violation.
+4. **`R'` is valid.**
+   * The elements of `R'` are distinct and nonzero: `π(r₁) = π(r₂)` or `π(r) = 0` gives a relation of
+     the kind in step 3.
+   * So `R'` is an `(n − 2)`-subset of `Z/M'` with no nonzero `Δ`-relation, i.e. it is **valid**
+     (`IsValidMod`).
+5. **Contradiction.** By `cyclic_min_modulus_twentythree_sixteenths_gap` (Lean, kernel-checked), a
+   valid `k`-set mod `N` with `k ≥ 3` has `23·2^(k−1) ≤ 16N`. Here `k = n − 2` and
+   `16M' = (64·2^(k−1) − 16)/3 < 23·2^(k−1)`. ∎
+
+Even the old `4/3` bound would suffice, since `M' < (4/3)·2^(k−1)`. With only AP / QUAD / CUBE
+witnesses (Conjecture S proper), step 3 yields only that every anchored cube of `R'` is injective.
+Codex's form of the reduction was that, and it was not reproduced in §6.33. Remark
+(`anchored_injective_min.c`): the least `N` with a `k`-set in `Z/N` whose anchored cubes are all
+injective is 6, 12, 28, 60 for `k = 3, 4, 5, 6`. That is exactly `N_min(k)`, with the examples
+`{0, 1, 3, 7, …}`. So anchored injectivity seems as strong as validity, but this is not proved.
+
+**One-AP data for case (a) (`oneap.c`).** These are the star sets with a single AP `0 + v = 2y` that
+survive every anchor-0 test (660 at `n = 6`, 56,880 at `n = 7`). Every one is killed elsewhere. The
+counts below are at `n = 7`:
+
+| a killing relation exists at anchor | sets |
+|---|---|
+| the leaf `v` | 51,264 (90%) |
+| the midpoint `y` | 17,316 |
+| some `w ∈ W''` | 56,016 |
+| only at some `w ∈ W''` (neither `v` nor `y`) | 4,896 |
+
+At `n = 6`, 180 of 660 need a `W''` anchor. So one anchor does not suffice, and the one-AP case needs a
+cross-anchor argument (posed to Codex and ChatGPT as round 6).
+
+**Status of S\* (`n ≥ 6`).**
+* Case (b): **done**, for odd `n ≥ 7` (via Lean 23/16).
+* Case (a): the full star is done. The cycle sub-case is a binary set of a proper subgroup. The
+  chains and the one-AP case are open.
+* Case (c): open (empty at `n = 6, 7`).
+* Case (d): open.
