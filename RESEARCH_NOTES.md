@@ -1933,3 +1933,97 @@ Regimes (i) and (ii) give each other relation a strong "hitting" constraint. The
 use it as in Theorem B: a constraint "every collision at `b` hits the set `H`" makes the cube of
 `C \ H` at `b` injective, as with the leaf `v` in the centre test. Then a counting or domino
 argument has to show that this injectivity is impossible.
+
+### 6.35 Three new S-witness lemmas (Codex, round 4) and the equality case of the order-3 bound (dot) (2026-12-06)
+
+Programs: `experiments/mersenne_rigidity/sixpt.c`, `experiments/abelian_typeA/order3_equality.c`.
+All proofs below were checked by hand here. All counts were re-run.
+
+**Lemma Q2 (two QUADs; Codex).** If `C` has two different QUADs, it has an S-witness.
+
+Proof. Both sides of each QUAD are negative supports. If every side of the second QUAD met
+both sides of the first, each side of the second would take one point from each side of the
+first. So both QUADs would live on the same four points with different pairings:
+`p + q = r + s` and `p + r = q + s`. Subtracting gives `2(q − r) = 0`, which is impossible in odd `M`.
+∎
+
+So the AP-free-with-QUAD regime reduces to sets with **exactly one** QUAD.
+
+**Lemma P6 (six-point witness; Codex).** Let `a + d = x + y` be a QUAD. Put `b = 3a − d − x` and
+`t = 4a − 3d`. If `b, t ∈ C` and the six points are distinct, then
+* `3a = d + x + b` is a CUBE relation at `a` with `N = {d, x, b}`;
+* `2b + x = a + y + t` is a CUBE relation at `b` with `N = {a, y, t}`.
+
+These are disjoint, so this is an S-witness. The second identity follows from `x + y = a + d`.
+
+Example: `{0, 1, 3, 7, 10, 18}` mod 31 with `a = 0, d = 10, x = 3, y = 7` gives `t = 1`, `b = 18`.
+
+`sixpt.c`, AP-free sets with a QUAD, `0 ∈ C`:
+
+| `n` | AP-free | with a QUAD | exactly one QUAD | some witness uses a QUAD | no witness uses a QUAD | P6 fires |
+|---|---|---|---|---|---|---|
+| 6 | 10,980 | 10,920 | 3,060 | 10,740 | 180 | **180** |
+| 7 | 9,188,256 | 8,983,296 | 2,861,166 | 8,983,044 | 252 | **252** |
+
+At `n = 6` and `n = 7`, every AP-free set with a QUAD has either a witness that uses the QUAD
+or the six-point witness.
+
+**Lemma E1 (excess 1; Codex).** For `n ≥ 6`, a set with an excess-1 anchor and no S-witness is
+binary.
+
+Proof. By §6.33(a), `C − a = {0, p_i = ε_i 2^i u}` with indices cyclic mod `m`. Flip all signs so
+that the positive signs are at least as many as the negative ones. Then `Σ ε_i p_i ≡ 0` is a CUBE
+relation at 0 whose negative support is exactly the set of positive points. If the signs are
+mixed, there are three cases:
+* Two consecutive negatives `i − 1, i`. Then `p_i = 2p_{i−1}` gives the AP edge `{0, p_i}`, which
+  avoids that support.
+* All negatives isolated, and two consecutive positives somewhere. An isolated negative gives
+  `v, −2v, 4v` and the edge `{−2v, 4v}`. Two consecutive positives give an edge `{0, p_j}` with
+  `p_j ≠ 4v`. The two edges are disjoint.
+* Fully alternating signs. Every adjacent pair `{p_j, p_{j+1}}` is an AP edge. Take two
+  non-adjacent ones (`m ≥ 4`).
+
+So only the all-positive signs survive, and those give the binary set. ∎
+
+**Status of Conjecture S, `n ≥ 6`.**
+* An S-witness, or binary, is proved in these cases:
+  * an anchor without short collisions (Theorem B);
+  * an excess-1 anchor (E1);
+  * an AP triangle when `n` is even (§6.33c);
+  * two QUADs (Q2);
+  * the P6 configuration.
+* Open cases:
+  * the AP star;
+  * the order-3 triangle coset for odd `n`;
+  * exactly one QUAD where P6 is absent and no witness uses the QUAD (empty at `n = 6, 7`);
+  * AP-free and QUAD-free.
+
+**Equality in the order-3 bound (dot).** `order_three_diff_three_halves_gap` says that a valid
+`n`-tuple in a finite abelian `G` with an order-3 difference has `|G| ≥ 3·2^(n−2)`. Equality holds
+for `Z₃ × Z₂^(n−2)`. dot's argument:
+* Fold out `H = ⟨h⟩`. At equality, the `2^(n−2)` subset sums of the images in `Q = G/H` tile `Q`.
+* Each `2q_i` is then `0` or some `q_j`.
+* Two different nonzero doubling values would give two splittings whose `G`-offsets add to
+  `4h = h` and collide.
+
+Hence `|2Q| ≤ 2`, i.e. `Q ≅ Z₂^(n−2)` or `Z₄ × Z₂^(n−3)`. In particular, **cyclic `G` never attains
+equality for `n ≥ 5`**, so in that branch `N ≥ 3·2^(n−2) + 3`.
+
+Check: valid `n`-sets containing `{0, h}` (`order3_equality.c`), with `Q = G/H` and `|2Q|` given
+per group:
+
+| `n` | group | `Q` | `|2Q|` | valid sets |
+|---|---|---|---|---|
+| 5 | `Z24` | `Z8` | 4 | 0 |
+| 5 | `Z12×Z2` | `Z4×Z2` | 2 | 40 |
+| 5 | `Z6×Z2²` | `Z2³` | 1 | 224 |
+| 6 | `Z48` | `Z16` | 8 | 0 |
+| 6 | `Z24×Z2` | `Z8×Z2` | 4 | 0 |
+| 6 | `Z12×Z4` | `Z4×Z4` | 4 | 0 |
+| 6 | `Z12×Z2²` | `Z4×Z2²` | 2 | 1,216 |
+| 6 | `Z6×Z2³` | `Z2⁴` | 1 | 13,440 |
+
+The condition is exact: both allowed types occur. For cyclic groups the gain is only `+3` on a
+`(3/2)·2^(n−1)` branch, well below the conjectured `2^n`. It refines the sharp-`3/2`
+general-abelian result (extremal quotients classified), but it is not on the path to
+Conjecture 1. It is a candidate for Lean, credited to dot.
