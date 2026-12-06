@@ -2099,3 +2099,59 @@ binary set. Sanity checks: the same program finds non-binary survivors at `n = 5
 sample; §6.32 lists 140 classes) and none at `n = 6, 7`. Codex separately sampled 40,000 AP-free
 QUAD-free sets at each of `n = 9, 10` and found no failure of the existential form. This is
 sampling, not a proof, but the small factors of `M` at `n = 9, 10` produce no counterexample.
+
+### 6.37 Case (d): no choice rule for the minimum relation, and why small-`n` data misleads (2026-12-06)
+
+Goal: after §6.36, case (d) (AP-free, QUAD-free) needs a rule saying *which* minimum relation has
+a partner. Programs: `minrule.c`, `pairtype.c` (exhaustive, `n = 6, 7`), `bestpair_sample.c`
+(random sets, `n ≤ 15`).
+
+**Shapes.** In an AP-free QUAD-free set every relation has `|N| ≥ 3`. A relation with `|N| = 3` has
+positive weight 3, so it is one of three shapes (max coefficient, size of positive support):
+* `(3, 1)`: `3x = u + v + w`;
+* `(2, 2)`: `2x + y = u + v + w`;
+* `(1, 3)`: `x + y + z = u + v + w`.
+
+**No shape-based rule works at `n = 7`.** For all 204,960 AP-free QUAD-free sets containing 0
+(`min |N| = 3` in every one). The table counts sets in which the shape occurs, and sets in which
+*every* minimum relation of that shape has a partner `r'` at some `b ∈ N(r)`:
+
+| shape | sets where present | every one has a partner | some one has a partner |
+|---|---|---|---|
+| `(3, 1)` | 191,604 | 177,198 | 190,764 |
+| `(2, 2)` | 204,918 | 91,854 | 204,666 |
+| `(1, 3)` | 203,448 | 45,738 | 189,798 |
+
+* "Every minimum relation of the largest coefficient" works for 180,726 sets.
+* Allowing the partner at any anchor (not only `b ∈ N(r)`) does not rescue `(3, 1)`: 183,246.
+* At `n = 6` the rule "`(3, 1)`" works for all 60 sets, but this does not survive to `n = 7`.
+
+**What does hold at `n = 7`.** Every AP-free QUAD-free set has two relations with `|N| = 3` and
+disjoint negative supports (204,960 / 204,960). Pairs of two `(2, 2)` relations alone cover
+204,204 sets. At `n = 6` every killing pair is `(2, 2)` + `(3, 1)`.
+
+**Random sets, `n = 7, …, 15`** (`bestpair_sample.c`; 100 samples each for `n = 9, 11, 13`, 10 at
+`n = 15`, plus 2,000 / 1,000 / 2,000 / 1,000 / 300 AP-free QUAD-free samples at `n = 7, …, 11`). The best killing pair always has
+`max |N| ≤ 3`. The reason is counting, not structure. The `C(n + 2, 3)` sums of three elements
+(with repetition) give about `C(n + 2, 3)^2 / (2M)` coincidences, about 14 at `n = 15`, but below 1
+from `n ≈ 22` on.
+
+**Consequence.** For `n ≤ 15` both case (d) and the minimum-support picture are dominated by
+"three against three" coincidences, a small-`n` effect. For large `n` a proof must use anchored-cube
+collisions with supports growing in `n`. So no rule extracted from minimum relations at
+`n ≤ 8` can be trusted to persist. The hard sets for large `n` are the structured ones with few
+relations (small excess), as in Theorem B.
+
+**A structural lemma for any `n` (Lemma U).** *In a Rule-1-free set, at a fixed anchor `a`, each
+negative support `S` occurs with at most one `T`.*
+* Proof: let `r₁ = 1_T + k e_a − 1_S` and `r₂ = 1_{T'} + k' e_a − 1_S` with `T ≠ T'`. Put
+  `A = T \ T'` and `B = T' \ T`. Then `r₁ − r₂ = 1_A − 1_B + (|B| − |A|) e_a ∈ L`.
+* Say `|B| ≥ |A|` (otherwise use `r₂ − r₁`). Then `B ≠ ∅`: if `B = ∅`, then `|A| ≥ 1`, the
+  coefficient of `a` is `−|A|`, and membership in `Δ` forces `|A| = 1`, i.e. `x ≡ a`.
+* So `r₁ − r₂` is a nonzero `L ∩ Δ` relation with `N = B ⊆ T'`, disjoint from `S`.
+* It is not `−r₁`: its positive support lies in `A ∪ {a}`, which misses `S`.
+
+So every anchor's collisions form a function `S ↦ T_S` on an intersecting family of negative
+supports. Each relation accounts for `2^(m − |S| − |T_S|)` collision pairs, and the anchor has
+`e_a ≥ 3` of them when the set is AP-free (§6.33). A proof of (d) for all `n` could weigh these
+against an intersecting-family bound. This is the suggested direction, not yet a proof.
