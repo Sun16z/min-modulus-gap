@@ -2283,7 +2283,7 @@ needed for balanced exclusion, and Lemma OB (§6.38) is available for it.
 
 ### 6.40 Second red-team round: corrections, the binary set under full Rule 1, Star-AC for `n ≤ 8` (2026-12-06)
 
-A second red-team review (prompt `PROMPT_redteam2.md`, verdict "major revision") checked §6.31–§6.39.
+A second red-team review by ChatGPT (prompt `PROMPT_redteam2.md`, verdict "major revision") checked §6.31–§6.39.
 It found no error in the finite proofs: `intersect.c` (`n = 6, 7`), `s8.c` (`n = 8`), Lemma U,
 Lemma OB, the defect identity and Lemma DC all stand. It reproduced the `n = 4, 5` half-validity counts
 independently. Corrections, each checked here and applied in place above:
