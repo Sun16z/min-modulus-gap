@@ -2158,7 +2158,7 @@ against an intersecting-family bound. This is the suggested direction, not yet a
 
 ### 6.38 Round-5 reply: ordered Bollobás condition, defect identity, rank bound (2026-12-06)
 
-Codex answered the §6.37 question (round 5). Every claim below was checked by hand here,
+ChatGPT answered the §6.37 question (round 5). Every claim below was checked by hand here,
 plus a short arithmetic script for the recurrences. Notation: at anchor `a`, `r = 1_T + k e_a − 1_S`,
 `R = C \ ({a} ∪ S ∪ T)`, weight `w(r) = 2^|R|` (collision pairs carried by `r`).
 
