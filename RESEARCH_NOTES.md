@@ -1415,7 +1415,8 @@ reduces to Mersenne rigidity once balanced sets are excluded at `2M = 2^n − 2`
   did for Mersenne rigidity at `s = 5`.
 * *Killers are short (`killers.c`).* For every `n`-set `C ∋ 0` modulo `M = 2^(n−1) − 1` and every
   balanced colouring, some parity-even `Δ`-relation has every multiplicity `≤ 3` and changes at most
-  5 coordinates, for `n = 4, 5, 6` (3,562,650 pairs at `n = 6`). This is much shorter than the
+  5 coordinates, for `n = 4, 5, 6` (3,562,650 pairs at `n = 6`). **[Corrected in §6.36: the two
+  bounds were computed for possibly different killers; jointly they fail for 2,160 pairs.]** This is much shorter than the
   multiplicity 5 that capped validity needs to force the binary set (§6.26). It suggests that
   balanced colourings die for a local reason, but no proof is known.
 
@@ -1574,6 +1575,10 @@ elements in `S` and `T`. For each shape, `X` is a clique if every difference `d`
 coprime to `M`, `w ∈ ±Δ`, and `w` parity-even or `w = e_p − e_q`. If `d ∈ L`, then every `d + j·r` is in
 `L`, so a clique of size `M + 1` rules the shape out. Box `R = 2`, `J = 2`, `M = 2^(n−1) − 1`.
 
+> **[Withdrawn, §6.36.]** The programs also counted `d + j·r = 0` as forbidden. A pair with
+> `d = −j·r` collides legitimately, so the cliques below are not valid packings and the results
+> table is not a proof. Balanced exclusion for `n = 6, 7` rests on §6.32 instead.
+
 **Results.**
 
 | `n` | colourings (even + odd, anchor even) | shapes | cliques of size `M + 1` | failures |
@@ -1707,7 +1712,8 @@ At the anchor `b` the pair `{b − u, b + u} ~ ∅` is a collision with `|S| = 2
 
   These match the predictions, with no other sets.
 
-**Where this leaves the route of §6.30.** Statement (B) is now unconditional. The only open
+**Where this leaves the route of §6.30.** (§6.30's cliques are withdrawn, §6.36; Theorem B itself
+is unaffected.) Statement (B) is now unconditional. The only open
 input for "balanced exclusion for all `n`" is **(A)**: a clique of size `2^(n−1)` modulo every
 **short** parity-odd anchored collision shape. This is the case computed for `n ≤ 7`
 (`J = 2`, `R = 2`). Theorem B also shows the near-full shapes never need a clique.
@@ -1848,9 +1854,9 @@ for `n = 7` (`Z/21`) and `n = 9` (`Z/85`). Not reproduced here.
   pair: 3 for 68,250 sets, 4 for 71,280, 5 for 2,940). For large `n`, however, short relations
   become rare, so a general proof has to use cube collisions.
 
-**(e) Cross-anchor step in the AP-free branch (Codex's proposal, verified).** Take a CUBE relation
-`r` whose negative support `N(r)` has minimum size. Then some anchor `b ∈ N(r)` has a cube relation
-`r'` with `N(r') ∩ N(r) = ∅`.
+**(e) Cross-anchor step in the AP-free branch (Codex's proposal, verified).** **Some** CUBE relation
+`r` whose negative support `N(r)` has minimum size has an anchor `b ∈ N(r)` with a cube relation
+`r'` such that `N(r') ∩ N(r) = ∅`. (Existential in `r`: the "every minimum `r`" form is false, §6.36.)
 * Codex's example: `C = {0, 1, 3, 8, 12, 18}` mod 31. It uses `3·0 = 1 + 12 + 18` and
   `2·12 + 18 = 0 + 3 + 8`.
 * `minsupp.c` checks the statement on every AP-free and QUAD-free set:
@@ -1920,7 +1926,7 @@ and look for an anchor `b ∈ N(r)` with a CUBE relation `r'` such that `N(r') �
   still fail (`msheavy.c`). Their minimum heavy relation is an AP edge (the star case), or they
   are AP-free with QUADs (210 sets).
 
-Codex's form is AP-free, QUAD-free, `r` any CUBE with minimum `N`. It held for all 204,960 such
+Codex's form is AP-free, QUAD-free, `r` **some** CUBE with minimum `N` (existential; §6.36). It held for all 204,960 such
 sets at `n = 7`, but it does not extend unchanged.
 
 **Working picture for piece 3.** Three regimes, each needing its own cross-anchor witness:
@@ -2027,3 +2033,69 @@ The condition is exact: both allowed types occur. For cyclic groups the gain is 
 `(3/2)·2^(n−1)` branch, well below the conjectured `2^n`. It refines the sharp-`3/2`
 general-abelian result (extremal quotients classified), but it is not on the path to
 Conjecture 1. It is a candidate for Lean, credited to dot.
+
+### 6.36 Red-team corrections (Codex) and sampling Conjecture S at `n = 9, 10` (2026-12-06)
+
+A red-team review by Codex (prompted to look for errors, not progress) found three real problems.
+All three are confirmed here. None of them touches Conjecture S, Rule 1, Theorem B, or the
+`n = 6, 7, 8` verifications of §6.32–§6.33.
+
+**1. The adaptive cliques of §6.30 are invalid.** `forbidden()` in `adaptive_clique.c` (and the
+same test in `adaptive_clique.py`) returns 1 for the zero vector (`if(!nz) return 1;`). The
+packing argument needs every colliding pair to give a *nonzero* forbidden relation. A pair with
+`d = −j·r`, `|j| ≤ J`, gives `d + j·r = 0`, and such a pair collides legitimately because `r ∈ L`.
+* Codex re-checked the cliques with an independent program. All 30 successful `n = 6` cliques
+  contain such edges (6–24 each); the first successful `n = 7` shape has 39.
+* With the zero test fixed, shape `(0, 0, 2, 1)` for the 2+4 colouring
+  (`r = (−1, 0, 1, 1, −1, 0)`, `M = 31`) cannot be done in the same box. Merging points that differ
+  by a multiple of `r` leaves 400 classes, and a clique through the origin has size at most 31 < 32
+  (Codex, two independent programs). The fixed program here found no 32-clique in 10 minutes.
+* So the §6.30 table is withdrawn, and the route "(A) + Theorem B" (§6.31) has no computer
+  evidence for any `n`. A packing for (A) has to be designed on `H / Zr`.
+* **What stands:** balanced exclusion for `n = 6, 7` follows from Rule 1 and `intersect.c`
+  (§6.32), and Conjecture S holds for `n = 6, 7, 8` (§6.32–§6.33). Theorem B is a paper proof and
+  is unaffected.
+
+**2. The minimum-support statement (§6.33 (e)) is existential.** `minsupp.c` stops at the first
+minimum relation that works, so it verified: *some* minimum-`N` CUBE relation has a cross-anchor
+partner. The notes stated it for *every* minimum relation, and that form is false:
+* `C = {0, 1, 3, 8, 12, 18}` mod 31 is AP-free and QUAD-free. The relation `2·0 + 12 = 1 + 3 + 8`
+  has `N = {1, 3, 8}`, which is minimum (size 3). A partner would need `N' = {0, 12, 18}` exactly,
+  with positive part three elements of `{1, 3, 8}`. But `0 + 12 + 18 = 30`, while three elements of
+  `{1, 3, 8}` sum to between 3 and 24. So there is no partner.
+* The anchor excesses are 7, 5, 7, 5, 5, 7 and every fibre has size ≤ 2. So "excess ≥ 3" plus "no
+  triple fibres" cannot prove the universal form.
+* Codex's counts for the universal form: it fails for all 60 sets at `n = 6` and for 191,268 of
+  204,960 at `n = 7`. The existential form has no failures. A proof of case (d) must say *which*
+  minimum relation to take.
+
+**3. The two bounds of §6.27 ("killers are short") hold separately, not jointly.** `killers.c`
+records the least maximum multiplicity and the least support over *all* killers, possibly from
+different killers. Example: `C = {0, 1, 2, 4, 9, 14}` mod 31 with `O = {1, 2, 4, 9}`. Its
+parity-even relations have (max multiplicity, support) = (2, 6), (2, 6), (3, 6), (4, 4), (4, 4).
+None has both multiplicity ≤ 3 and support ≤ 5 (checked here by enumerating all size-6
+multisets). Codex reran `killsup.c`: 2,160 of the 3,562,650 pairs need full support 6, as §6.28
+already recorded. Lemma K is unaffected.
+
+**Positioning (Codex, agreed).** The fold is already formalised (`fold_proj`). The bridge from
+`(C, O)` validity and Conjecture S to even rigidity is not in Lean. Even a full proof of
+Conjecture S leaves `WeakTypeA` and Mersenne rigidity open.
+
+**4. Sampling Conjecture S at `n = 9` (`M = 255 = 3·5·17`) and `n = 10` (`M = 511 = 7·73`).**
+`s9_sample.c` checks AP / QUAD / CUBE witness pairs on several families:
+* the binary set with one or two elements replaced (all choices);
+* uniform random sets;
+* random AP-free QUAD-free sets (case (d));
+* sets concentrated on cosets of each subgroup of `Z/M`;
+* signed-binary sets with a perturbation.
+
+| `n` | sets tested | survivors | non-binary survivors |
+|---|---|---|---|
+| 9 | 2,875,315 | 1,020 | 0 |
+| 10 | 11,568,107 | 311 | 0 |
+
+Survivors are counted with multiplicity across families, and every one is an affine image of the
+binary set. Sanity checks: the same program finds non-binary survivors at `n = 5` (1,464 in the
+sample; §6.32 lists 140 classes) and none at `n = 6, 7`. Codex separately sampled 40,000 AP-free
+QUAD-free sets at each of `n = 9, 10` and found no failure of the existential form. This is
+sampling, not a proof, but the small factors of `M` at `n = 9, 10` produce no counterexample.
