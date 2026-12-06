@@ -2256,7 +2256,8 @@ The earlier wording ("up to an antipodal exception") is too weak: `{0, 1, 2, 5, 
 antipodal pair on each doubly non-unique split, yet fails full Rule 1. The claimed bound
 `|𝒰| ≥ 2^(n−1)` is **false**: `{0, 1, 2, 5, 7}` mod 15 satisfies full Rule 1 with only 14 unique
 subsets. The exact count is `|𝒰| = 2^(n−1) − E + B`. Here `B` counts splits with both sides unique
-and `E = Σ_{±r} 2^(n − 2|N(r)|)` counts the doubly non-unique splits (one term per antipodal pair).
+and `E = Σ_{±r} 2^(n − 2|N(r)|)` counts the doubly non-unique splits. The sum runs over pairs
+`{r, −r} ⊆ (L ∩ Δ) \ {0}`, i.e. over `{−1, 0, 1}`-valued relations up to sign (agy, §6.44).
 Validity of `C` itself is the case `Y = C`.
 
 **Anchored form.** Let `φ_a(Y) = Σ_Y (x − a)` for `Y ⊆ C \ {a}`. If `φ_a(Y) = φ_a(Y')` with
@@ -2382,9 +2383,13 @@ star slice lemma (§6.40) every anchor-0 relation has `N ⊇ V`. So **a cycle ex
   ≥ 4, contradicting "no triple fibres" (§6.34). ∎
 
 **Cycle case with `W ≠ ∅`.** `V = x·{1, 2, …, 2^(ℓ−1)}` is a full orbit with `(2^ℓ − 1)x = 0`. An
-orbit of length `ℓ` inside the subgroup of order `2^gcd(ℓ,m) − 1` forces `ℓ | m`. So `{0} ∪ V` is a
-binary set of the subgroup of order `2^ℓ − 1`, and `ℓ` is a proper divisor of `m`. Example: `ℓ = 2`
-is a coset of the order-3 subgroup, which is case (b).
+orbit of length `ℓ` inside the subgroup of order `2^gcd(ℓ,m) − 1` forces `ℓ | m`. The additive order
+`q` of `x` divides `2^ℓ − 1`, but need not equal it *(gap found by agy, §6.44: `x = 195` mod 4095,
+`ℓ = 6`, `q = 21`, is a genuine star)*. If `q < 2^ℓ − 1` then `q ≤ (2^ℓ − 1)/3`, so the `2^ℓ` subset
+sums of `V` fall into `⟨x⟩` of size `< 2^ℓ/3`, giving an anchor-0 fibre of size `≥ 4` and
+contradicting "no triple fibres" (§6.34). Hence `q = 2^ℓ − 1`, `{0} ∪ V` is the binary set of the
+subgroup of order `2^ℓ − 1`, and `ℓ` is a proper divisor of `m`. Example: `ℓ = 2` is a coset of the
+order-3 subgroup, which is case (b).
 
 **Where the star sets actually are (`starprofile.c`).** Star sets that survive every anchor-0 test, by
 number of leaves. The counts in brackets classify them by how many leaves have their half among the
@@ -2395,8 +2400,10 @@ leaves.
 | 6 | 696 | 660 | 30 (one chain of 2) | — | 6 |
 | 7 | 60,930 | 56,880 | 2,268 (468 two chains, 1,800 one chain) | 1,776 (180 chain, 1,596 cycle `7x = 0`) | 6 |
 
-All non-binary ones are killed at another anchor: by a leaf, a midpoint, or a vertex of `W`
-(`ℓ = 1` at `n = 7`: 13,963 / 5,108 / 37,809).
+All non-binary ones are killed at another anchor. For `ℓ = 1` at `n = 7`, the *numerically
+smallest* killing anchor is a leaf / a midpoint / another vertex of `W` for 13,963 / 5,108 / 37,809
+sets (`starprofile.c` stops at the first kill). These are not per-role capabilities: the leaf alone
+kills 51,264 = 90% (`oneap.c`, §6.42).
 
 **Consequence.** Over 93% of the hard star sets have `ℓ = 1`: the set has **exactly one AP**
 `0 + v = 2y`. That subcase is close to case (d) with one extra relation, so it is the real core of
@@ -2434,8 +2441,9 @@ coset of the order-3 subgroup, translated to `K = {0, t, 2t}`. Then `C` violates
 
    Then `d̃ ∈ L ∩ Δ`, `d̃ ≠ 0`, and `|N(d̃) ∩ K| ≤ 1`. By step 1 this is a violation.
 4. **`R'` is valid.**
-   * The elements of `R'` are distinct and nonzero: `π(r₁) = π(r₂)` or `π(r) = 0` gives a relation of
-     the kind in step 3.
+   * The elements of `R'` are nonzero because `ker π = K` and `R = C \ K`. They are distinct because
+     `π(r₁) = π(r₂)` makes `e_{r₁} − e_{r₂}` a relation on the multiset, which lifts by step 3 to a
+     violation.
    * So `R'` is an `(n − 2)`-subset of `Z/M'` with no nonzero `Δ`-relation, i.e. it is **valid**
      (`IsValidMod`).
 5. **Contradiction.** By `cyclic_min_modulus_twentythree_sixteenths_gap` (Lean, kernel-checked), a
@@ -2470,13 +2478,19 @@ the subgroup `G` of order `q = 2^ℓ − 1`. Then `C` violates full Rule 1.
 *Proof.* The argument is the one for case (b), with `G` in place of `⟨t⟩`.
 1. The subset sums of `V` cover `G`: the `2^ℓ` sums hit each element once, except `0 = Σ∅ = ΣV`. So
    every `g ≠ 0` in `G` is `ΣJ` for a proper nonempty `J ⊊ V`.
-2. Take a relation `d` on `R' = π(W) ∪ {0}` in `Z/(M/q)`. Lift it by adding
-   `−1_J + |J|·e_0` (with `ΣJ =` the error).
-   * The coefficient of `0` stays `≥ 0` (it was `≥ −1`, and `|J| ≥ 1`).
-   * `N(d̃) ∩ B_G = J ≠ V`, so `d̃` misses the edge `{0, v}` for `v ∉ J`.
-3. If the error is 0 and `d₀ = −1`, then `N(d̃) ∩ B_G = {0}`. In that case use the CUBE relation
+2. Treat `R'` first as the multiset `(π(w) : w ∈ W)` plus `0`. Take a nonzero `Δ`-relation `d` on it
+   in `Z/(M/q)`, with error `E = Σ d_w w ∈ G`.
+   * If `E ≠ 0`, write `E = ΣJ` with `J ⊊ V` proper and nonempty, and lift by adding
+     `−1_J + |J|·e_0`. The coefficient of `0` stays `≥ 0` (it was `≥ −1`, and `|J| ≥ 1`), and
+     `N(d̃) ∩ B_G = J ≠ V`, so `d̃` misses the edge `{0, v}` for `v ∉ J`.
+   * If `E = 0` and `d₀ ≥ 0`, take `J = ∅`. Then `N(d̃) ∩ B_G = ∅`.
+3. If `E = 0` and `d₀ = −1`, then `N(d̃) ∩ B_G = {0}`. In that case use the CUBE relation
    `ℓ·0 = ΣV` (`N = V`) as the partner instead.
-4. So `R'` is a valid `(n − ℓ)`-set mod `M/q = 2^(m−ℓ) + 2^(m−2ℓ) + … + 1`. That is less than
+4. *(Added after agy's review, §6.44.)* Unlike case (b), `W` may meet `G \ B_G`. Example:
+   `n = 11`, `x = 33`, `w = 21·33 = 693`; `B_G ∪ {w}` is still a star at 0, but `π(w) = 0`. Steps 2–3
+   applied to `e_w − e_0` (if `π(w) = 0`) and to `e_{w₁} − e_{w₂}` (if `π(w₁) = π(w₂)`) give
+   violations. So the `π(w)` are distinct and nonzero, and `R'` really has `n − ℓ` elements.
+5. So `R'` is a valid `(n − ℓ)`-set mod `M/q = 2^(m−ℓ) + 2^(m−2ℓ) + … + 1`. That is less than
    `2^(m−ℓ)·2^ℓ/(2^ℓ − 1) ≤ (8/7)·2^(m−ℓ)` for `ℓ ≥ 3`.
    * A star cycle has `ℓ ≥ 3`: `ℓ = 2` would give the edge `{x, 2x}`, which avoids 0.
    * The bound `8/7` is below `23/16`, and `k = n − ℓ ≥ 3` because `ℓ ≤ m/2`.
@@ -2514,7 +2528,8 @@ midpoint anchor across the two endpoint slices), and let `k = |U| − |V|`. Then
 second AP (if they share an element) or the disjoint QUADs `0 + (w+2y) = 2y + w` and
 `2y + t = 0 + (t+2y)`, with `N = {2y, w}` and `{0, t+2y}`.
 
-**Lemma Q2.** If the parallel QUAD is present, every other relation's `N` must meet all three of
+**Lemma QP** (called Q2 in the first version; renamed because §6.35 already has a Lemma Q2). If the
+parallel QUAD `q` is present, every other relation's `N` must meet all three of
 `{0, 2y}`, `{2y, w}`, `{0, w + 2y}`.
 
 The ranked four-slice criterion (anchor `b ∈ W`: injective sums of `D \ {b}`, where
@@ -2541,3 +2556,112 @@ survives anchors 0, 1, 2, 21, 23, but at anchor 6 it has `2 + 2·6 = 1 + 21 + 23
   anticipated.
 * So the parallel QUAD is a small-`n` pattern, and the one-AP case still needs a mechanism at the
   `W` anchors. Lemma P and the ranked four-slice criterion remain the usable tools.
+
+### 6.44 Round 7 (agy): two gaps in §6.41–6.42 repaired, Lemma E2, the one-AP case at `n = 9` (2026-12-07)
+
+agy received round 7 of the brief together with a red-team request. It put its report, correction
+list and programs in `agy_round7/`. I checked each claim before recording it below: I reran agy's
+programs, read their pruning logic, and wrote an independent checker for Lemma E2 (`e2_excess2.c`).
+
+**Red team: two genuine gaps, both repaired (corrections applied inline above).**
+1. *Star cycle, order of `x`* (§6.41). `(2^ℓ − 1)x = 0` with ×2-period `ℓ` does **not** force
+   `ord(x) = 2^ℓ − 1`. Counterexample: `x = 195` mod 4095 (`n = 13`, `ℓ = 6`, order 21). The set
+   `{0} ∪ x·{1, 2, …, 32}` is a genuine star at 0. The repair uses pigeonhole: the `2^ℓ` subset sums
+   of `V` would land in fewer than `2^ℓ/3` values, which gives a fibre of size ≥ 4.
+2. *Star cycle, quotient* (§6.42). `W` can contain elements of `G \ B_G`. Example: `n = 11`, `x = 33`,
+   `w = 693`, still a star with `π(w) = 0`. So the claim that "`R'` has `n − ℓ` distinct elements"
+   needed its own lifting argument. Also, the branch `E = 0, d₀ ≥ 0` (`J = ∅`) was missing.
+
+   I confirmed both examples independently. The cycle theorem stands with these repairs.
+3. *Minor.*
+   * Case (b) step 4 wording: `π(r) = 0` cannot happen, since `ker π = K`.
+   * The `starprofile.c` role counts are "first killing anchor" counts.
+   * The range of the `E`-sum in §6.39.
+   * Lemma Q2 of §6.43 is renamed QP.
+   * Lemma P needs no endpoint-anchor hypothesis. Its `k < 0` half follows by the reflection
+     `(U, V) ↦ (2y − V, 2y − U)`.
+4. *Checked and found correct:*
+   * the case (b) lifting, in all nine `(d₀, error)` sub-cases;
+   * the Lean 23/16 contradiction for `n = 5, 7, 9, 11, 13`
+     (e.g. `n = 9`: `23·2^6 = 1472 > 16·85 = 1360`);
+   * the scope of Lemmas E (S and S\*), P (S\* only for `|k| ≥ 4`), Q and QP (S and S\*).
+
+**Lemma E2 (excess 2; agy).** For `n ≥ 6`, a set with an anchor of excess 2 and no triple fibres
+has an S-witness.
+* Proof (agy): By §6.33(b), the set is a sign-flipped type-N normal form
+  `C = u·{0, ε₀·1, ε₁·2, …, ε_{m−2}·2^(m−2), z*}` with `z* = 2^(m−1) − 2` (`2z* ≡ −3`). A
+  case analysis on the first signs `(ε₀, ε₁)` either finds two disjoint AP edges or ends in the
+  star `{0, −1, 2, 4, …, 2^(m−3), −2^(m−2), z*}`. That star has the CUBE
+  `2·(−2^(m−2)) + 0 = z* + (−1) + 2`, whose `N` misses the edge `{0, 4}`. One sporadic set at
+  `m = 5` is handled separately.
+* **Independent machine check** (`experiments/mersenne_rigidity/e2_excess2.c`, mine): all `2^m` sign vectors for `n = 6, …, 14` were
+  tested against every AP / QUAD / CUBE pair. Every one has an S-witness. At `n = 5` four sign
+  vectors have none, which is consistent with the 140 exceptions at `n = 5`.
+* **Consequence (with Lemma E1):** every non-binary set without an S-witness has
+  **excess ≥ 3 at every anchor**. Before this, that was known only for AP-free sets (§6.33).
+
+**Validity of `C \ N(p)` (agy's B1-1, B3-1).**
+* For any relation `p ∈ L ∩ Δ` with `−p ∉ Δ` (an AP), full Rule 1 makes `D = C \ N(p)` a valid
+  `(n − 2)`-set in `Z/M`. For a QUAD this holds for both sides.
+* This is the special case `Y = N(p)` of half-validity (§6.39).
+* Its useful weak form also holds under S: every anchored cube of `D` is injective, because a
+  collision inside `D` is a CUBE whose `N ⊆ D` misses `N(p)`.
+* Applied to the one-AP case `0 + 2y = 2·y` at `n = 8`:
+  * Of the 866 hard sets, only 48 have `D = C \ {0, 2y}` anchored-injective (44 have `D` valid).
+  * All 48 contain a parallel pair.
+  * The two counterexamples of §6.43 die inside `D`:
+    `2·111 + 69 = 7 + 64 + 93` and `3·95 + 60 = 8 + 64 + 66 + 80`.
+* **Conjecture AP-Q1\* (agy).** AP-Q1 holds once `D` is anchored-injective.
+  * No exception at `n = 6, 7, 8, 9`.
+  * At `n = 9` this covers 55,442 orbit representatives.
+
+**One-AP case at `n = 9`, exhaustive (`agy_round7/r7_b1_n9_exhaustive.c`).**
+* *Normalisation.* The endpoints are `{0, v}`, with `v` running over unit-orbit representatives
+  `{1, 3, 5, 15, 17, 51}` of `Z/255`. The value `v = 85` is the order-3 triangle, i.e. case (b).
+* *Pruning.* Exactly one AP; no AP × CUBE kill at the anchors `0`, `v`, `y`; `D` anchored-injective.
+  The pruning is monotone in prefixes.
+* *Final test.* No AP × CUBE kill at any `W`-anchor.
+* I read the pruning logic and confirmed that each test removes only sets that already have an
+  S-witness. I reran the program:
+  `surv_all = 0` for every orbit. Anchored-injective `D` counts are 118, 236, 0, 240, 7,616, 47,232
+  (about 13 min in total). In 2 sets, all at `v = 1`, Lemma P has `|k| = 6`, the first time it does real work.
+* **So Conjecture S holds for every `n = 9` set with exactly one AP.**
+* I also ran the remaining `n = 7` orbits (`v = 3, 7, 9`): no survivors.
+
+**Star chains (`r7_b2_starchains.c`, rerun).**
+* All star sets with `ℓ ≥ 2` leaves that survive the centre: 5,429 sets at `n = 6, 7, 8`, and
+  57,587 at `n = 9` with a chain of length ≥ 2 at root 1. Every one is killed at a **leaf** anchor.
+* `max ℓ = n − 4` and `max(ℓ + c) = n − 3` throughout.
+* agy proves `ℓ ≠ m − 1` cleanly. Its argument for `ℓ ≠ m − 2` needs work: the `e_0 = 3` sub-case
+  (where `A = {0, w₁, u, w₁ + u}` is a 4-term AP) is only sketched. So treat `ℓ ≤ n − 4` as a
+  conjecture with data for `n ≤ 9`.
+
+**Case (c) at `n = 8`, exhaustive (`r7_b3_case_c_d_global.c`, rerun, 80 s).** All 56,056,096
+AP-free sets with exactly one QUAD (normalised to `a = 0`, `x = 1`) are killed by a QUAD × CUBE pair.
+The six-point witness is needed only at `n = 6` (180 sets) and `n = 7` (252). Samples at `n = 9`
+(1,914) and `n = 10` (973) behave the same way.
+
+**Case (d): single-anchor Lemma OB (S\* only).**
+* At `n = 7`, all 204,960 Sidon sets are killed at one anchor by Lemma OB. A CUBE × CUBE pair at
+  one anchor kills only 163,800.
+* At `n = 6`, the 60 Sidon sets (one class, `{0, 1, 3, 8, 12, 18}` mod 31) need cross-anchor
+  arguments.
+* Samples at `n = 8–11`, and nine greedy `B₃` sets at `n = 13` with no `|N| = 3` relation, are all
+  killed at a single anchor.
+* **Conjecture OB-d (agy).** For `n ≥ 7`, case (d) dies at a single anchor under full Rule 1.
+
+**Two smaller facts.**
+* *Parseval.* With no triple fibres at anchor `a`,
+  `Σ_{χ≠1} Π_{x≠a} |1 + χ(x − a)|² = 2M·e_a − (M + 1)`. This is immediate from
+  `Σ m_a(g)² = M + 1 + 2e_a`.
+* *Anchored injectivity is weaker than validity away from the minimal modulus.* This answers the
+  question left in §6.42: `D = {8, 50, 51, 64, 110, 112}` mod 127 has every anchored cube injective,
+  yet `3·64 + 3·110 ≡ ΣD` (I checked this).
+
+**Status of S\* (`n ≥ 6`) after round 7.**
+* New general fact: every anchor has excess ≥ 3 (Lemmas E1 + E2).
+* Case (a), full star and cycle: done (cycle repaired). Chains: open; data to `n = 9`. One-AP:
+  open in general; verified for `n ≤ 9`.
+* Case (b): done.
+* Case (c): open; at `n = 8` a single QUAD × CUBE pair always suffices.
+* Case (d): open; at `n = 7` a single anchor suffices under full Rule 1.
