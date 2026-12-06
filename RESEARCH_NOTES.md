@@ -2665,3 +2665,98 @@ The six-point witness is needed only at `n = 6` (180 sets) and `n = 7` (252). Sa
 * Case (b): done.
 * Case (c): open; at `n = 8` a single QUAD × CUBE pair always suffices.
 * Case (d): open; at `n = 7` a single anchor suffices under full Rule 1.
+
+### 6.45 Round 8 (ChatGPT): relative uniqueness, the rank-gap lemma, and Theorem Q5 (2026-12-07)
+
+ChatGPT took question 1 of round 8 (the one-AP case). Write `C = {0, y, 2y} ⊔ W`, `D = {y} ⊔ W`,
+`w = |W| = n − 3`, and `s(U) = Σ_{x∈U}(x − y)` for `U ⊆ W`. I checked every proof below line by
+line. The machine checks are in `experiments/mersenne_rigidity/rl_q5_check.py`.
+
+**(DU).** Under full Rule 1, no nonzero `r ∈ L ∩ Δ` has `N(r) ⊆ D`. This is half-validity (§6.39)
+for `Y = N(p)`, `p = 2e_y − e_0 − e_{2y}`; it is stronger than "`D` valid".
+
+**Lemma RL (relative uniqueness).** Let `G = {−y, y} ∪ {x − y : x ∈ W}`, the elements of `C \ {y}`
+centred at `y`. Then (DU) holds iff, for every `U ⊆ W`, the only multiset over `G` of length
+`≤ |U| + 1` with sum `s(U)` is `U` itself.
+* Forward direction: a rival `V` of length `ℓ` gives `r = m_V − 1_U + (|U| − ℓ)e_y`. This lies in
+  `L ∩ Δ` (the `y`-coefficient is `≥ −1`), and `N(r) ⊆ D`.
+* Backward direction: take `U = N(r) ∩ W` and let `V` be the positive part of `r` off `y`. Then
+  `|V| = |U| − r_y ≤ |U| + 1`.
+* Checked. The `+1` in the length is what catches both §6.43 counterexamples.
+* ChatGPT's DP checker reproduces 15, 15 and 17 failing subsets on the three round-8 test sets, and
+  none on the binary set.
+* It also found shorter witnesses:
+  * `0 + 2·66 = 8 + 60 + 64` in `{0, 1, 8, 60, 64, 66, 80, 95}`;
+  * `0 + 2·112 = 50 + 64 + 110` in `{0, 1, 8, 50, 51, 64, 110, 112}`.
+
+  Both are anchored CUBEs whose `N` misses `{0, 1}`, i.e. plain S-witnesses.
+
+**Rank-gap lemma.** If `U ≠ V ⊆ W` and `s(U) − s(V) = t·y` for some integer `t`, then
+`|t| ≥ 2 + ||U| − |V||`.
+* Proof: otherwise, padding the smaller side with `|t|` copies of `±y` gives a rival of length
+  `≤ |U| + 1`.
+* Checked. Special cases:
+  * `t = 0`: `s` is injective.
+  * difference `y`: never.
+  * difference `2y`: only between equal sizes. This is Lemma P.
+* *Endpoint excesses (for `y` a unit, scaled to 1).* Sort `B = s(2^W)` cyclically. Let `g_i` be the
+  gaps and `d_i` the size jumps. Then `g_i ≥ 2 + |d_i|`. The anchors `0` and `2y` see the same cyclic
+  order, with gaps `g_i ± d_i`. So
+  `e_0 = 2#{g_i + d_i = 2} + #{g_i + d_i = 3}`, `e_{2y} = 2#{g_i − d_i = 2} + #{g_i − d_i = 3}`, and
+  `Σ|d_i| ≤ M − 2^(w+1) = 2^(w+1) − 1`.
+* Checked against the round-6 formula `e_0 = 2|A'∩(A'+2y)| + |A'∩(A'+3y)|`. Gaps `≥ 2` force those
+  differences to be between neighbours.
+
+**Theorem Q5 (ChatGPT).** If (DU) holds and `ord(y) = 5`, then `W` contains a parallel pair
+`{x, x + 2y}`. This needs `5 | M`, i.e. `n ≡ 1 (mod 4)`.
+1. Inside a coset of `⟨y⟩` (a 5-cycle under `+y`), `B` contains no two neighbours, by the rank gap
+   with `t = ±1`. So each coset holds at most 2 points of `B`. Two points in one coset differ by
+   `±2y` and come from an equal-size exchange.
+2. With `b = 2^w`, `M = 4b − 1`, the number of doubly occupied cosets is
+   `T ≥ b − M/5 = (b + 1)/5`.
+3. Reduce each exchange to a disjoint pair `(U_i, V_i)`, with `|U_i| = |V_i| = k_i` and
+   `s(U_i) − s(V_i) = 2y`. Then `T = Σ 2^(w − 2k_i)`. (Each coset holds at most one pair, so this
+   is exact.)
+4. For `i ≠ j`, all four of `U_i ∩ V_j`, `V_i ∩ U_j`, `U_i ∩ U_j`, `V_i ∩ V_j` are nonempty.
+   * The first two follow because `1_{V_i} + 1_{U_j} − 1_{U_i} − 1_{V_j}` is a nonzero `Δ`-relation
+     with `N ⊆ W`.
+   * The last two use `4y = −y`. For example, `s(U_i ∪ U_j) = s(V_i) + s(V_j) − y` is a rival of
+     length `|U_i ∪ U_j| + 1`, which Lemma RL forbids.
+5. So `{(U_i, V_i), (V_i, U_i)}` is a Bollobás set-pair system. I checked all four
+   cross-conditions, including each pair against its own reverse. Hence
+   `Σ 1/C(2k_i, k_i) ≤ 1/2`.
+6. If every `k_i ≥ 2`, then `T/b = Σ 4^(−k_i) ≤ (3/8)·Σ 1/C(2k_i, k_i) ≤ 3/16 < (b + 1)/(5b)`.
+   This is a contradiction, so some `k_i = 1`, which is a parallel pair. ∎
+
+**Checks of Theorem Q5.**
+* *Proof.* I checked every step. The only inputs are (DU) and `ord(y) = 5`; it is not limited to
+  small `n`, and it does not use `|N| = 3`.
+* *`n = 5` (`M = 15`), my brute force.*
+  * For each of the four `y` of order 5, exactly 10 sets satisfy (DU).
+  * All of them contain a parallel pair.
+* *`n = 9`.* Here `v = 2y = 51` is exactly this sub-case (`y = 153`, order 5). agy's exhaustive run
+  (§6.44) found all 47,232 anchored-injective sets in that orbit to have a parallel pair. This is
+  consistent, since (DU) implies anchored injectivity.
+
+**Corollaries (checked).**
+* *Exactly one reduced exchange.* With `ord(y) = 5`, the parallel pair `U_1 = {x + 2y}`,
+  `V_1 = {x}` is the only reduced exchange: any other would need `x + 2y ∈ U_j ∩ V_j`.
+* *Quotient.* Put `π : Z/M → Z/(M/5)`, `W' = W \ {x, x + 2y}` and `h = π(x − y)`. The
+  `3·2^(w−2) = (3/4)b` sums `jh + Σ_{z∈U} π(z − y)` (`j ∈ {0, 1, 2}`, `U ⊆ W'`) are pairwise
+  distinct in `Z/(M/5)`.
+  * They miss exactly `(b − 4)/20` residues, so they cover more than 93.75%.
+  * In group-ring form: `(1 + z^h + z^(2h))·Π_{u∈W'}(1 + z^(π(u − y))) = J − H` with
+    `|H| = (b − 4)/20`.
+* *General order `q = ord(y) ≥ 5`.* Same-direction exchange supports have matching number at most
+  `(q − 3)/2`: `(q − 1)/2` disjoint ones would sum to `(q − 1)y = −y` and produce a length-`+1`
+  rival. This gives nothing when `y` is a unit (`q = M`), which is the main obstacle.
+
+**What this does and does not do.**
+* Theorem Q5 is the first argument in which a Bollobás-type weighted bound clashes quantitatively
+  with the modulus. It confirms that the intersecting-family idea of §6.38 can work once the group
+  supplies extra intersection conditions.
+* But it only forces the parallel pair, and only for `ord(y) = 5`. The one-AP case is still open
+  even there: the parallel pair still has to be killed. The near-tiling of `Z/(M/5)` above is the
+  natural next target.
+* ChatGPT's `n = 10` adversarial sampling found no counterexample. ChatGPT itself rates this as weak
+  evidence, since its generator rarely completes even when parallel pairs are allowed.
