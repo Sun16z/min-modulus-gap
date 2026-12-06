@@ -2463,9 +2463,28 @@ counts below are at `n = 7`:
 At `n = 6`, 180 of 660 need a `W''` anchor. So one anchor does not suffice, and the one-AP case needs a
 cross-anchor argument (posed to Codex and ChatGPT as round 6).
 
+**Theorem (star, cycle sub-case).** In case (a), let the leaves form one halving cycle
+`V = x·{1, 2, …, 2^(ℓ−1)}`. By §6.41, `ℓ | m` and `ℓ < m`, and `B_G = {0} ∪ V` is the binary set of
+the subgroup `G` of order `q = 2^ℓ − 1`. Then `C` violates full Rule 1.
+
+*Proof.* The argument is the one for case (b), with `G` in place of `⟨t⟩`.
+1. The subset sums of `V` cover `G`: the `2^ℓ` sums hit each element once, except `0 = Σ∅ = ΣV`. So
+   every `g ≠ 0` in `G` is `ΣJ` for a proper nonempty `J ⊊ V`.
+2. Take a relation `d` on `R' = π(W) ∪ {0}` in `Z/(M/q)`. Lift it by adding
+   `−1_J + |J|·e_0` (with `ΣJ =` the error).
+   * The coefficient of `0` stays `≥ 0` (it was `≥ −1`, and `|J| ≥ 1`).
+   * `N(d̃) ∩ B_G = J ≠ V`, so `d̃` misses the edge `{0, v}` for `v ∉ J`.
+3. If the error is 0 and `d₀ = −1`, then `N(d̃) ∩ B_G = {0}`. In that case use the CUBE relation
+   `ℓ·0 = ΣV` (`N = V`) as the partner instead.
+4. So `R'` is a valid `(n − ℓ)`-set mod `M/q = 2^(m−ℓ) + 2^(m−2ℓ) + … + 1`. That is less than
+   `2^(m−ℓ)·2^ℓ/(2^ℓ − 1) ≤ (8/7)·2^(m−ℓ)` for `ℓ ≥ 3`.
+   * A star cycle has `ℓ ≥ 3`: `ℓ = 2` would give the edge `{x, 2x}`, which avoids 0.
+   * The bound `8/7` is below `23/16`, and `k = n − ℓ ≥ 3` because `ℓ ≤ m/2`.
+   * This contradicts `cyclic_min_modulus_twentythree_sixteenths_gap`. ∎
+
 **Status of S\* (`n ≥ 6`).**
 * Case (b): **done**, for odd `n ≥ 7` (via Lean 23/16).
-* Case (a): the full star is done. The cycle sub-case is a binary set of a proper subgroup. The
-  chains and the one-AP case are open.
+* Case (a): the full star and the cycle sub-case are **done**. The chains (`ℓ ≥ 2`) and the
+  one-AP case (`ℓ = 1`) are open.
 * Case (c): open (empty at `n = 6, 7`).
 * Case (d): open.
