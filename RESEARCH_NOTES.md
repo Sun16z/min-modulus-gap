@@ -2488,3 +2488,56 @@ the subgroup `G` of order `q = 2^ℓ − 1`. Then `C` violates full Rule 1.
   one-AP case (`ℓ = 1`) are open.
 * Case (c): open (empty at `n = 6, 7`).
 * Case (d): open.
+
+### 6.43 Round 6 (ChatGPT) on the one-AP case: lemmas verified, conjecture AP-Q1 false at `n = 8` (2026-12-06)
+
+Setting: `C` has exactly one AP, `0 + 2y = 2·y` (so `v = 2y`). Write `H = {0, 2y}` and
+`W = C \ {0, y, 2y}`. All proofs below were checked by hand here, and the data was recomputed with
+`apq1.c`.
+
+**Lemma E (anchors 0 and `2y` only).** Suppose neither endpoint anchor has a CUBE relation with
+`N ∩ H = ∅`. Take disjoint `U, V ⊆ W` with `Σ_U (u − y) − Σ_V (v − y) = 2y` (a collision at the
+midpoint anchor across the two endpoint slices), and let `k = |U| − |V|`. Then `k = 0` or `|k| ≥ 6`.
+* Proof: `ΣU − ΣV = (k + 2)y`. Reflect `x ↦ 2y − x`, which swaps the endpoint anchors. The
+  difference becomes `(k − 2)y`.
+* For `k = 1, …, 5` this is `−y, 0, y, 2y, 3y`. Each is a forbidden anchor-0 collision: the slices
+  `A'` and `A' + y` are disjoint, `W`-sums are distinct, and the side holding `2y` (or `{y, 2y}`) is
+  the smaller one.
+
+**Lemma P (full Rule 1, all `n`).** In the same situation `k = 0`.
+* Proof: the midpoint relation is `r = k e_y + e_{2y} + 1_V − e_0 − 1_U`. With the AP
+  `p = 2e_y − e_0 − e_{2y}`, `r − p = (k − 2)e_y + 2e_{2y} + 1_V − 1_U ∈ L ∩ Δ` for `k ≥ 1`.
+* `N(r − p) ⊆ U ∪ {y}` misses `N(p)`, so full Rule 1 is violated.
+* `r − p` can have two coefficients `≥ 2`, so this is an S\* lemma, not an S lemma.
+
+**Lemma Q (at most one parallel pair).** Two pairs `{w, w + 2y}` and `{t, t + 2y}` in `W` give either a
+second AP (if they share an element) or the disjoint QUADs `0 + (w+2y) = 2y + w` and
+`2y + t = 0 + (t+2y)`, with `N = {2y, w}` and `{0, t+2y}`.
+
+**Lemma Q2.** If the parallel QUAD is present, every other relation's `N` must meet all three of
+`{0, 2y}`, `{2y, w}`, `{0, w + 2y}`.
+
+The ranked four-slice criterion (anchor `b ∈ W`: injective sums of `D \ {b}`, where
+`D = C \ {0, 2y}`, plus three rank inequalities at the shifts `−b`, `2y − b`, `2y − 2b`) is a correct
+restatement of "anchor `b` gives no AP × CUBE kill". Example: `C = {0, 1, 2, 6, 21, 23}` mod 31
+survives anchors 0, 1, 2, 21, 23, but at anchor 6 it has `2 + 2·6 = 1 + 21 + 23`, whose
+`N = {1, 21, 23}` misses `{0, 2}`.
+
+**Data. "Hard" = one-AP star sets on which anchors 0, `y`, `2y` all give no AP × CUBE kill.**
+
+| `n` | hard sets | exactly one parallel pair | no parallel pair | killed elsewhere |
+|---|---|---|---|---|
+| 6 | 180 | 180 | 0 | all |
+| 7 | 4,896 | 4,896 | 0 | all |
+| 8 | 866 (leaf scaled to 1) | 860 | **6** | all |
+
+* ChatGPT's **Conjecture AP-Q1** says hard sets always contain a parallel pair. It holds at
+  `n = 6, 7` (ChatGPT's independent counts match) but is **false at `n = 8`**. Example:
+  `{0, 1, 7, 61, 64, 69, 93, 111}` mod 127. It has one AP (`0 + 1 = 2·64`), no pair in `W`
+  differing by 1, and anchors 0, 1, 64 do not kill it. It dies at anchor 7:
+  `0 + 2·7 = 64 + 93 + 111`.
+* The relaxed form ("some equal-size exchange `ΣU − ΣV = 2y`") also fails:
+  `{0, 1, 8, 60, 64, 66, 80, 95}` mod 127 has none. This is obstacle 2 that ChatGPT itself
+  anticipated.
+* So the parallel QUAD is a small-`n` pattern, and the one-AP case still needs a mechanism at the
+  `W` anchors. Lemma P and the ranked four-slice criterion remain the usable tools.
