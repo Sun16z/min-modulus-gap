@@ -2760,3 +2760,106 @@ centred at `y`. Then (DU) holds iff, for every `U ⊆ W`, the only multiset over
   natural next target.
 * ChatGPT's `n = 10` adversarial sampling found no counterexample. ChatGPT itself rates this as weak
   evidence, since its generator rarely completes even when parallel pairs are allowed.
+
+### 6.46 Round 9 (Codex): the order-5 branch is closed for S\*; star chains have `ℓ ≤ n − 4` (2026-12-07)
+
+Codex answered all four questions of round 9. Its files are in `codex_round9/` (`Q5.md`,
+`unit-star.md`, `q5_check.py`, `unit_check.py`). I checked every step of both proofs below and
+reran both scripts.
+
+**Correction to the round-9 brief (Codex).** Full Rule 1 ⇒ (DU) ⇔ RL, and the first arrow is not
+reversible. `{0, 1, 2, 4, 6}` mod 15 satisfies (DU) for the AP `0 + 2 = 2·1` but violates full Rule 1
+through the two APs `0 + 4 = 2·2` and `2 + 6 = 2·4`. I confirmed this. §6.45 already states the
+one-way version, so Theorem Q5 is unaffected.
+
+**Theorem Q5-kill (Codex).** Let `n ≥ 9` and `M = 2^(n−1) − 1`. If `C` contains a 3-AP whose
+difference has additive order 5, then `C` violates full Rule 1. Other APs may be present. (`5 | M`
+forces `n ≡ 1 mod 4`.)
+
+*Proof outline, each step checked.*
+1. **Core.** Centre the midpoint at 0. By Q5 and its corollary,
+   `C = {0, ±y, p, p + 2y} ⊔ R` with a unique reduced exchange. Let `H = ⟨y⟩`,
+   `π : Z/M → G = (Z/M)/H`, `h = π(p)`, `a = 2^|R| = 2^(n−5)` and `|G| = N = (16a − 1)/5`. The
+   `3a` values `A(S) + jh` (`S ⊆ R`, `j = 0, 1, 2`) are distinct.
+2. **Lifting table.** The core carries three relations, with negative supports `{−y, y}` (the AP),
+   and `{y, p}` and `{−y, p + 2y}` (the QUAD `−y + (p + 2y) = y + p` and its reverse). Take a quotient
+   equation `A(T) = A(S) + c·h` with `T ⊆ R` a set, `S` a multiset, nonzero formal difference, and
+   `d = |T| − |S|`. It lifts to a relation whose `N` misses one of those three pairs in each case:
+   * `c = 0`, `d ≥ −1`;
+   * `c ≥ 1`, `d ≥ c − 1`;
+   * `c = −1`, `d ≥ −1`.
+
+   I verified the three constructions. In each, the core offsets `{0, ±2} + {−1, 0, 1}` cover
+   `Z/5`, and the core's negative part avoids one known pair. Extra positive length is padded with
+   the centre 0. The QUAD makes this an S\* argument.
+3. **Gaps along `h`, case `3h ≠ 0`.** The `a` blocks `{A(S), A(S) + h, A(S) + 2h}` are disjoint.
+   The successor of a block along `+h` is `3 + L` steps away, so `L̄ ≤ (a − 1)/(5a) < 1/5`. Row 2
+   gives `d ≤ L + 1`. Put `D = 1 + L − d ≥ 0`; then `D̄ = 1 + L̄`.
+4. **Triangle Bollobás.**
+   * Arrows in the cells `P_j = {(0,j), (0,j+1), (1,j+1)}` or `Q_j = {(0,j), (1,j), (1,j+1)}` of the
+     `(L, D)` grid form cross-intersecting families. For same `L`, use row 1; across `L = 0, 1`, use
+     rows 2 and 3, since `d₁ − d₀ ∈ {0, 1}` in exactly these triangles.
+   * A reduced pair covers at most `2^(−k)` of the starts. So each triangle gives
+     `Σ_cells x_cell / λ_d ≤ 1`, where `1/λ_d` is 2 for `d = 0`, 2 for `|d| = 1` (or 8/3 with no
+     singleton), and 4 for `|d| = 2`.
+5. **The three branches.**
+   * *No `±3h` singleton.* The combination `4P₀ + 2P₁ + P₂ + 2Q₀` (I recomputed the coefficients
+     16, 12, 8, 4, 8, 12) gives `9 ≥ 12 − 12L̄`, so `L̄ ≥ 1/4`.
+   * *A `−3h` singleton `z`.* Starts containing `z` (half of them) step to `S \ z` with `L = 0`. Every
+     other `L = 0` arrow has `d = 1` and its target contains `z`. Removing `z` gives equal-rank
+     exchanges of difference `6h`, which cover at most a quarter of the starts. So `L̄ ≥ 1/4`.
+   * *A `+3h` singleton `z`.* Merge pairs of blocks into 6-blocks (`L̄ < 2/5`). Put `2z` into the
+     rival, which gives `D = L − d ≥ 0`. Then `P₀ + Q₀` gives `L̄ ≥ 1/2`.
+
+   All three contradict step 3.
+6. **Case `3h = 0`.** Here `K = ⟨y, p⟩` has order 15.
+   * The complements of the three core negative supports have sums `2u, u, u` (`u = p + y`).
+     Together with two core points on the positive side, they reach every element of `K`.
+   * So `{0} ∪ π_K(R)` is a valid `(n − 4)`-set mod `M/15`. But
+     `M/15 = (16a − 1)/15 < (23/16)·2^(n−5)`, which contradicts
+     `cyclic_min_modulus_twentythree_sixteenths_gap` for `n ≥ 9`.
+   * At `n = 5`, `R = ∅` and the quotient set is a single point. That is why
+     `{0, 1, 3, 6, 7}` mod 15 survives. ∎
+
+*Machine checks (`q5_check.py`, rerun).*
+* `n = 5` (DU)/parallel counts: 10 for each `y`.
+* Order-15 coverage: holds for every `p`.
+* Both triangle certificates: checked for `k ≤ 100`.
+* The (DU)-but-not-Rule-1 example.
+
+At `n = 9` the sub-case is agy's exhaustive orbit `v = 51` (§6.44), which has no survivors. This is
+consistent.
+
+**Star chains: `ℓ ≤ n − 4` (Codex).** This fills the gap in agy's `ℓ = m − 2` argument (§6.44). It
+uses only S-witness tools (E1, E2 and the star slice lemma).
+* With `W = {w, u}`, we have `A = {0, w, u, w + u}` and `e₀ = |A ∩ (A + σ)| ≥ 3`. Also `σ ≠ 0`,
+  since otherwise a half-chain sum vanishes.
+* `e₀ = 4` is impossible: a nonzero shift has odd order, which cannot divide 4.
+* For `e₀ = 3`, the arrows form either a 4-path or a 3-cycle plus an isolated point. The reflection
+  `x ↦ w + u − x` rules out the second (it would have two fixed points in an odd modulus). So `A` is
+  a 4-AP, which forces `u = ±2w` or `w = ±2u`.
+* Three of these four options contradict the leaf and star definitions. The last, `w = −2u` with one
+  chain, gives `σ = (2^(ℓ+1) − 2)w = 3u`, but also `σ = ±u`.
+
+I checked each step. Together with `ℓ ≠ m − 1` (agy) and the full-star theorem, every pure-chain
+star has `ℓ ≤ n − 4`. Excluding chains in general remains open. The stronger `ℓ + c ≤ n − 3` is
+also unproved.
+
+**Unit difference: multi-anchor tools (Codex), not a proof.**
+* Normalise to `C = {−1, 0, 1} ⊔ W`. Define `G₀(t) = min_U(|U| + ρ(t, s(U)))` and
+  `G_{j+1}(t) = min(G_j(t), 1 + min_x G_j(t − x))`.
+* (DU) implies `G_j(t) + G_j(σ − t) ≥ w + 2·1_{t∉B}`. This gives a global budget `L_j ≤ K`, and an
+  exact (DU) criterion `D(s(U) − x) ≥ |U| + 1`.
+* The three `n = 8` test sets, and two constructed `n = 9, 10` sets, all exceed the budget. Binary
+  controls give 0. (`unit_check.py`, rerun.)
+* Still missing: a proof that every one-AP set exceeds it.
+
+**Status of S\* (`n ≥ 6`) after round 9.**
+* Every anchor has excess ≥ 3.
+* Case (a), the star:
+  * full star and cycle: done;
+  * chains: `ℓ ≤ n − 4` proved, exclusion open;
+  * one-AP: the order-5 difference branch is **done** for `n ≥ 9`; the unit-difference case and
+    other orders are open; verified for `n ≤ 9`.
+* Case (b): done.
+* Cases (c) and (d): open.
