@@ -2225,3 +2225,43 @@ If no anchored cube has a triple fibre, then `rank_{F_p} A' ≤ n − 2` for eve
   always reaches full rank mod some `p | M`), is a reformulation of case (d), not a reduction of
   it.
 * The defect identity looks like the most useful new tool for large `n`.
+
+### 6.39 Full Rule 1 as "half-validity"; it removes nothing beyond AP / QUAD / CUBE for `n ≤ 8` (2026-12-06)
+
+**Reformulation.** A nonzero `r ∈ L ∩ Δ` is the same thing as a *competing multiset*
+`D = r + 1`: size `n`, sum `≡ ΣC (mod M)`, `D ≠ 1`, with `N(r) = C \ supp(D)`. For two of them,
+`r₁ + r₂ ∈ Δ` exactly when `supp D₁ ∪ supp D₂ = C`. So full Rule 1 (all relations, not only
+AP / QUAD / CUBE) says:
+
+> no two competing multisets have supports covering `C`, unless `D₁ + D₂ = 2·1`.
+
+Call `Y ⊆ C` **unique** if `1_Y` is the only multiset of size `|Y|` on `C` with sum `ΣY`.
+Equivalently, no nonzero `r ∈ L ∩ Δ` has `N(r) ⊆ Y`. Unique sets form a down-set `𝒰`. Full
+Rule 1 then reads:
+
+> **Half-validity.** For every `Y ⊆ C`, `Y` or `C \ Y` is unique (up to the antipodal exception
+> `r = 1_P − 1_N`, `|P| = |N|`, `ΣP = ΣN`, `N ⊆ Y`, `P ⊆ C \ Y`).
+
+The non-unique sets form an intersecting up-set, so `|𝒰| ≥ 2^(n−1)`. Validity of `C` itself is
+the case `Y = C`.
+
+**Anchored form.** Let `φ_a(Y) = Σ_Y (x − a)` for `Y ⊆ C \ {a}`. If `φ_a(Y) = φ_a(Y')` with
+`|Y| ≤ |Y'|` and `Y ≠ Y'`, then `1_Y + (|Y'| − |Y|) e_a` competes with `1_{Y'}`, so `Y'` is not
+unique. Hence each fibre of `φ_a` contains at most one unique set, and that set is its strictly
+smallest member. Since `Y` or `(C \ {a}) \ Y` is unique for every `Y ⊆ C \ {a}`, this gives
+`2^(n−2) ≤ |𝒰 ∩ 2^(C\{a})| ≤ 2^(n−1) − e_a`. This is consistent, so counting alone gives no
+contradiction (in line with §6.38, part 1).
+
+**Data (`halfvalid.c`, all competing multisets).** These are the half-valid `n`-sets with
+`0 ∈ C`. The non-binary ones are exactly the Conjecture S survivors:
+
+| `n` | `M` | sets | half-valid | non-binary |
+|---|---|---|---|---|
+| 4 | 7 | 20 | 8 | 0 |
+| 5 | 15 | 1,001 | 150 | 140 |
+| 6 | 31 | 142,506 | 36 | 0 |
+
+So for `n ≤ 8`, allowing every relation (which balanced exclusion permits) kills nothing that
+AP / QUAD / CUBE do not already kill. Conjecture S loses nothing against the weaker statement
+**S\*** ("every non-binary `n`-set, `n ≥ 6`, is not half-valid"). S\* is the statement actually
+needed for balanced exclusion, and Lemma OB (§6.38) is available for it.
