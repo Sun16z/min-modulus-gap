@@ -3533,6 +3533,17 @@ the proofs below and reran every number it reports. Scripts:
 `j`, unless `W₀` is the binary family, its mirror, or (only at `n = 8`) `±{14, 31, 65, 69}`.
 * PH0 plus Theorem BN would settle the `F₀` part of DU-E for `p₂ = 0` by counting alone.
 * The parallel-pair case would remain; there all holes are caught by `F₁` (§6.52).
+
+*Walk check of PH0.* `PIG=1 ./r12_walk n 1 steps seed` prints every visited prefix that fails the filter. I ran `y = 1`, seeds 3 and 4:
+
+| `n` | steps per seed | distinct prefixes failing the filter |
+|---|---:|---|
+| 10 | 200,000 | only the binary family |
+| 11 | 150,000 | only the binary family |
+| 12 | 80,000 | only the binary family |
+| 13 | 40,000 | only the binary family |
+
+* Here the filter succeeds even on every visited prefix with a parallel pair. At `n = 8, 9` most failures had `p₂ = 1`.
 * A proof would need a lower bound for `|P_j|` with `j ≈ r/2`.
 
 *Collisions among short sums.* Let `N_j = Σ_a C(r + a − 1, a)(2(j − a) + 1)` be the number of reduced words of length `≤ j`.

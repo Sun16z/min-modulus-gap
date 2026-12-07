@@ -54,6 +54,11 @@ int main(int argc,char**argv){ int n=atoi(argv[1]); y=atoi(argv[2]); long steps=
       kcnt[pc]++; if(nH) holed[pc]++; for(int d=0;d<4;d++) if(nK[d]!=nH) kfail[pc][d]++;
       for(int z=0;z<M;z++) if(D[z]>Lr && D[(int)(((2*sg-z)%M+M)%M)]>R){ rhpts++; int x=(int)(((z-sg)%M+M)%M), ok=0; int A[65]; A[0]=0; for(int i=0;i<R;i++) A[i+1]=W[i];
         for(int a=0;a<=R && !ok;a++) for(int b=a+1;b<=R;b++) if((A[a]+A[b])%M==(2*x)%M){ok=1;break;} rhmid+=ok; } }
+    if(getenv("PIG")){ /* pigeonhole filter (Lemma PH): some j with |P_j| + |P_{R+2-j}| > M ? */
+      static int Pc[64]; memset(Pc,0,sizeof Pc); for(int z=0;z<M;z++){ int d=D[z]<63?D[z]:63; Pc[d]++; } for(int j=1;j<64;j++) Pc[j]+=Pc[j-1];
+      int ok=0; for(int j=1;j<=R+1;j++) if(Pc[j]+Pc[R+2-j]>M){ok=1;break;}
+      if(!ok){ setmem(W,R,1); int p2=0; for(int i=0;i<R;i++) if(mem[(W[i]+2)%M]) p2++; setmem(W,R,0);
+        printf("PIGFAIL p2=%d holes=%d W0=",p2,M-Pc[R+2]); for(int i=0;i<R;i++)printf(" %d",W[i]); printf("\n"); } }
     if(E){ withE++; Etot+=E; printf("LEGAL E=%d W0=",E); for(int i=0;i<R;i++)printf(" %d",W[i]); printf("\n"); }
     /* move */
     int i=rand()%R; int V[64],r=0; for(int j=0;j<R;j++) if(j!=i) V[r++]=W[j];
