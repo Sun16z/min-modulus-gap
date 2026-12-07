@@ -2864,7 +2864,7 @@ also unproved.
 * Case (b): done.
 * Cases (c) and (d): open.
 
-### 6.47 (DU) alone forces a second AP (computer data, `n ≤ 8`); Conjecture DU-2 (2026-12-07)
+### 6.47 (DU) alone forces a second AP (computer data, `n ≤ 9`); Conjecture DU-2 (2026-12-07)
 
 Setting: `C = {−y, 0, y} ⊔ W`, `|W| = n − 3`, with the AP `p : (−y) + y = 2·0`. (DU) for `p` says that
 no nonzero `r ∈ L ∩ Δ` has `N(r) ⊆ C \ {−y, y}`. Full Rule 1 implies (DU) (§6.45, one-way).
@@ -2886,16 +2886,21 @@ I enumerated every `W` that satisfies (DU) and nothing else.
 | 7 | 63 | 9 | 0 | 0 | 0 |
 | 7 | 63 | 21 | 78 | 78 | 0 |
 | 8 | 127 | 127 | 120 | 118 | 0 |
+| 9 | 255 | 255 | 108 | 106 | 0 |
+| 9 | 255 | 85 | 8 | 8 | 0 |
+| 9 | 255 | 51 | 16 | 16 | 0 |
+| 9 | 255 | 17 | 0 | 0 | 0 |
+| 9 | 255 | 15 | 0 | 0 | 0 |
 
 * `classify.py` collects every anchored collision at every anchor (APs, QUADs and CUBEs). It then
   counts the 3-APs of `C` and looks for a violating pair.
 * `apshape2.py` records which core points the extra APs use.
 
 **Observation.**
-* For `6 ≤ n ≤ 8`, every non-binary set that satisfies (DU) contains a second 3-AP. In every
+* For `6 ≤ n ≤ 9`, every non-binary set that satisfies (DU) contains a second 3-AP (at `n = 9`, at least 5 APs). In every
   case one of these APs has the form `εy + w′ = 2w` with `w ∈ W`, `w′ ∈ W ∪ {0}` and `ε = ±1`. For
   `n ≥ 7` the data always allow `w′ ∈ W`; at `n = 6`, four sets only have `w′ = 0`.
-* Every such set violates S, checked for `n ≤ 8`.
+* Every such set violates S, checked for `n ≤ 9`.
 * `n = 5` is a true exception: `{−1, 0, 1, 4, 6}` mod 15 has one AP and satisfies (DU).
 
 **Conjecture DU-2.** Let `n ≥ 6`, `C = {−y, 0, y} ⊔ W` mod `M = 2^(n−1) − 1` with `3y ≠ 0`. If (DU) holds
@@ -2912,8 +2917,8 @@ one AP and the set `W`. No pairwise comparison of relations is needed.
 * `u ≠ w + w″` for `u ≠ w` in `W` and `w″ ∈ W`, with `w″ = w` allowed (no AP `0 + u = 2w`).
 
 Programs: `experiments/mersenne_rigidity/du_y.c`, `du_direct.c`, `du_classify.py`, `du_apshape.py`.
-An exhaustive `n = 9` run of `du_y.c` (orders 255, 85, 51, 17, 15) is still running; its result will
-be added here. ChatGPT's random search at `n = 9, 10` (§6.48) found no counterexample.
+The `n = 9` rows took about 1.5 CPU-hours each (55–60 million search nodes). Order 5 is covered by
+Theorem Q5-kill only under full Rule 1; its (DU)-only run is still going. Order 3 is case (b). ChatGPT's random search at `n = 9, 10` (§6.48) found no counterexample.
 
 This conjecture was sent out as round 10 of the brief.
 
