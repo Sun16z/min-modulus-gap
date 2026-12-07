@@ -3021,7 +3021,7 @@ extension in `E(W₀)` creates a second AP. This is equivalent to the weak DU-2 
 * EX turns DU-2 into a covering problem for forbidden extension values.
 * The order-15 core shows that relative uniqueness survives quotients, so it can reduce dimension.
 
-### 6.49 The last layer is empty at `n = 8`: Conjecture DU-E (computer data, 2026-12-07)
+### 6.49 The last layer is empty at `n = 8, 9`: Conjecture DU-E (computer data, 2026-12-07)
 
 This follows ChatGPT's reformulation in §6.48.
 
@@ -3041,6 +3041,9 @@ with and without this filter is identical at `n = 7, 8`.
 | 7 | 7 | 4,902 | 0 | 0 |
 | 7 | 21 | 4,254 | 132 | 0 |
 | 8 | 127 | 160,346 | **0** | 0 |
+| 9 | 255 | 4,607,988 | **0** | 0 |
+| 9 | 85 | 6,016,774 | **0** | 0 |
+| 9 | 51 | 4,585,912 | **0** | 0 |
 
 * **`n = 6, 7`.** Every legal extension creates a new AP through `x`, of one of two shapes:
   * `2x = ±y + t` with `t ∈ W₀ ∪ {0}`;
@@ -3068,4 +3071,9 @@ it closes the one-AP case of S\*.
 The ratio grows like `(3/2)^(n−4)`. An overlap of two intervals is a short relation on `W₀ ∪ {±y}`,
 which is exactly what (DU) restricts. A proof could take the form: total length minus overlaps ≥ `M`.
 
-Round 11 of the brief asks for this. Runs at `n = 9` (orders 255, 85, 51) are in progress.
+**`n = 9` (about 70 CPU-minutes per order).** No prefix has a legal last point for orders 255, 85
+and 51: about 15.2 million prefixes in all. The weighted EX-Gap set alone covers `Z/255` for 99.3%,
+99.7% and 99.7% of them; each remaining prefix misses at most 12 positions. So DU-E holds at `n = 8, 9`
+for every order tested, and the share left to `F₀` shrinks as `n` grows.
+
+Round 11 of the brief asks for a proof.
