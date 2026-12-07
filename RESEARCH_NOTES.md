@@ -3555,3 +3555,86 @@ the proofs below and reran every number it reports. Scripts:
 
 * Length-3 sums are never collision-free, so a Sidon-type argument alone will not give the lower bound.
 * The DB upper bound `|P_j| + |P_{r+1−j}| ≤ M + C(r + 1, j)` is never attained for `2 ≤ j ≤ r − 1` at `n = 8, 9`. So there is no "exact tiling" to exploit at radius `r + 1`.
+
+### 6.54 Round 14 (ChatGPT): exact identities for the pigeonhole margins; the binary-tail theorem (2026-12-07)
+
+ChatGPT answered round 14 (identified by its `utm_source=chatgpt.com` links). PH0 is still open. I checked the identities and
+the numbers below by computer on every prefix, and the arguments by hand. Scripts:
+* `r15_ps.c`: the four identities and the classification of margins, on every one-AP (DU) prefix with `y = 1`;
+* `r15_fam.py`: the BN4 core coverage, and the families BN, BN4 and `W′`.
+
+Notation: `L = r + 2`, `m_j = |P_j| + |P_{L−j}| − M` for `1 ≤ j ≤ L − 1` (the pigeonhole margins), `d_L = min(D, L)`, `q = 2^r`.
+`D₀(z)` is the "subset plus `±1`" distance: the least `|U| + |t|` with `s(U) + t ≡ z`, each element of `W` used at most once.
+
+**Four exact identities [proved; checked].**
+* **PM:** `Σ_j m_j = (L + 1)M − 2 Σ_z d_L(z) − 2`. This is just `Σ_j |P_j| = Σ_z (L − d_L(z))`, counted twice.
+* **PE:** `Σ_j m_j = 10q − 3 − E`, where `E = Σ_{z ∉ B} (d_L(z) + d_L(σ − z) − (r + 2))` is the dual-distance excess. Lemma DB gives
+  `d(z) + d(σ − z) ≥ r + 2` off the subset sums, so `E ≥ 0`.
+* **GS (gap sums):** inside a cyclic gap of the subset sums of length `g`, with end ranks differing by `Δh`, a point at offset `u` has
+  `D₀(z) + D₀(σ − z) = r + min(2u, 2(g − u), η)` with `η = g − |Δh|`. Summed over the gaps:
+  **GS2:** `2 Σ_z D₀(z) = rM + Ξ` with `Ξ = Σ_gaps (gη − ⌈η²/2⌉)`.
+* **PS:** `Σ_j m_j = 3M − 2 − Ξ + 2Δ`, where `Δ = Σ_z (D₀(z) − d_L(z)) ≥ 0` is the total saving from repeated letters.
+
+`r15_ps.c` checks PM, PE, GS2 and PS on every prefix, with 0 failures:
+* `n = 7` (3,568 prefixes);
+* `n = 8` (160,346);
+* `n = 9` (4,607,988).
+It also confirms `η ≥ 2` in every gap (the rank gap). I checked GS2 only in summed form, not point by point.
+
+So the average margin is controlled by two numbers: the gap energy `Ξ` (subset sums only) and the saving `Δ` (from duplicated letters).
+
+**Lower bounds on balls [proved].**
+* **RZ (cross-intersection):** two reduced words of the same length that collide give cross-intersecting exchange pairs, as in GB2.
+* **BW:** `|P_j| ≥ Σ_{s ≤ j} C(r, s)`, since distinct subsets have distinct sums. This is too weak by a factor of about 8: `|P_j| + |P_{L−j}|` would then
+  be about `2^r`, while `M ≈ 8 · 2^r`.
+* **CE** is an energy bound that turns GB2-type collision counts into a lower bound on `|P_2|`, `|P_3|`.
+
+**The average criterion is stronger than PH.**
+* `Σ_j m_j > 0` implies `max_j m_j > 0`, which gives Lemma PH.
+* The converse fails. ChatGPT's example is `{5, 8, 129, 193, 225}` mod 255, with margins `(2, −1, −11, −11, −1, 2)`.
+* Red-team point (ChatGPT): PH0 must range over `1 ≤ j ≤ r + 1`. My programs already do.
+
+Classification of every one-AP (DU) prefix, `y = 1` [computer]:
+
+| `n` | prefixes | max > 0, sum > 0 | max > 0, sum ≤ 0 | max ≤ 0 (filter fails) | with `p₂ = 0`: max > 0, sum ≤ 0 | with `p₂ = 0`: max ≤ 0 |
+|---|---:|---:|---:|---:|---:|---:|
+| 7 | 3,568 | 2,432 | 668 | 468 | 256 | 78 |
+| 8 | 160,346 | 157,740 | 2,086 | 520 | 24 | 4 |
+| 9 | 4,607,988 | 4,606,646 | 1,220 | 122 | **6** | 2 |
+
+* "max ≤ 0, sum > 0" never occurs, as it must not.
+* For `p₂ = 0` the gap between the two criteria shrinks fast.
+* At `n = 9` it consists of three prefixes and their mirrors:
+  * `{5, 8, 18, 129, 191}` (sum −6);
+  * `{5, 8, 129, 191, 224}` (−10);
+  * `{5, 8, 129, 193, 225}` (−20).
+  All three have max margin 2.
+
+**Theorem BT (binary tail) [proved; numeric base checked].**
+* Take a fixed core `C` and append the tail `{2^k − 2 : K ≤ k ≤ N − 1}`.
+* Suppose that in the integers, sums of at most `ℓ` terms from `{±1} ∪ C` cover `[0, 2^(K+1) − 2]` except for `e_K` points.
+* Then the coverage persists under the binary-tail induction of Theorem BN, the number of exceptions stays `≤ e_K`, and
+  `m_1 ≥ n − 1 − e_K`.
+
+For BN4 (core `{4, 14, 30, 62}`, `K = 6`):
+* sums of at most 5 terms miss exactly `{54, 112, 113, 115, 116, 117}` in `[0, 126]`, so `e_K = 6`;
+* sums of at most 6 terms cover all of `[0, 126]` (BT0).
+* So `m_1 ≥ n − 7 > 0` for `n ≥ 8`, and **BN4 passes the pigeonhole filter for every `n ≥ 8`**.
+* `r15_fam.py` confirms both coverage facts.
+
+**Families [computer; checked].** Margins `(m_1, …, m_{r+1})` and their sum:
+
+| `n` | binary family BN | sum | BN4 = `W′` | sum |
+|---|---|---:|---|---:|
+| 8 | (−1, −2, −3, −2, −1) | −9 | (1, −1, −3, −1, 1) | −3 |
+| 9 | (−1, −2, −2, −2, −2, −1) | −10 | (3, 3, 0, 0, 3, 3) | 12 |
+| 10 | (−1, −2, −2, −1, −2, −2, −1) | −11 | (4, 8, 7, 5, 7, 8, 4) | 43 |
+| 11 | … | −12 | … | 106 |
+| 12 | … | −13 | … | 233 |
+| 13 | … | −14 | (7, 26, 54, 75, 82, 82, 75, 54, 26, 7) | 488 |
+
+* For the binary family every margin is negative and the sum is `−(n + 1)` for `8 ≤ n ≤ 13`.
+* ChatGPT's beam search (`n = 10` to `13`) found no PH0 counterexample. The smallest margins came from
+  `W′_N = {4, 10} ∪ {2^k − 2 : 5 ≤ k ≤ N − 1}`.
+* I checked that `W′_N` is a one-AP (DU) prefix (`r12_chk.c`) and has exactly the ball sizes of BN4 for `8 ≤ n ≤ 13`.
+* So near the binary family, the extremal non-binary prefixes pass the filter with margins that grow quickly.
