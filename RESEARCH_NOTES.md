@@ -4055,7 +4055,7 @@ Distribution of `|H_{r+1}|` (number of residues at distance `≥ r + 2`):
 * By Lemma PH with `j = 1`, SH gives `P_{r+2} = Z/M`, i.e. the `F₀` part of DU-E for `p₂ = 0`.
 * It is a statement about the residues at distance exactly `≥ r + 2`, so no middle balls or `Ξ`, `Δ` are involved.
 
-*The outer shell of the binary family [computer, `n = 8` to `11`].* `H_{r+1} = σ + ({2, 3, 4, 5} ∪ {−(w + 3) : w ∈ W})`, exactly `r + 4` residues.
+*The outer shell of the binary family [computer, `n = 8` to `11`].* `H_{r+1} = σ + ({2, 3, 4, 5} ∪ {−(w − 3) : w ∈ W})`, exactly `r + 4` residues.
 * For example, at `n = 9` it is `σ + {−123, −59, −27, −11, −3, 2, 3, 4, 5}`.
 * All of them are at distance `r + 2`, except `σ + 3`, which is at distance `r + 3`.
 * For `{14, 31, 65, 69}` (`n = 8`): `H_{r+1} = σ + {−61, −60, −59, −2, 2, 36, 53}`.
