@@ -3399,6 +3399,10 @@ The complete data refute it.
 * Each has `H_{r+2} = ∅` but one residue that needs three duplicated pairs.
 * Note the binary family with 6 replaced by 4.
 
+*Correction (ChatGPT, round 13).* The `K^{(3)}` column is automatic for `n ≤ 9`. A word of length `≤ r + 2 = n − 2`
+contains at most `⌊(n − 2)/2⌋ ≤ 3` duplicated pairs, so `S^{(3)}_{r+2} = P_{r+2}` holds by definition when `n ≤ 9`.
+The `n = 8, 9` data refute two pairs but say nothing about three. Only the walks with `n ≥ 10` are real evidence for TP3.
+
 **Conjecture TP3 (three pairs).** For a one-AP (DU) prefix with `y = 1` and `n ≥ 8`, `S_{r+2}^{(3)} = P_{r+2}`.
 Equivalently, in `K^{(d)}_{r+2}` the intersection over duplicated pairs stabilises at `d = 3`.
 
@@ -3427,3 +3431,104 @@ The greedy `n = 10` run (`r12_rnd.c`, seed 7) also gives identical output with t
 
 * For these orders `F₀ ∪ F₁` alone gives DU-E.
 * Every hole comes with a parallel pair. Across all three orders at `n = 9`, all 702 holes with `p₂ ≥ 1` are killed by `F₁`.
+
+### 6.53 Round 13 (ChatGPT): RH-D splits into two distance bounds; Theorem BN4; the pigeonhole filter (2026-12-07)
+
+ChatGPT answered round 13 (identified by its `utm_source=chatgpt.com` links). RH-D and TP3 are still open. I checked
+the proofs below and reran every number it reports. Scripts:
+* `r14_v13.py`: BN4 and its case lists;
+* `r14_shell.c`: shells, the MD table, BS3 and the pigeonhole filter;
+* `r14_pig.c`: which split makes the pigeonhole bound work;
+* `r14_coll.c`: collisions among short sums.
+
+**TP3 is automatic for `n ≤ 9`.** ChatGPT's correction is recorded in §6.52.
+
+**Lemma MD (midpoints) [proved; checked].**
+* Lemma DB with `j = 2`, `k = r − 1` gives `P₂ ∩ (σ − P_{r−1}) = B₁ ∪ B₂`.
+* So `2x = a + b` with distinct `a, b ∈ {0} ∪ W` iff `D(2x) ≤ 2` and `D(σ − 2x) ≤ r − 1`, and the second condition is `x ∈ F₂`.
+* RH-D therefore splits into two statements about `x ∈ X = RH − σ`:
+  * **RH-Short:** `D(2x) ≤ 2`;
+  * **RH-F2:** `D(σ − 2x) ≤ r − 1`. RH-F2 alone gives DU-E.
+* More generally, `P_k ∩ (σ − P_{r+1−k}) = B_{k−1} ∪ B_k` (MD-k).
+
+**The two halves are independent at `n = 7` [computer; checked].** Over the 54 RH points of order 63:
+
+| | `x ∈ F₂` | `x ∉ F₂` |
+|---|---:|---:|
+| `D(2x) ≤ 2` | 12 | 18 |
+| `D(2x) > 2` | 12 | 12 |
+
+* At `n = 8, 9` all 6 RH points are in the first cell.
+
+**Lemma TU (truncated uniqueness) [proved; checked].** Let `x ∈ X`, `W⁺ = W ⊔ {x}` and `τ = σ + x`.
+* `τ` has no representation of length `≤ r + 2` with at most two copies of `x` other than `W⁺`. The three cases are:
+  * 0 copies: this contradicts `D(σ + x) ≥ r + 3`;
+  * 1 copy: (DU) for `W`;
+  * 2 copies: this contradicts `D(σ − x) ≥ r + 1`.
+* Consequences:
+  * the subset sums of `W⁺` are distinct and satisfy the rank gap;
+  * the truncated dual-ball identity (TDB) holds: `P̃_j ∩ (τ − P̃_k) = ⋃_{i=r+1−k}^{j} B⁺_i` for `j + k ≤ r + 2`, where `P̃_j` allows `x` once.
+* So a failure of (DU) for `W⁺` needs at least two copies of `x` on the competing side.
+
+**Lemma BS (bilateral shadows) [proved; checked].** Let `z₊ = σ + x ∈ H_{r+2}` and `z₋ = σ − x ∈ H_r`. For `1 ≤ k ≤ r + 1`:
+* `A_k ∪ (z₊ − P_{k+1}) ∪ (z₋ − P_{k−1}) ⊆ H_{r+1−k}`, where `A_k = (σ − P_k) \ P_{r+1−k}` and `|A_k| = |P_k| − C(r + 1, k)`.
+* For `k = 1`, `A₁ = {σ ± 1}`. This gives (BS1): `|H_r| ≥ |P₂| + [2x ∉ P₂] + Σ_{ε=±1} [x − ε ∉ P₂]`.
+
+**Theorem BN4 (near-binary family) [proved; checked].** Let `N = n − 1 ≥ 7`, `y = 1`, and
+`V_N = {4} ∪ {2^k − 2 : 4 ≤ k ≤ N − 1}` (the binary family with 6 replaced by 4). Then `σ = M − (2N + 3)` and:
+1. `{−1, 0, 1} ⊔ V_N` satisfies (DU) and has exactly one AP;
+2. `K^{(2)}_{r+2} = {σ + 6}` and `K^{(3)}_{r+2} = ∅`;
+3. `H_{r+2} = RH = ∅`.
+
+*What I checked by hand:*
+* The (DU) case list. A brute-force enumeration also returns exactly `(w, b, t, e, m) = (3,0,0,1,7), (3,1,0,0,13), (4,1,0,0,15)`.
+* The integer induction for `Q_k^{(2)}`. Its base case `[0, 62] \ {54}` I enumerated.
+* The proof that `σ + 6` needs three pairs. The cases are:
+  * `m > 0`: weight bound `m ≤ 17`, then `j + m ≡ 0 (mod 16)` and the `m = 15` subcase;
+  * `m = 0`;
+  * `m = −1`: `V = 2^N`, with at most 4 extra copies.
+* The explicit three-pair word: `σ + 6 = 4·14 + 2·30 + Σ_{j=7}^{N−1}(2^j − 2)`.
+
+`r14_v13.py` confirms all of BN4 for `8 ≤ n ≤ 16`, with (DU) checked for `n ≤ 12`. So two pairs fail for every `n ≥ 8`, and if TP3 holds, 3 is optimal.
+
+**Red team of my programs (ChatGPT).**
+* The `D_d` recursion in `r13_twopair.c` is right.
+* The truncated `D₀` in `r12_walk.c` is safe, because every extra cost is `+2 ≥ 0`.
+* `r12_walk.c` hard-codes `y = 1`. It now refuses other `y`.
+* `r13_twopair.c` is limited to `M < 1100`.
+
+**Follow-up computation (mine): outer shells.** Let `Δ₂ = |H_r| − |P₂|`, computed on every one-AP (DU) prefix with `y = 1`.
+
+| `n` | all prefixes: range of `Δ₂` (typical) | prefixes with `H_{r+2} ≠ ∅` | prefixes with `RH ≠ ∅` |
+|---|---|---|---|
+| 8 | −23 … 13 (around −12) | 1 … 13 | 1, 2 |
+| 9 | −33 … 15 (around −28) | 0 … 10 | 2 |
+
+* At the RH points of `n = 8, 9`, the three shadow sets of BS3 for `k = 1` leave exactly one position of `H_r` uncovered. ChatGPT's "near saturation" holds there.
+
+**Lemma PH (pigeonhole) [proved].** If `|P_j| + |P_{r+2−j}| > M` for some `j`, then `P_{r+2} = Z/M`.
+* For any `z`, the sets `P_j` and `z − P_{r+2−j}` must meet.
+* This is the contrapositive of (HCj): `z ∈ H_{r+2}` gives `z − P_j ⊆ H_{r+2−j}`. Here it is used with full balls, which is stronger than ChatGPT's version with subset-only sets `S`.
+
+**The pigeonhole filter is almost complete [computer].** On every one-AP (DU) prefix with `y = 1`:
+
+| `n` | prefixes | some `j` works | no `j` works | of those, with a real hole | best `j` |
+|---|---:|---:|---:|---:|---|
+| 7 | 3,568 | 3,100 | 468 | 148 | 1 |
+| 8 | 160,346 | 159,826 | 520 | 132 | 2 (83%) |
+| 9 | 4,607,988 | 4,607,866 | **122** | 60 | 3 (90%) |
+
+* The working split moves to the middle, `j ≈ (r + 2)/2`.
+* The typical margin grows: `|P_j| + |P_{r+2−j}| − M` is about 40 at `n = 9`.
+* So for almost every prefix, "no hole in the radius-`(r + 2)` ball" is a pure counting fact about two middle balls.
+* A proof would need a lower bound for `|P_j|` with `j ≈ r/2`.
+
+*Collisions among short sums.* Let `N_j = Σ_a C(r + a − 1, a)(2(j − a) + 1)` be the number of reduced words of length `≤ j`.
+
+| `n` | `N₂ − \|P₂\|` | `N₃ − \|P₃\|` (min / mean / max) | `N₄ − \|P₄\|` (mean) |
+|---|---|---|---:|
+| 8 | `p₂ ∈ {0, 1}` (formula P2) | 3 / 10.0 / 21 | 71.5 |
+| 9 | `p₂ ∈ {0, 1}` | 4 / 12.8 / 29 | 103.7 |
+
+* Length-3 sums are never collision-free, so a Sidon-type argument alone will not give the lower bound.
+* The DB upper bound `|P_j| + |P_{r+1−j}| ≤ M + C(r + 1, j)` is never attained for `2 ≤ j ≤ r − 1` at `n = 8, 9`. So there is no "exact tiling" to exploit at radius `r + 1`.

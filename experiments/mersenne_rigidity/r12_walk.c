@@ -30,6 +30,7 @@ static void setmem(int*W,int r,int v){ mem[0]=v; mem[y]=v; mem[M-y]=v; for(int i
 static uint64_t hsh(int*W,int R){ int a[64]; memcpy(a,W,sizeof(int)*R); for(int i=1;i<R;i++){int v=a[i],j=i-1; while(j>=0&&a[j]>v){a[j+1]=a[j];j--;} a[j+1]=v;}
   uint64_t h=1469598103934665603ULL; for(int i=0;i<R;i++){h^=(uint64_t)a[i]; h*=1099511628211ULL;} return h; }
 int main(int argc,char**argv){ int n=atoi(argv[1]); y=atoi(argv[2]); long steps=atol(argv[3]); srand(atoi(argv[4]));
+  if(y!=1){ printf("r12_walk assumes y = 1 (the K_d and p2 statistics hard-code it)\n"); return 1; }
   M=(1<<(n-1))-1; int R=n-4; int W[64]; for(int k=3;k<=n-2;k++) W[k-3]=(int)(((long long)((1<<k)-2)*y)%M);
   { int V[64],r=0,ok=1; for(int i=0;i<R;i++){ bfs(V,r); setmem(V,r,1); if(!legal(V,r,W[i])||newap(V,r,W[i])) ok=0; setmem(V,r,0); V[r++]=W[i]; }
     if(!ok){ printf("n=%d y=%d: binary start is not a one-AP (DU) prefix\n",n,y); return 0; } }
