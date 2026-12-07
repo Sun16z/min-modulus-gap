@@ -3685,7 +3685,7 @@ three results. PS-C, PH0 and RH-F2 are still open in general. Scripts:
   * I have not checked these entries.
 
 *Comparison.* Our unconditional bound `N_min(n) ≥ (23/16)·2^(n−1)` (paper, Zenodo doi:10.5281/zenodo.24926640) is
-`2^(n−1) + (7/16)·2^(n−1)`, which is larger than both the Sitjar and the Collé bounds for every `n ≥ 5`.
+`2^(n−1) + (7/16)·2^(n−1)`, which is larger than the Collé bound for every `n ≥ 5` and than the Sitjar bound for every `n ≥ 6` (at `n = 5`: 23 against 24; `N_min(5) = 28` is known).
 
 **Lemma SD (single double, after Sitjar's Lemma 3.5) [proved; checked].** Let `B = s(2^W)`. For a subset `Q ⊆ W` let
 `K_Q = {w : s(S_w) + 2w = s(Q)` for some `S_w ⊆ W \ {w}}`. Under (DU):
