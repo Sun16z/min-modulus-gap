@@ -1,5 +1,6 @@
 // Usage: cc -O2 -o lastlayer lastlayer.c && ./lastlayer n y   (notes §6.49)
 //   DUMP=1 ./lastlayer 8 1 | grep ^UNC > unc8.txt && python3 r11_whichF.py unc8.txt
+//   DUMPALL=1 ./lastlayer 8 1 | grep ^PRE   lists every one-AP (DU) prefix and skips the extension test
 // One-AP (DU) prefixes {-y,0,y} ⊔ W0, |W0| = n-4: legal last points (Lemma EX), shape of the new AP,
 // and how much the weighted EX-Gap set covers. x already forbidden by EX-Gap (proved) is skipped.
 // Usage: cc -O2 -o du_y du_y.c && ./du_y n y   (notes §6.47)
@@ -54,6 +55,7 @@ static void rec(int k,int lo){
     int C[32]; C[0]=M-Y;C[1]=0;C[2]=Y; for(int i=0;i<k;i++) C[3+i]=W[i];
     if(nAP_with(C,3+k,-1)!=1) return;
     pref++; int E=0;
+    if(getenv("DUMPALL")){ printf("PRE"); for(int i=0;i<k;i++) printf(" %d",W[i]); printf("\n"); return; }
     static char cov1[1<<13], cov2[1<<13];
     { memset(cov1,0,M); memset(cov2,0,M);
       int K=1<<k; static int sB[1<<12], rB[1<<12];

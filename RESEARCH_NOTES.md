@@ -3077,3 +3077,100 @@ and 51: about 15.2 million prefixes in all. The weighted EX-Gap set alone covers
 for every order tested, and the share left to `F₀` shrinks as `n` grows.
 
 Round 11 of the brief asks for a proof.
+
+### 6.50 Round 11 (ChatGPT): the Single Ball lemma; DU-E reduces to a covering-radius question (2026-12-07)
+
+ChatGPT answered round 11 (identified by its `utm_source=chatgpt.com` links). DU-E is still open. I
+checked every proof below and reran every computation. Scripts in `experiments/mersenne_rigidity/`:
+`r11_sb_check.py`, `r11_examples.py`, `r11_p2_check.py`, `r11_rh.py`. The last two read the output of
+`DUMPALL=1 ./lastlayer n y`.
+
+**Setting.**
+* `W₀` is a (DU) prefix with `r = |W₀|`, `σ = s(W₀)`, and generators `{±y} ∪ W₀`.
+* `P_j` is the ball of radius `j`: the residues with a multiset representation of length `≤ j`.
+* `H_j = (Z/M) \ P_j`.
+
+**Plain inclusion–exclusion cannot work [proved; I checked it].**
+* Let `T` be the total EX-Gap interval length, `a = T/M`, and `P₂ = Σ_x C(m(x), 2)`.
+* Cauchy–Schwarz gives `(T − P₂)/M ≤ (3a − a²)/2`, which is `< 1` once `a > 2`. Already at `n = 8`,
+  `a = 3.85`.
+* The exact loss is `Ω = Σ_x (m(x) − 1)₊`, and `|∪ intervals| = T − Ω`. So §6.49's heuristic needs
+  fibre counts, not pair counts.
+
+**Overlap types [proved; checked].** An overlap `s_α + ty = s_β + uy` is a relation `Σ δ_i w_i = τ y`
+with `δ = α − β ∈ {−2, …, 2}^r`. Let `p` and `q` be the positive and negative masses of `δ`.
+
+| type | coefficients | condition from (DU) |
+|---|---|---|
+| I | no `±2` | `\|τ\| ≥ 2 + \|p − q\|` (rank gap) |
+| II | `+2` only | `\|τ\| ≥ q − p + 2` |
+| III | `−2` only | `\|τ\| ≥ p − q + 2` |
+| IV | both `+2` and `−2` | none |
+
+Type IV occurs. Take `W₀ = {30, 70, 119, 121}` mod 127, which is a one-AP (DU) prefix. Then
+`70 + 2·119 ≡ 2·30 + 121 ≡ 54`, and two radius-2 intervals coincide.
+
+**Lemma FB (fibre Bollobás) [proved; checked].** Fix `x`, `d` and `t`. For distinct `α, β` with
+`s_α + ty = x` and `d_α = d_β = d`, (DU) forces `P_α ∩ N_β ≠ ∅` and `N_α ∩ P_β ≠ ∅`.
+* If, say, `P_α ∩ N_β = ∅`, then `δ` has no `+2`. Its positive side is a set, and its negative side is
+  a multiset of the same length. That violates (DU).
+* So `Σ C(|P_α| + |N_α|, |P_α|)^(−1) ≤ 1` over each fibre.
+* The same holds when `|Δd| + |Δt| ≤ 1`.
+* This bounds a fibre by roughly `C(r, r/2)`, which is too weak for covering.
+
+**Lemma SB (Single Ball) [proved; checked].** `F₀ = P_{r+2} − σ` and `F_k = σ − P_{r+1−k}`.
+* Proof: add the complement `W₀ \ U` to the competitor. Taking `U = W₀` gives the converse.
+* So `x` is a legal extension iff `D(σ + x) ≥ r + 3` and `D(σ − kx) ≥ r + 2 − k` for
+  `1 ≤ k ≤ r + 1`. One BFS decides every `x`.
+* In the same way, **(DU) ⇔ `σ` has no multiset representation of length `≤ r + 1` other than `W₀`.**
+* `r11_sb_check.py` compares SB, the `σ`-uniqueness criterion and DB below with the direct (DU)
+  definition on random prefixes mod 31 and 63: 7,930 extensions, 0 mismatches.
+
+**Lemma DB (dual balls) [proved; checked].** For `j + k ≤ r + 1`,
+`P_j ∩ (σ − P_k) = ∪_{i=r−k}^{j} B_i`, where `B_i` is the set of `i`-subset sums.
+* Proof: adding the two representations gives a representation of `σ` of length `≤ r + 1`, which
+  must be `W₀`.
+* Hence `|P_j ∩ (σ − P_k)| = Σ_{i=r−k}^{j} C(r, i)`. 0 mismatches in the same test.
+
+**Formula P2 [proved; checked on every prefix].** For a one-AP (DU) prefix,
+`|P₂| = r + 2 + C(r + 3, 2) − p₂`, where `p₂` is the number of parallel pairs `{w, w + 2y} ⊆ W₀`.
+* `r11_p2_check.py` tested it on all 172,970 one-AP (DU) prefixes:
+  * `n = 7`: orders 63, 7, 21;
+  * `n = 8`: order 127.
+* There are no failures. In every case `p₂ ≤ 1`.
+
+**Examples, all recomputed (`r11_examples.py`).** Each is a one-AP (DU) prefix with no legal
+extension, but the weighted EX-Gap set misses exactly one residue.
+
+| `M` | `W₀` | residue missed by EX-Gap | why it is still forbidden |
+|---|---|---|---|
+| 127 | `{8, 12, 14, 62}` | 16 | `12 + 16 = 2·14`, a second AP, caught by `F₀` |
+| 127 | `{30, 70, 119, 121}` | 117 | caught by full EX |
+| 255 | `{7, 52, 71, 110, 112}` | 108 | caught by full EX |
+
+* For `{8, 12, 14, 62}`: `T = 489`, `Ω = 363`, `P₂ = 897`.
+* Ball sizes of `{8, 12, 14, 62}`: 1, 7, 26, 59, 96, 120, 127.
+
+**Reflected gaps (ChatGPT's proposed computation, done here for every prefix).**
+* `x` avoids `F₀ ∪ F₁` iff `z = σ + x` lies in `RH = H_{r+2} ∩ (2σ − H_r)`.
+* `r11_rh.py` reports, for each prefix, how many residues each test leaves:
+
+| `n`, ord `y` | prefixes | `P_{r+2}` covers everything (`H_{r+2} = ∅`) | `RH = ∅` | legal extensions |
+|---|---:|---:|---:|---:|
+| 7, 63 | 3,568 | 3,420 | 3,518 | 22 |
+| 7, 7 | 4,902 | 4,902 | 4,902 | 0 |
+| 7, 21 | 4,254 | 3,786 | 4,110 | 132 |
+| 8, 127 | 160,346 | **160,214 (99.92%)** | 160,342 | 0 |
+
+* The same count for all `n = 9`, `y = 1` prefixes is running; its result will be added here.
+* At `n = 8` the ball of radius `r + 2` alone is the whole group for all but 132 prefixes.
+* `F₁` then leaves 4 prefixes, each with one residue, and `F₂` kills all 4.
+
+**Sharper target (conjecture, from this data).** For `n ≥ 8` and a one-AP (DU) prefix, the Cayley
+graph of `Z/M` with generators `{±y} ∪ W₀` has diameter at most `r + 2`. The rare exceptions are
+handled by `F₁` and `F₂`. Together with Lemma SB, this would give DU-E. DB says the two balls meet
+exactly on subset sums just below the critical length `r + 1`. The question is whether they must
+then fill the group by length `r + 2`.
+
+**Red-team items.** ChatGPT re-read `lastlayer.c` and found the EX-Gap radius and the pruning
+correct. It also confirmed case 3 of Lemma EX.
