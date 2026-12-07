@@ -3638,3 +3638,15 @@ For BN4 (core `{4, 14, 30, 62}`, `K = 6`):
   `W′_N = {4, 10} ∪ {2^k − 2 : 5 ≤ k ≤ N − 1}`.
 * I checked that `W′_N` is a one-AP (DU) prefix (`r12_chk.c`) and has exactly the ball sizes of BN4 for `8 ≤ n ≤ 13`.
 * So near the binary family, the extremal non-binary prefixes pass the filter with margins that grow quickly.
+
+*Size of the two terms [computer].* Over the `p₂ = 0` prefixes:
+
+| `n` | `Ξ/M` min / mean / max | `2Δ/M` min / mean / max | mean of `Σ m_j / M` |
+|---|---|---|---:|
+| 7 | 3.889 / 5.119 / 10.079 | 0.889 / 2.243 / 7.143 | 0.12 |
+| 8 | 3.858 / 5.436 / 17.024 | 1.008 / 2.817 / 14.079 | 0.38 |
+| 9 | 3.863 / 5.714 / 27.204 | 1.059 / 3.313 / 24.502 | 0.60 |
+
+* The mean column is `3 − mean(Ξ/M) + mean(2Δ/M)`.
+* `Ξ` alone always exceeds `3M`, so the subset-sum gaps alone never make the sum positive; the saving `Δ` from repeated letters is essential.
+* Large `Ξ` (clumped subset sums) comes with large `Δ`.
