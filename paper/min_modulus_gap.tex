@@ -63,7 +63,7 @@ For every $n \ge 2$, $N_{\min}(n) = 2^n - 2^{\lfloor \log_2 n \rfloor}$.
 \end{conjecture}
 
 \paragraph{Previous work.}
-Fonollosa~\cite{fonollosa2026} proved that the least modulus for which $\{2^k - 1 : 0 \le k < n\}$ is valid is $2^n - 2^{\lfloor \log_2 n\rfloor}$, and verified the conjecture for $n \le 7$ with a constraint solver. His group's formal results on the conjecture cover $n \le 6$ and, for $n = 7$, odd moduli~\cite{fonollosarepo,prove2me}. Inal~\cite{inal2026} proved $|G| \ge 2^{n-1}$ for every finite abelian group carrying a valid $n$-tuple, with equality only for $G \cong (\Z/2\Z)^{n-1}$. Sitjar~\cite{sitjar2026} proved $N \ge 2^{n-1} + \max(2n-2, \lceil (2^{n-1}-1)/(n-1)\rceil)$ for $n \ge 5$. He also reported $N_{\min}(8) = 248$ and $N_{\min}(9) = 504$ from computer searches, using the reduction of a valid set with an antipodal pair to a smaller one. The value $N_{\min}(8) = 248$ was also found by independent searches~\cite{nadeaujonny2026,leaning2026}, and a Lean development of it that relies on \texttt{native\_decide} appears in~\cite{hrfueinade2026}. The \texttt{ndesmo/leaning} project~\cite{leaning2026} conjectured $|G| \ge 2^n - 1$ for groups of odd order; for cyclic groups Fonollosa calls this bound G2. In unpublished notes from October 2026, Fonollosa formulated the conjecture for sets without an antipodal pair, with the extremal \emph{reflected family} $R_n$. His group proved in Lean that $R_n$ is valid modulo $2^n - 2$ exactly when $n$ is even~\cite{fonollosarepo}. It also proved in Lean a reduction of Conjecture~1 to G2 together with two statements relating valid sets modulo $2M$ and modulo $M$~\cite{fonollosarepo,prove2me}. All lower bounds above are of the form $(1 + o(1))\cdot 2^{n-1}$.
+Fonollosa~\cite{fonollosa2026} proved that the least modulus for which $\{2^k - 1 : 0 \le k < n\}$ is valid is $2^n - 2^{\lfloor \log_2 n\rfloor}$, and verified the conjecture for $n \le 7$ with a constraint solver. His group's formal results on the conjecture cover $n \le 6$ and, for $n = 7$, odd moduli~\cite{fonollosarepo,prove2me}. Inal~\cite{inal2026} proved $|G| \ge 2^{n-1}$ for every finite abelian group carrying a valid $n$-tuple, with equality only for $G \cong (\Z/2\Z)^{n-1}$. Sitjar~\cite{sitjar2026} proved $N \ge 2^{n-1} + \max(2n-2, \lceil (2^{n-1}-1)/(n-1)\rceil)$ for $n \ge 5$. He also reported $N_{\min}(8) = 248$ and $N_{\min}(9) = 504$ from computer searches, using the reduction of a valid set with an antipodal pair to a smaller one. The value $N_{\min}(8) = 248$ was also found by independent searches~\cite{nadeaujonny2026,leaning2026}, and a Lean development of it that relies on \texttt{native\_decide} appears in~\cite{hrfueinade2026}. The \texttt{ndesmo/leaning} project~\cite{leaning2026} conjectured $|G| \ge 2^n - 1$ for groups of odd order; for cyclic groups Fonollosa calls this bound G2. In unpublished notes from October 2026~\cite{fonollosanotes}, Fonollosa formulated the conjecture for sets without an antipodal pair, with the extremal \emph{reflected family} $R_n$. His group proved in Lean that $R_n$ is valid modulo $2^n - 2$ exactly when $n$ is even~\cite{fonollosarepo}. It also proved in Lean a reduction of Conjecture~1 to G2 together with two statements relating valid sets modulo $2M$ and modulo $M$~\cite{fonollosarepo,prove2me}. All lower bounds above are of the form $(1 + o(1))\cdot 2^{n-1}$.
 
 \paragraph{Results.}
 Our main result is a lower bound with a constant factor above $1$.
@@ -111,7 +111,7 @@ $\Z/3\Z \times (\Z/2\Z)^{n-2}$ is valid; least orders $3\cdot 2^{n-2}$ for $n \l
 $N_{\min}(n)$ for $n \le 7$ (Theorem~\ref{thm:exact}) & values known~\cite{fonollosa2026}; the kernel-only formal proof for $n = 7$ is new \\
 $N_{\min}(8) = 248$, $N_{\min}(9) = 504$ & computer searches~\cite{sitjar2026,nadeaujonny2026,leaning2026}; not used here \\
 Antipodal-pair fold (Lemma~\ref{lem:fold}) & elementary; used by Sitjar~\cite{sitjar2026} and Fonollosa's group \\
-Conjecture for sets without antipodal pairs, extremal family $R_n$ & Fonollosa's unpublished notes~\cite{fonollosarepo}; odd case conjectured in~\cite{leaning2026} \\
+Conjecture for sets without antipodal pairs, extremal family $R_n$ & Fonollosa's unpublished notes~\cite{fonollosanotes,fonollosarepo}; odd case conjectured in~\cite{leaning2026} \\
 Thresholds $7, 14, 31, 62, 127$ (Theorem~\ref{thm:typeA}) & formal proofs new; values obtained independently by Fonollosa \\
 Reduction of Conjecture~1 (Section~\ref{sec:reduction}) & same strategy as Fonollosa's group, already proved in Lean there~\cite{fonollosarepo}; our formalization is independent \\
 Two-chain family (Theorem~\ref{thm:twochain}), odd-gap data & new, as far as we know \\
@@ -450,7 +450,7 @@ Let $N = 2K$, and let $A \subseteq \Z/N\Z$ be a valid $(n+1)$-set containing an 
 A valid set contains at most one antipodal pair: if $c, c + K \in A$ with $c \ne a, b$, then replacing $a + K$ and $c + K$ by a second copy of $a$ and of $c$ keeps the size and the sum. So the image of $A$ has $n$ elements. A competing size-$n$ multiset in $\Z/K\Z$ lifts to a multiset on $A \setminus \{a\}$, whose sum in $\Z/N\Z$ is $\Sigma(A \setminus \{a\})$ or $\Sigma(A \setminus \{a\}) + K$. Adding one copy of $a$ in the first case, or of $b$ in the second, gives a size-$(n+1)$ multiset with sum $\Sigma A$, which must be $A$. In the first case the lift is $A \setminus \{a\}$, so the competitor is trivial. In the second case the lift would have to be $A \setminus \{b\}$, which contains $a$, a contradiction.
 \end{proof}
 
-Hence a valid $n$-set with an antipodal pair has $N \ge 2N_{\min}(n-1)$, and $N_{\min}(7) = 124$ gives $N \ge 248$ for $8$-sets with an antipodal pair (\texttt{eight\_half\_turn\_ge}). For sets without antipodal pairs, Fonollosa (unpublished notes, October 2026) conjectured the bound of Theorem~\ref{thm:typeA} for all $n$; we reached the same conjecture independently.
+Hence a valid $n$-set with an antipodal pair has $N \ge 2N_{\min}(n-1)$, and $N_{\min}(7) = 124$ gives $N \ge 248$ for $8$-sets with an antipodal pair (\texttt{eight\_half\_turn\_ge}). For sets without antipodal pairs, Fonollosa (unpublished notes, October 2026~\cite{fonollosanotes}) conjectured the bound of Theorem~\ref{thm:typeA} for all $n$; we reached the same conjecture independently.
 
 \begin{conjecture}[Fonollosa]\label{conj:typeA}
 If $n \ge 3$ and $A \subseteq \Z/N\Z$ is a valid $n$-set without antipodal pairs, then $N \ge 2^n - 2$ for even $n$ and $N \ge 2^n - 1$ for odd $n$.
@@ -653,6 +653,10 @@ J.~A.~R.~Fonollosa,
 \emph{Minimum modulus for the unique multiset-sum problem},
 arXiv:2607.08366 [math.CO], July 2026.
 \url{https://arxiv.org/abs/2607.08366}
+
+\bibitem{fonollosanotes}
+J.~A.~R.~Fonollosa,
+unpublished notes, October 2026; personal communication, December 2026.
 
 \bibitem{inal2026}
 M.~Inal,
