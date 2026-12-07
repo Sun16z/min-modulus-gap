@@ -3767,3 +3767,16 @@ Claims:
 
 **Conjecture PS-Stability (ChatGPT).** There is a constant `c` such that for large `n`, every one-AP (DU) prefix with `p₂ = 0` and
 `Σ_j m_j ≤ 0` is, after normalisation, a binary tail `{2^j − 2}` except for at most `c` elements. With BTM this would reduce PS-C to finitely many cores.
+
+**Theorem BT3 (three-point low cores) [proved with a finite computer certificate; mine, using ChatGPT's BTM].**
+* Let `W = {a, b, c} ∪ {2^j − 2 : 6 ≤ j ≤ n − 2}` with `2 ≤ a < b < c ≤ 61`. There are 34,220 cores, and BT2 is the subfamily `c = 30`.
+* At `k = 8` (`n = 10`), 486 cores pass integer (DU) and integer one AP (`r16_bt3.py`):
+  * 415 have `J_8 > 0`, with minimum 1;
+  * the binary core `{6, 14, 30}` has `J_8 = −21`;
+  * the other 70 have `J_8 ≤ 0`, the worst being `{44, 47, 52}` with `J_8 = −431`. All 70 have `J_9 > 0`, with minimum 12.
+* For the binary core, `J_K` is negative for every `K ≤ 12` (−21, −22, …, −25).
+* The 70 late cores need `n = 10` checked directly (`r16_bt3_gap.py`). There, 27 are modular one-AP (DU) prefixes, and all 27 have `Σ_j m_j > 0`.
+
+Hence, for every `n ≥ 10`, every one-AP (DU) prefix of this form other than the binary family has `Σ_j m_j > 0`. In particular PH holds and `P_{r+2} = Z/M`.
+
+*Remark.* Integer distances ignore wrap-around, so `J` undercounts when the core sits near the first tail element 62. That is why some cores need one more doubling.
