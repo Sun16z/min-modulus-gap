@@ -2891,6 +2891,7 @@ I enumerated every `W` that satisfies (DU) and nothing else.
 | 9 | 255 | 51 | 16 | 16 | 0 |
 | 9 | 255 | 17 | 0 | 0 | 0 |
 | 9 | 255 | 15 | 0 | 0 | 0 |
+| 9 | 255 | 5 | 0 | 0 | 0 |
 
 * `classify.py` collects every anchored collision at every anchor (APs, QUADs and CUBEs). It then
   counts the 3-APs of `C` and looks for a violating pair.
@@ -3162,7 +3163,7 @@ extension, but the weighted EX-Gap set misses exactly one residue.
 | 7, 21 | 4,254 | 3,786 | 4,110 | 132 |
 | 8, 127 | 160,346 | **160,214 (99.92%)** | 160,342 | 0 |
 
-* The same count for all `n = 9`, `y = 1` prefixes is running; its result will be added here.
+* For all 4,607,988 prefixes with `n = 9`, `y = 1`, see §6.51.
 * At `n = 8` the ball of radius `r + 2` alone is the whole group for all but 132 prefixes.
 * `F₁` then leaves 4 prefixes, each with one residue, and `F₂` kills all 4.
 
@@ -3174,3 +3175,118 @@ then fill the group by length `r + 2`.
 
 **Red-team items.** ChatGPT re-read `lastlayer.c` and found the EX-Gap radius and the pruning
 correct. It also confirmed case 3 of Lemma EX.
+
+### 6.51 DU-E data at n = 9 (complete) and n = 10 to 15 (sampled); the binary near-miss family (2026-12-07)
+
+Programs in `experiments/mersenne_rigidity/`:
+* `r12_rh.c`: a C version of `r11_rh.py`. It also reports `p₂` and, with `EXC=1`, lists every prefix whose ball `P_{r+2}` misses something.
+* `r12_diam.c`: diameter of the Cayley graph `Cay(Z/M, {±y} ∪ W₀)`.
+* `r12_rnd.c`: random one-AP (DU) prefixes for large `n`.
+  * It grows `W₀` one point at a time. Each new point must pass the exact Lemma SB test and must not create a second AP.
+  * It then counts every legal last point.
+* `r12_chk.c`: checks (DU) and "one AP" for a given list.
+* `r12_walk.c`, `r12_dfs.c`: random walk on the last layer, and randomized backtracking.
+* `r12_hr.py`: statistics of the shells `H_r`.
+
+`r12_rh.c` reproduces every row of the §6.50 table exactly.
+
+**Reflected gaps at `n = 9` [computer].** Input: every one-AP (DU) prefix for `y = 1` from `DUMPALL=1 ./lastlayer 9 1`.
+
+| `n`, ord `y` | prefixes | `H_{r+2} = ∅` | `RH = ∅` | legal extensions |
+|---|---:|---:|---:|---:|
+| 9, 255 | 4,607,988 | 4,607,928 | 4,607,986 | 0 |
+
+* Only 60 prefixes have a hole in the radius-`(r + 2)` ball, and each has exactly one hole.
+* `F₁` leaves 2 of them, and `F₂` kills both. Orders 85 and 51 are running.
+
+**Diameter [computer].** Diameter of `Cay(Z/M, {±y} ∪ W₀)` over all one-AP (DU) prefixes:
+
+| `n` | `r` | prefixes | diameter `r + 1` | `r + 2` | `r + 3` |
+|---|---|---:|---:|---:|---:|
+| 7 (ord 63) | 3 | 3,568 | 44 | 3,376 | 148 |
+| 8 | 4 | 160,346 | 84,442 | 75,772 | 132 |
+| 9 | 5 | 4,607,988 | **4,181,626 (90.7%)** | 426,302 | 60 |
+
+In the random walks below (`n = 10` to `15`), about 97% of the visited prefixes have diameter `r + 1`.
+
+* At `n = 9`, most prefixes already have diameter `r + 1`.
+* Diameter `r + 3` is rare: 132 prefixes at `n = 8`, 60 at `n = 9`.
+
+**Lemma (outer shell) [proved].** For every (DU) prefix and `0 ≤ k ≤ r + 1`,
+`|H_{r+1−k}| ≥ |P_k| − C(r + 1, k)`. In particular `|H_r| ≥ 2`, so the diameter is at least `r + 1`.
+* Proof: Lemma DB with `j = r + 1 − k` gives `|P_j ∩ (σ − P_k)| = C(r, r − k) + C(r, r + 1 − k) = C(r + 1, k)`.
+* `σ − P_k` has `|P_k|` elements, and all but `C(r + 1, k)` of them lie outside `P_j`.
+* For `k = 1`: `|P₁| = r + 3`, since `0, ±y` and `W₀` are distinct. So `|H_r| ≥ 2`.
+
+**Who are the exceptions?**
+
+| `n` | prefixes with `H_{r+2} ≠ ∅` | with a parallel pair (`p₂ = 1`) | with `p₂ = 0` |
+|---|---:|---:|---:|
+| 8 | 132 | 128 | 4 |
+| 9 | 60 | 58 | 2 |
+
+* At `n = 8` the four prefixes with `p₂ = 0` are `{6, 14, 30, 62}` and `{14, 31, 65, 69}`, together with their mirrors `−W₀`.
+* At `n = 9` the only prefixes with `p₂ = 0` are `{6, 14, 30, 62, 126}` and its mirror.
+* So, apart from one family, a hole in the radius-`(r + 2)` ball needs a parallel pair `{w, w + 2y} ⊆ W₀`. This is consistent with formula P2: a parallel pair is the only coincidence among sums of length 2.
+* Every hole with `p₂ = 1` is already caught by `F₁` (`RH = ∅`).
+
+**Proposition (binary near-miss) [proved].** Let `y = 1`, `N = n − 1 ≥ 7`, `M = 2^N − 1`, and
+`W₀ = {2^k − 2 : 3 ≤ k ≤ N − 1}`, so `r = N − 3 = n − 4`. Then `σ ≡ −(2N + 1)`, and:
+1. `D(σ + 3) = r + 3`, so `σ + 3 ∈ H_{r+2}`;
+2. `D(σ − 3) ≥ r + 2`;
+3. `σ − 6 = s(W₀ \ {6})` has length `r − 1`.
+
+So `x = 3` avoids `F₀` and `F₁`, and only `F₂` kills it. Indeed `0 + 6 = 2·3` is a second AP.
+`r12_chk.c` confirms that `W₀` is a one-AP (DU) prefix for `8 ≤ n ≤ 14`.
+`r12_rh.c` shows `H_{r+2} = RH = {σ + 3}` exactly for `8 ≤ n ≤ 15`.
+
+*Proof of 1 and 2.*
+* **Weight fact.** A sum of `a ≥ 1` powers of 2 that is `≡ c (mod M)` has `a ≥ wt(c̄)`.
+  * Here `c̄ ∈ [1, M]` is the representative of `c`, and `wt` is its binary weight.
+  * Reduce each `2^k` to `2^(k mod N)` and merge equal powers, each merge lowering the count by one. The result is the binary expansion of `c̄`.
+  * If `a = wt(c̄)`, no merge happened, so the powers used are exactly the bits of `c̄`.
+* Write a representation as `Σ a_k (2^k − 2) + t` with `a = Σ a_k`, at cost `a + |t|`. Then `V = Σ a_k 2^k ≡ −m`.
+* **Part 1.** Here `m = 2N − 2 + t − 2a`. Suppose the cost is `≤ N − 1`.
+  * If `a = 0`, then `m ≡ 0`, which is impossible because `0 < m < M`. So `a ≥ 1`.
+  * Then `m ≥ t + 2|t| ≥ 0`.
+  * The weight fact gives `a ≥ N − w`, where `w = wt(m)`. Hence `w ≥ |t| + 1` and `m ≤ t + 2w − 2`.
+  * Then `2^w − 1 ≤ m ≤ 3w − 3`, which forces `w = 2`, `t = 1`, `m = 3` and `a = N − 2 = N − w`.
+  * So the powers are the bits of `M − 3`, which include `2²`. But `2²` is not available, a contradiction.
+* **Part 2.** Here `m = 2N + 4 + t − 2a`. Suppose the cost is `≤ N − 2`.
+  * Then `w ≥ |t| + 2`, `8 + t + 2|t| ≤ m ≤ t + 2w + 4`, and `2^w ≤ 3w + 3`, so `w ≤ 3`.
+  * The only consistent case is `w = 3`, `t = 1`, `m = 11`, `a = N − 3`.
+  * The bits of `M − 11` include `2²`, a contradiction. ∎
+
+*Consequence.* Any proof of DU-E must use `F₂` or a stronger test. `F₀ ∪ F₁` alone is not enough, at any `n`. The diameter conjecture of §6.50 must allow this family; it is not a rare small-`n` accident.
+
+**Random check of DU-E for `n = 10` to `14` [computer].** `r12_rnd.c` (seed 7) counts the legal last points of random one-AP (DU) prefixes:
+
+*Greedy samples* (`r12_rnd.c`; each new point is uniform among admissible ones):
+
+| `n` | ord `y` | prefixes reaching size `n − 4` | with a legal last point |
+|---|---|---:|---:|
+| 10 | 511 / 73 / 7 | 3,000 / 1,000 / 1,000 | 0 |
+| 11 | 1023 / 341 / 93 / 33 / 31 / 11 | 42 / 21 / 12 / 11 / 26 / 36 | 0 |
+| 12–14 | several | 0 | — |
+
+From `n = 12` on, greedy growth never reached the last layer in 80,000 to 600,000 attempts per run; it always stopped at size `n − 5` or `n − 6`.
+
+*Random walks on the last layer* (`r12_walk.c`, `y = 1`):
+* The walk starts at the binary family below.
+* Each step deletes a random point and adds a random admissible point, keeping one AP and (DU).
+* It therefore explores the swap-connected component of the binary family.
+
+| `n` | steps per seed | distinct prefixes visited (seed 1 / seed 2) | with a legal last point |
+|---|---:|---:|---:|
+| 10 | 300,000 | 64,769 / 62,535 | 0 |
+| 11 | 300,000 | 32,854 / 31,021 | 0 |
+| 12 | 200,000 | 27,449 / 21,618 | 0 |
+| 13 | 100,000 | 16,144 / 9,111 | 0 |
+| 14 | 50,000 | 4,780 / 4,847 | 0 |
+| 15 | 30,000 | 5,725 / 6,360 | 0 |
+
+* No sampled prefix has a legal last point, in either method.
+* Greedy attempts usually stop one or two points early, and in almost all of them no legal point exists at all. For example, at `n = 12` all 146,062 attempts that stopped at size `n − 5` had no legal point.
+* So at large `n` the obstruction usually appears before the last layer. Last-layer prefixes are rare, but the binary family shows they exist for every `n`.
+
+**Order 5 at `n = 9`.** The exhaustive (DU)-only run for `y = 51` (order 5) finished: 82,481,525 nodes and 0 survivors. Order 5 was already closed by Q5-kill (§6.46).
