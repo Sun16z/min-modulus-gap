@@ -3650,3 +3650,120 @@ For BN4 (core `{4, 14, 30, 62}`, `K = 6`):
 * The mean column is `3 − mean(Ξ/M) + mean(2Δ/M)`.
 * `Ξ` alone always exceeds `3M`, so the subset-sum gaps alone never make the sum positive; the saving `Δ` from repeated letters is essential.
 * Large `Ξ` (clumped subset sums) comes with large `Δ`.
+
+### 6.55 Round 15 (ChatGPT): related work; Lemma SD; Theorems BTM and BT2 (2026-12-07)
+
+ChatGPT answered round 15 (identified by its `utm_source=chatgpt.com` links). It first searched the literature, then proved
+three results. PS-C, PH0 and RH-F2 are still open in general. Scripts:
+* `r16_sd.c`: Lemma SD on every prefix;
+* `r16_btm.py`: Theorem BTM and the BT2 certificate;
+* `r16_modtab.py`: the modular table for the two-point family;
+* `r16_ps3.c`: the split of `Δ`.
+
+**Related work (pages fetched and read on 2026-12-07; I have not rerun anyone's searches or compiled their Lean).**
+
+* **T. N. Sitjar**, *A lower bound and the cases n = 8, 9 of Fonollosa's minimum-modulus conjecture*, Zenodo, 14 Nov 2026,
+  doi:10.5281/zenodo.24228247.
+  * Claims `N_min(8) = 248` and `N_min(9) = 504`, i.e. Conjecture 1 for `n = 8, 9`, by two exhaustive searches.
+  * The author states that both searches share the same insertion test and normal form.
+  * Also proves `N_min(n) ≥ 2^(n−1) + max(2n − 2, ⌈(2^(n−1) − 1)/(n − 1)⌉)` for `n ≥ 5`.
+  * The counting in its §3.2 (Lemma 3.5, Theorem C) uses the sums `s(U) + 2w`, the same objects as our double-pair recursion (§6.52).
+* **A. Collé**, Fonollosa branch of "Open Discrete Geometry & Spectral Frontier" (mathematics.distributed.systems, updated 29 Nov 2026).
+  * Proves `N_min(n) ≥ 2^(n−1) + (9/16)2^(n−2) / (1 + √(2(n−2) log(4(n−2))))`, using Bollobás plus a Hoeffding tail on the hypercube.
+  * Reports a Lean proof.
+  * The page marks priority as not established.
+* **Yi Yu**, *Fonollosa's minimum-modulus conjecture … n − 1 binary progression terms with arbitrary step*, Zenodo, 2 Dec 2026, doi:10.5281/zenodo.24752411.
+  * If a valid `n`-set contains `n − 1` residues `b + d·2^j` (`0 ≤ j ≤ n − 2`), then `N ≥ 2^n − 2^⌊log₂ n⌋`.
+  * If moreover `N ≤ 2^n − 4`, the set is a binary affine progression.
+  * The page labels it AI-reviewed, not formalized and not peer reviewed.
+  * It assumes a valid set, so it does not apply directly to our (DU) prefixes.
+* **M. Inal**, *The exact minimum order for unique multiset sums in finite abelian groups* (OSF preprint, 2026). It shows the minimum is `2^(n−1)` over all finite abelian groups, and it is formalized in `jarfo/min-modulus` (`AbelianMin.lean`). The README there still lists Conjecture 1 as open (CP-certified for `n ≤ 7`).
+* **Gómez, Gutierrez, Ibeas**, *Cayley digraphs of finite abelian groups and monomial ideals*, SIAM J. Discrete Math. (2007), doi:10.1137/050646056.
+  It gives a dictionary between Cayley balls and standard monomials, including average distance.
+* ChatGPT also listed work on iterated sumsets, additive dimension and the modular Erdős distinct-subset-sum problem.
+  * Cambie et al. classify near-perfect tilings mod `2^r + 1`, `2^r + 3`. They do not apply here, because subset sums cover only about `1/8` of `Z/M`.
+  * I have not checked these entries.
+
+*Comparison.* Our unconditional bound `N_min(n) ≥ (23/16)·2^(n−1)` (paper, Zenodo doi:10.5281/zenodo.24926640) is
+`2^(n−1) + (7/16)·2^(n−1)`, which is larger than both the Sitjar and the Collé bounds for every `n ≥ 5`.
+
+**Lemma SD (single double, after Sitjar's Lemma 3.5) [proved; checked].** Let `B = s(2^W)`. For a subset `Q ⊆ W` let
+`K_Q = {w : s(S_w) + 2w = s(Q)` for some `S_w ⊆ W \ {w}}`. Under (DU):
+* each `(w, Q)` has at most one `S_w`, by distinct subset sums;
+* `w ∉ Q`: otherwise cancel one copy of `w`;
+* `S_w ⊄ Q`: otherwise `2w` is a subset sum;
+* `|Q| ≤ |S_w|`: otherwise `σ = s(W \ Q) + s(S_w) + 2w` is a second representation of length `≤ r + 1`;
+* if `v ∈ S_w ∩ K_Q`, then `|S_w| ≥ |S_v| + 2`. So the `w` with the smallest `|S_w|` has `S_w ∩ K_Q = ∅` and `S_w \ Q ≠ ∅`.
+
+The conclusion is **(SD1)** `|K_Q| ≤ max(0, r − |Q| − 1)`. Counting double representations of length `≤ j` that leave `B` gives
+
+**(SD2)** `|P_j| ≥ Σ_{i ≤ j} C(r, i) + ⌈(1/r) Σ_{i ≤ j−2} C(r, i)⌉` for `2 ≤ j ≤ r + 1`.
+
+The counting identity behind it is `r·C(r − 1, i) − (r − i − 1)C(r, i) = C(r, i)`.
+
+`r16_sd.c` checks every claim on all prefixes, with 0 violations:
+
+| `n` | prefixes | double representations landing in `B` | SD1 violations | SD1 equality cases | SD2 violations | mean `\|P_j\|`/SD2 at middle `j` |
+|---|---:|---:|---:|---:|---:|---:|
+| 7 | 3,568 | 1,984 | 0 | 1,208 | 0 | 2.47 |
+| 8 | 160,346 | 266,434 | 0 | 75,432 | 0 | 3.94 |
+| 9 | 4,607,988 | 20,555,602 | 0 | 2,660,872 | 0 | 3.54 |
+
+* SD1 is often sharp.
+* SD2 is far from what PH needs: the middle balls must be about `4 · 2^r`.
+* ChatGPT notes that exits from `B` need not save distance. In BN4 at `n = 8`, `4 + 2·14 = 32 ∉ B`, yet `32 = 30 + 1 + 1` also has length 3.
+  So exit counts (Sitjar, Collé) must be weighted by the distance saved before they bear on PS-C.
+
+**Theorem BTM (binary tail, mean) [proved; checked].**
+* Let `W_k = S ∪ {2^j − 2 : K + 1 ≤ j ≤ k}` with `|S| = K − 2`, so `r = k − 2` and `M_k = 2^(k+1) − 1`.
+* Let `d_k(z)` be the integer distance: the least `Σ a_w + |t|` with `z = Σ a_w w + t`, `a_w ≥ 0`, `t ∈ Z`.
+* Let `T_k = Σ_{z=0}^{M_k−1} d_k(z)` and `J_k = (k + 1)M_k − 2T_k − 2`.
+
+Claims:
+* **BTM1:** `Σ_j m_j ≥ J_k`. Proof: PM (§6.54) and `d_L ≤ D ≤ d_k`.
+* **BTM2:** `J_k ≥ 2J_{k−1} + k − 11 + 2d_{k−1}(2^k − 2)`. Proof: split `[0, M_k − 1]` with `b = 2^k − 2 = M_{k−1} − 1` into three parts:
+  * `[0, b − 1]`, with the old distances;
+  * `[b, 2b]`, with the old distance of `z − b` plus 1;
+  * `2b + 1, 2b + 2`, with 3 and 4 terms.
+  This gives `T_k ≤ 2T_{k−1} − d_{k−1}(b) + M_{k−1} + 7`. I redid the algebra by hand.
+* **BTM3:** since `d_{k−1}(b) ≥ 1`, `J_k ≥ 2J_{k−1}` for `k ≥ 9`. So `J_K > 0` for some `K ≥ 8` gives `Σ_j m_j ≥ 2^(k−K) J_K > 0` for all later `k`.
+
+`r16_btm.py` checks BTM2 for `k = 9, 10, 11` and BTM1 for `k = 9, 10` on the 49 cores below. There are 0 violations.
+
+**Theorem BT2 (two-point low cores) [proved with a finite computer certificate; certificate recomputed].**
+* Let `W = {a, b} ∪ {2^j − 2 : 5 ≤ j ≤ n − 2}` with `2 ≤ a < b ≤ 29`; there are 378 cores.
+* Integer (DU) and integer "one AP" are necessary for every `n ≥ 10`:
+  * an integer relation survives mod every `M`;
+  * (DU) is hereditary under adding the tail.
+* At `k = 8` (`n = 10`), exactly 49 cores pass both tests.
+* Of these, only `{6, 14}` (the binary family) has `J_8 ≤ 0`, with `J_8 = −21`. The other 48 have `J_8 ≥ 27`. For example:
+  * `{4, 10}` (`W′`): 27;
+  * `{4, 14}` (BN4): 31;
+  * `{5, 8}`: 59;
+  * `{4, 11}`, `{6, 9}`: 95;
+  * `{5, 14}`, `{11, 14}`: 99;
+  * `{4, 16}`: 101.
+* Hence for `n ≥ 10` every one-AP (DU) member of this family other than the binary one has
+  `Σ_j m_j ≥ 27 · 2^(n−10) > 0`. Equivalently, `2Δ ≥ Ξ − 3M + 2 + 27 · 2^(n−10)`. So PH holds on the whole family.
+* The modular survivors (`r12_chk.c`, `r16_modtab.py`) number 56, 45, 39, 36, 36 for `n = 8` to `12`, and all have `p₂ = 0`.
+* The ones with `Σ_j m_j ≤ 0` are:
+  * `n = 8`: `{4, 10}`, `{4, 14}` (sum −3 each) and `{6, 14}` (−9);
+  * `n = 9` to `12`: only `{6, 14}`.
+  This matches ChatGPT's table.
+
+**Δ splits into a repeat part and a truncation part [checked].**
+* `Δ = Δ_repeat + Δ_trunc`, with `Δ_repeat = Σ (D₀ − D)` and `Δ_trunc = Σ (D − L)₊` (ChatGPT's red-team point).
+* `Δ_trunc > 0` exactly when `H_{r+2} ≠ ∅`:
+  * `n = 8`: 132 prefixes, 4 of them with `p₂ = 0`, maximum 2;
+  * `n = 9`: 60 prefixes, 2 with `p₂ = 0`, maximum 1.
+* So in the statistics of §6.54, `Δ` is essentially all repeat saving.
+
+**Monomial-ideal form [proved].**
+* Map `R = Q[X₊, X₋, X_1, …, X_r]` to the group algebra of `Z/M`. Let `J` be the initial ideal of the kernel under a degree-compatible order.
+* Standard monomials then correspond to residues, with degree equal to `D`. So `|P_j|` is the number of standard monomials of degree `≤ j`.
+* Under (DU), every squarefree monomial `∏_{i∈U} X_i` is standard. Any other representation of `s(U)` of length `≤ |U|` would extend, with `W \ U`, to a second representation of `σ` of length `≤ r`.
+* `X₊X₋ ∈ J`.
+* ChatGPT reports that down-closed monomial sets with these properties alone can fail PH, so the cyclic lattice ideal must be used. I have not checked this.
+
+**Conjecture PS-Stability (ChatGPT).** There is a constant `c` such that for large `n`, every one-AP (DU) prefix with `p₂ = 0` and
+`Σ_j m_j ≤ 0` is, after normalisation, a binary tail `{2^j − 2}` except for at most `c` elements. With BTM this would reduce PS-C to finitely many cores.
