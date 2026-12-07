@@ -25,7 +25,8 @@ bad=[]; checked=0
 for core,(K,Js) in fixed.items():
     for n in range(10,K+2):
         k=n-2; M=2**(n-1)-1; W=list(core)+[2**j-2 for j in range(6,k+1)]
-        out=subprocess.run(['./chk',str(M),'1'],input="PRE "+" ".join(map(str,W))+"\n",capture_output=True,text=True).stdout
+        out=subprocess.run(['./chk',str(M),'1'],input="PRE "+" ".join(map(str,W))+"\n",capture_output=True,text=True,check=True).stdout
+        assert out.startswith('DU='), out
         if "DU=1 oneAP=1" in out:
             checked+=1; s=sum(modmargins(W,M,n-4))
             if s<=0: bad.append((core,n,s))

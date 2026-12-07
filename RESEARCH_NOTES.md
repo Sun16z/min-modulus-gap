@@ -3780,3 +3780,143 @@ Claims:
 Hence, for every `n ≥ 10`, every one-AP (DU) prefix of this form other than the binary family has `Σ_j m_j > 0`. In particular PH holds and `P_{r+2} = Z/M`.
 
 *Remark.* Integer distances ignore wrap-around, so `J` undercounts when the core sits near the first tail element 62. That is why some cores need one more doubling.
+
+### 6.56 Round 16 (ChatGPT): a counterexample to PS-C at n = 10; the signed doubling graph; high defects (2026-12-07)
+
+ChatGPT answered round 16 (identified by its `utm_source=chatgpt.com` links). I reran every number below and checked the
+proofs by hand. Scripts:
+* `r17_ce.py`: the counterexample, the negative-core family and the `d = 144` chain;
+* `r17_sgpath.c`: all prefixes that form one signed doubling path;
+* `r17_sg.c`: doubling-graph statistics and Lemmas SI, SC, SP on all data;
+* `r17_cr.py`: the carry-range formula;
+* `r17_hd.py`: BJ, HD2 and single-point replacements;
+* `r17_mbtm.c`: Lemma MBTM on all data.
+
+**PS-C fails at `n = 10` [computer; checked].**
+* `W = {30, 62, 126, 254, 503, 506} = {−8, −5} ∪ {30, 62, 126, 254}` mod 511 (mirror `{5, 8, 257, 385, 449, 481}`) is a one-AP (DU) prefix with `p₂ = 0`.
+* Ball sizes are `(1, 9, 44, 124, 244, 376, 469, 505, 511)`.
+* Margins are `(3, 2, −11, −23, −11, 2, 3)`. So `max m_j = 3` (PH holds) but `Σ m_j = −35`.
+* `Ξ = 3320`, `2Δ = 1754`, `Δ_trunc = 0`, consistent with PS.
+* It has 0 legal last points, so DU-E is not affected.
+* The same family appears at `n = 9`: `{30, 62, 126, 247, 250}` (sum −20). Its mirror `{5, 8, 129, 193, 225}` is ChatGPT's round-14 example.
+* So the `n ≥ 10` form of PS-C proposed in round 15 is false. What survives is an asymptotic form, or a form with finitely many exceptions.
+
+**Theorem NC (negative core) [proved; checked].**
+* Let `W_N = R ∪ {2^j − 2 : J ≤ j ≤ N − 1}` with a fixed integer core `R`, `|R| = J − 3`. Then `σ ≡ −2N + κ` with
+  `κ = s(R) − 2^J + 2J + 1`.
+* If `R` contains `−a` with `a > 2`, then writing `2N − κ = am + t` with `|t| ≤ a/2` gives `σ ≡ m(−a) − t`.
+  This has length about `2N/a < N − 2 = r + 1`, so (DU) fails for all large `N`.
+* For `R = {−8, −5}`, `J = 5`: `σ ≡ −(2N + 34)`.
+  * `N = 10`: `−54 = 6(−8) + (−5) − 1` has length 8 `= N − 2`.
+  * `N = 11, 12, 13`: use `7(−8)`, `7(−8) − 1 − 1` and `7(−8) + (−5) + 1`.
+  * After that, add one `−8` for every 4 added to `N`.
+  * So (DU) fails for all `n ≥ 11`. The computer agrees: (DU) holds for `n = 8, 9, 10` (sums −13, −20, −35) and fails for `n = 11` to `16`.
+
+**The signed doubling graph.** Draw an edge `u → v` on `W` when `v = 2u + 2ε`, `ε = ±1`.
+
+*Exhaustive search over signed doubling paths [computer; reproduced].* Count the one-AP (DU) prefixes with `p₂ = 0` whose `r` elements form one path:
+
+| `n` | such prefixes | with `Σ m_j ≤ 0` |
+|---|---:|---|
+| 8 | 208 | 10 |
+| 9 | 344 | 8 (exactly the 8 non-positive `p₂ = 0` prefixes of the full `n = 9` data) |
+| 10 | 344 | 4: the binary family, the counterexample, and their mirrors |
+| 11 | 260 | 2: the binary family and its mirror |
+| 12 | 138 | 2: the binary family and its mirror |
+| 13 | 92 | 2: the binary family and its mirror (new run; ChatGPT did not finish `n = 13`) |
+
+**Lemma SI [proved; checked].** If `p₂ = 0`, every vertex has in-degree `≤ 1`.
+* Two edges into `v` with the same sign give `2u = 2u′`, and `M` is odd.
+* Opposite signs give `u′ = u + 2`, a parallel pair.
+* The out-degree can be 2: `{8, 14, 18, 44}` mod 127 has `8 → 14` and `8 → 18`.
+
+**Lemma SC [proved; checked].** A directed cycle of length `ℓ` has `s(cycle) = −2 Σ ε_i`. Then `σ` has a representation using `±1`
+instead of the cycle, so (DU) forces `2|Σ ε_i| ≥ ℓ + 2`.
+
+**Lemma SP [proved; checked].** A directed path `w_0, …, w_{ℓ−1}` with sign sum `S` has `s(path) = 2w_{ℓ−1} − w_0 − 2S`. So (DU) forces `D(−w_0 − 2S) ≥ ℓ`.
+
+`r17_sg.c` checks SI, SC and SP on every one-AP (DU) prefix (`n = 7, 8, 9`), with 0 violations:
+
+| `n` | directed paths tested (SP) | cycle traversals tested (SC) |
+|---|---:|---:|
+| 7 | 1,232 | 84 |
+| 8 | 50,664 | 0 |
+| 9 | 1,416,728 | 34,100 |
+
+*Doubling-graph statistics [computer].* These cover the prefixes with `p₂ = 0` and `Σ m_j ≤ 0`.
+* `n = 9`: all 8 have `|E| = 4 = r − 1` and a spanning path.
+* `n = 8`: the 28 such prefixes have `(|E|, longest path)` equal to
+  * `(0, 1)` for 2;
+  * `(1, 2)` for 4;
+  * `(2, 2)` for 6;
+  * `(2, 3)` for 6;
+  * `(3, 4)` for 10.
+
+  So 18 of them have `|E| < r − 1`, and SG-Path fails at `n = 8`.
+* Among prefixes with `Σ m_j > 0` at `n = 9`, 336 also have a spanning path; spanning paths alone do not force a negative sum.
+
+**Conjecture SG-Path (ChatGPT).** For `n ≥ 9`, every one-AP (DU) prefix with `p₂ = 0` and `Σ m_j ≤ 0` has a spanning directed path in its signed doubling graph.
+* It holds on the full `n = 9` data.
+* For `n ≥ 10` only path-shaped prefixes have been searched.
+
+**Carry range (CR) [proved; checked].** Let `R_ℓ(h) = {wt(a + h) − wt(a) : 0 ≤ a < 2^ℓ − h}`. Then
+`R_ℓ(h) = [wt(h) − (v − u)₊, wt(h)]`, where `u` is the lowest 1-bit of `h` and `v` is the highest 0-bit of `h` below `ℓ`. `r17_cr.py` confirms this for all 8,178 pairs with `ℓ ≤ 12`.
+
+**Step bound [proved].**
+* Take a same-sign chain `w_i = d·2^i − 2`, `i < ℓ`, inside a (DU) prefix. If `q = ord_M(d) < 2^(ℓ−1)`, then `0 ∈ R_ℓ(q)`.
+* That gives two equal-rank subsets of the chain with equal sums. So `ord_M(d) ≥ 2^(ℓ−1)`, and `gcd(d, M) < 2^(c+1)` when `ℓ ≥ N − c`.
+* A full chain does not force `d` to be a power of 2. For example, `d = 144`, `W = {7, 63, 128, 142, 258, 286}` mod 511 is a one-AP (DU) prefix with `p₂ = 0` and `Σ m_j = 247`.
+
+**Lemma BJ [proved; checked].** For the binary core `B_k = {2^j − 2 : 3 ≤ j ≤ k}`, `J_k(B_k) ≥ −k − 13`.
+* The proof improves BTM2 at five positions, saving 7, which gives `J_k ≥ 2J_{k−1} + k + 11`.
+* Computer: `J_k(B_k) = −k − 13` exactly for `4 ≤ k ≤ 12`, so the bound is sharp.
+
+**Theorem HD2 (high +2 defect) [proved; checked].** Replace `2^ℓ − 2` by `2^ℓ` in the binary family, for any `3 ≤ ℓ ≤ N − 2`.
+* (DU) holds. The proof uses the weight lemma with `b` copies of `2^ℓ`, `b ≤ 2e + 1`, and three cases `w = 2`; `w = 3, e = 0`; `w = 3, e = 1`. I checked the cases.
+* There is one AP and `p₂ = 0`.
+* Each nonempty subset `U` of the old family avoiding 6 has `d_old(s(U) − 4) ≥ h + 2` (HS). But `2^ℓ + s(U) − 4 = 2a + s(U)` with `a = 2^(ℓ−1) − 2`.
+  So there are `2^(ℓ−4) − 1` distinct savings, and with BJ, `J_ℓ ≥ 2^(ℓ−3) − ℓ − 27 > 0` for `ℓ ≥ 9`.
+* The cases `ℓ ≤ 8` at `k = 8` have `J_8 = 125, 183, 183, 183, 193, 93`. I reproduced these.
+* Computer, `n = 8` to `14`, every `ℓ`: all are one-AP (DU) prefixes with `p₂ = 0`.
+  For `n ≤ 13`, `Σ m_j > 0` already from `n = 8`. For example, `n = 13` gives `1256` and `1880` (×7).
+
+**Theorem HD (bounded high defect) [proof outline; read, not fully checked].** Replace `2^ℓ − 2` by `2^ℓ − 2 + δ` with `δ` fixed and `ℓ` large.
+* If `δ ∈ {−3, −2, −1}` or `δ = −2^s` with `s ≥ 3`, (DU) or one-AP fails.
+* Otherwise `J_ℓ ≥ 2^(ℓ−2−s) − ℓ − O_δ(1) > 0`.
+
+The `O_δ(1)` bookkeeping is only sketched.
+
+*Single-point replacements, `|δ| ≤ 12` [computer].* Counts of one-AP (DU) prefixes with `p₂ = 0`, with the minimum sum:
+
+| `n` | mine | ChatGPT's | minimum `Σ m_j` |
+|---|---:|---:|---:|
+| 8 | 22 | 20 | −3 (BN4) |
+| 9 | 19 | 18 | 12 |
+| 10 | 19 | 19 | 43 |
+| 11 | 21 | 21 | 106 |
+
+* The minima agree.
+* The counts at `n = 8, 9` differ by 2 and 1. I have not traced this. My count dedupes sets and allows any position, including the top one.
+* At `n = 8, 9` the survivors include `6 → −6, −5`, which are negative cores and vanish for larger `n`, as NC predicts.
+
+**Lemma MBTM (modular BTM) [proved; checked].**
+* For `W ⊆ Z/m`, `m = 2^k − 1`, let `t_z` be the wrap count of a shortest representation of `z`, and `e(t) = |t| + 2[|t| = 1]`.
+* Then `J^mod_k(W ∪ {m − 1}) ≥ 2J^mod_{k−1}(W) + k − 1 − 2 Σ_z e(t_z)`, where `J^mod = (k + 1)M − 2 Σ D − 2` (untruncated).
+* `r17_mbtm.c` uses BFS shortest words and tests this on every one-AP (DU) prefix (`n = 7, 8, 9`, about 4.77 million sets). There are 0 violations, and the minimum slack is 16.
+* For BN4 at `k = 9` my BFS choice gives `Σ e = 12` (ChatGPT's choice gave 18), so the bound is 70 against the true 106.
+
+**Red-team fixes.**
+* `r16_btm.py` now asserts that every distance is `≤ 61`, which proves the BFS window `[0, M + 60]` is large enough. It passes on BT2 and BT3.
+* `r16_btm.py`'s script part now sits under `if __name__ == "__main__"`.
+* `r16_bt3_gap.py` now calls `./chk` with `check=True` and asserts its output format.
+* `r16_sd.c` now also checks step 3 of Lemma SD (`v ∈ S_w ∩ K_Q ⇒ |S_w| ≥ |S_v| + 2`):
+  * `n = 8`: 1,932 pairs;
+  * `n = 9`: 252,252 pairs;
+  * 0 violations.
+  The statement in §6.55 that it checks every step was premature before this fix.
+* ChatGPT independently recomputed every BT3 number (486, 415, 1, 70, 12, 27) with a bitset DP. It also reports a maximum integer distance of 22 in BT3.
+
+**Conjecture PS-Local Stability (ChatGPT).** There are constants `J, B, N₀` such that for `N ≥ N₀`, every one-AP (DU) prefix with `p₂ = 0` and `Σ m_j ≤ 0` has, up to `W ↦ −W`, the form `R ∪ {2^j − 2 : J ≤ j ≤ N − 1}` with `R ⊆ [−B, B]`.
+* NC removes negative cores.
+* BTM, BT2 and BT3 handle positive cores once a positive certificate exists.
+* HD handles isolated high defects.
