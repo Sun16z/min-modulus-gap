@@ -3521,6 +3521,18 @@ the proofs below and reran every number it reports. Scripts:
 * The working split moves to the middle, `j ≈ (r + 2)/2`.
 * The typical margin grows: `|P_j| + |P_{r+2−j}| − M` is about 40 at `n = 9`.
 * So for almost every prefix, "no hole in the radius-`(r + 2)` ball" is a pure counting fact about two middle balls.
+* **Who fails the filter?** Almost always a prefix with a parallel pair:
+  * `n = 8`: 516 of the 520 failures have `p₂ = 1`;
+  * `n = 9`: 120 of the 122 have `p₂ = 1`.
+* The `p₂ = 0` failures are exactly the prefixes with a real hole:
+  * `n = 8`: `{6, 14, 30, 62}` and `{14, 31, 65, 69}`, with their mirrors;
+  * `n = 9`: the binary family and its mirror.
+* So when `p₂ = 0`, the filter decides the hole question exactly on all data.
+
+**Conjecture PH0.** Let `n ≥ 8`, `y = 1`, and let `W₀` be a one-AP (DU) prefix with `p₂ = 0`. Then `|P_j| + |P_{r+2−j}| > M` for some
+`j`, unless `W₀` is the binary family, its mirror, or (only at `n = 8`) `±{14, 31, 65, 69}`.
+* PH0 plus Theorem BN would settle the `F₀` part of DU-E for `p₂ = 0` by counting alone.
+* The parallel-pair case would remain; there all holes are caught by `F₁` (§6.52).
 * A proof would need a lower bound for `|P_j|` with `j ≈ r/2`.
 
 *Collisions among short sums.* Let `N_j = Σ_a C(r + a − 1, a)(2(j − a) + 1)` be the number of reduced words of length `≤ j`.
