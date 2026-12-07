@@ -2863,3 +2863,155 @@ also unproved.
     other orders are open; verified for `n ≤ 9`.
 * Case (b): done.
 * Cases (c) and (d): open.
+
+### 6.47 (DU) alone forces a second AP (computer data, `n ≤ 8`); Conjecture DU-2 (2026-12-07)
+
+Setting: `C = {−y, 0, y} ⊔ W`, `|W| = n − 3`, with the AP `p : (−y) + y = 2·0`. (DU) for `p` says that
+no nonzero `r ∈ L ∩ Δ` has `N(r) ⊆ C \ {−y, y}`. Full Rule 1 implies (DU) (§6.45, one-way).
+
+I enumerated every `W` that satisfies (DU) and nothing else.
+* `du_y.c` uses Codex's exact criterion (§6.46): `D(s(U) − x) ≥ |U| + 1` for every `U ⊆ W` and every
+  `x ∈ {±y} ∪ (W \ U)`.
+  * Here `D(t)` is the least number of terms from `{±y} ∪ W`, with repetition, that sum to `t`.
+  * The criterion is monotone in `W`, so it prunes at every level.
+* `du_direct.c` is independent. It works from the definition: it lists every `N ⊆ C \ {±y}` and runs a
+  multiset DP over the positive part. It gives the same counts for every row with `n ≤ 7`.
+
+| `n` | `M` | ord `y` | `W` with (DU) | non-binary | non-binary with one AP |
+|---|---|---|---:|---:|---:|
+| 5 | 15 | 15 | 10 | 8 | **2** (`{−1, 0, 1, 4, 6}` and its mirror) |
+| 6 | 31 | 31 | 34 | 32 | 0 |
+| 7 | 63 | 63 | 80 | 78 | 0 |
+| 7 | 63 | 7 | 264 | 264 | 0 |
+| 7 | 63 | 9 | 0 | 0 | 0 |
+| 7 | 63 | 21 | 78 | 78 | 0 |
+| 8 | 127 | 127 | 120 | 118 | 0 |
+
+* `classify.py` collects every anchored collision at every anchor (APs, QUADs and CUBEs). It then
+  counts the 3-APs of `C` and looks for a violating pair.
+* `apshape2.py` records which core points the extra APs use.
+
+**Observation.**
+* For `6 ≤ n ≤ 8`, every non-binary set that satisfies (DU) contains a second 3-AP. In every
+  case one of these APs has the form `εy + w′ = 2w` with `w ∈ W`, `w′ ∈ W ∪ {0}` and `ε = ±1`. For
+  `n ≥ 7` the data always allow `w′ ∈ W`; at `n = 6`, four sets only have `w′ = 0`.
+* Every such set violates S, checked for `n ≤ 8`.
+* `n = 5` is a true exception: `{−1, 0, 1, 4, 6}` mod 15 has one AP and satisfies (DU).
+
+**Conjecture DU-2.** Let `n ≥ 6`, `C = {−y, 0, y} ⊔ W` mod `M = 2^(n−1) − 1` with `3y ≠ 0`. If (DU) holds
+for `p`, then there exist `w ∈ W`, `w′ ∈ W ∪ {0}` and `ε = ±1` with `εy + w′ = 2w`. In particular `C` has a
+second AP.
+
+DU-2 would close the one-AP case of S\* for every order of `y` at once. A one-AP set satisfies (DU)
+under full Rule 1, so DU-2 would give it a second AP, a contradiction. The conjecture involves only
+one AP and the set `W`. No pairwise comparison of relations is needed.
+
+**`|U| = 1` part of the criterion (proved).** `D(t) ≤ 1` iff `t ∈ {0, ±y} ∪ W`. So (DU) gives:
+* no two points of `W` differ by `±y`;
+* `±2y ∉ W`;
+* `u ≠ w + w″` for `u ≠ w` in `W` and `w″ ∈ W`, with `w″ = w` allowed (no AP `0 + u = 2w`).
+
+Programs: `experiments/mersenne_rigidity/du_y.c`, `du_direct.c`, `du_classify.py`, `du_apshape.py`.
+An exhaustive `n = 9` run of `du_y.c` (orders 255, 85, 51, 17, 15) is still running; its result will
+be added here. ChatGPT's random search at `n = 9, 10` (§6.48) found no counterexample.
+
+This conjecture was sent out as round 10 of the brief.
+
+### 6.48 Round 10 (ChatGPT): Lemma EX, the EX-Gap lemma and the order-15 core (2026-12-07)
+
+ChatGPT answered round 10 (identified by its `utm_source=chatgpt.com` links). DU-2 is still open. I
+checked every proof below and reran every computation. Scripts:
+`experiments/mersenne_rigidity/r10_ex_check.py`, `r10_order15_check.py`, `r10_n8_stats.py`.
+
+**Red team of Q5-kill, `+3h` singleton branch: no problem.**
+* Put `S′ = S + {z, z}`, so `d′ = d − 2`.
+* If `d ≥ L + 1`:
+  * `L = 0` gives `d′ ≥ −1`, so row 1 of the lifting table applies;
+  * `L ≥ 1` gives `d′ ≥ L − 1`, so row 2 applies with `c = L`.
+* The formal difference is nonzero, because `z` has coefficient 2 on one side only. So `D = L − d ≥ 0`
+  in every cell. Also `6h ≠ 0`, since `|G|` is odd and `3h ≠ 0`.
+
+**Independent reproduction of the §6.47 table.** ChatGPT used a third method: a bitset DP that tracks
+which `t` have at least one and at least two multiset representations of length `≤ j`. Every count
+agrees with §6.47, including the strong form of DU-2 for `6 ≤ n ≤ 8`.
+
+**Lemma EX (exact extension criterion) [proved; I checked it].** Let `W` satisfy (DU), and let
+`x ∉ W ∪ {0, ±y}`. Put `P_j = {t : D_W(t) ≤ j}`, with `D_W` the shortest length over `{±y} ∪ W`. Define
+* `F₀ = ∪_{U ⊆ W} (P_{|U|+2} − s(U))`;
+* `F_k = ∪_{U ⊆ W, |U|+1 ≥ k} (s(U) − P_{|U|+1−k})` for `1 ≤ k ≤ |W| + 1`.
+
+Then `W ∪ {x}` satisfies (DU) iff `x ∉ F₀` and `kx ∉ F_k` for all `k ≥ 1`.
+
+*Proof.* Take a new competitor for a target `U′`. There are three cases.
+1. `x ∉ U′` and the competitor has `k ≥ 1` copies of `x`. This is `kx ∈ F_k`.
+2. `x ∈ U′` and the competitor has no `x`. This is `x ∈ F₀`.
+3. `x ∈ U′` and the competitor has `j ≥ 1` copies. Cancel one copy.
+   * If `j = 1`, we get an old competitor, which (DU) for `W` forbids.
+   * If `j ≥ 2`, we are back in case 1 with `k = j − 1`.
+
+Each membership also gives a competitor back. The competitor differs from the target because exactly
+one side contains `x`. ∎
+
+`r10_ex_check.py` compares EX with the direct (DU) test on random (DU)-prefixes mod 31 and 63
+(`y = 1, 9, 3`): 12,091 extensions, 0 mismatches.
+
+**EX-Gap [proved; I checked it].** Let `A, B′ ⊆ W` be disjoint, `d = |A| − |B′|`, and
+`x = s(A) − s(B′) + ty`. If `|t| ≤ 1 + |d − 1|`, then `W ∪ {x}` violates (DU).
+* With target `B′ ∪ {x}` and competitor `A + |t|·(±y)`, a violation needs `|t| ≤ 2 − d`.
+* With target `A` and competitor `B′ + x + |t|·(∓y)`, a violation needs `|t| ≤ d`.
+
+In particular, every legal extension satisfies `x ∉ B − B + {0, ±y}`.
+
+**Order-15 core [proved; the table recomputed].** Take `C₀ = {−y, 0, y, 4y, 6y}` with `ord(y) = 15`.
+This is the `n = 5` exception.
+* Let `c(t) = min(|V| − |U|)` over `U ⊆ {4y, 6y}` and multisets `V` over `{±y, 4y, 6y}` with
+  `s(U) − s(V) = t`. Then `c(t) ≤ 1` on `⟨y⟩`, and `c(t) ≤ 0` except at `t = ±y`.
+* The full table, in units of `y` mod 15: `c = −2` at 10; `−1` at 4, 6, 9, 11; `1` at ±1; 0 elsewhere.
+* The search is exhaustive, since `c ≤ 0` forces `|V| ≤ 2`.
+* *Quotient lemma.* Suppose `C = C₀ ⊔ R` satisfies (DU). Then `π(R)` in `Z/(M/15)` has a strong
+  property: every subset sum has no other multiset representation of equal or smaller length.
+  * Lift such a quotient collision. The error lies in `⟨y⟩`, and compensating it with cost `≤ 1`
+    violates (DU).
+  * Coverage is `2^(n−5)/(M/15) > 15/16`.
+* *Doubling corollary.* `π(v) = 2π(u)` forces `2u = v ± y`, which is exactly the DU-2 shape. Here
+  `|S| = 2 > |T| = 1`, so cost `≤ 0` is needed, and that fails only at `±y`.
+* *`n = 9` [computer].* Mod 17, 32 of the 1,820 four-sets have distinct subset sums, and none has the
+  multiset property. So `C₀` cannot sit inside any (DU) 9-set, other APs allowed. Recomputed.
+
+**(DU) survivors are not small perturbations of the binary set [computer; recomputed].**
+* Comparison: `n = 8`, `y = 1`, all 120 survivors against all 2,286 binary affine images mod 127.
+* Number of points that must be replaced to reach a binary image:
+
+  | replaced | 0 | 1 | 2 | 3 | 4 |
+  |---|---:|---:|---:|---:|---:|
+  | sets | 2 | 14 | 14 | 42 | 48 |
+
+* Example: `{0, 1, 3, 5, 11, 76, 102, 126}` shares at most 4 points with any binary image.
+* Structure counts:
+  * 84 contain `±3y`;
+  * 34 of the other 36 contain a parallel pair `{w, w + 2y}`;
+  * the remaining two are mirror images, e.g. `W = {4, 7, 15, 31, 63}`, a signed doubling chain
+    `w′ = 2w ± y`.
+* Every survivor has at least 2 signed-doubling edges `w → 2w ± y ∈ W ∪ {0}`. Distribution: 2 edges
+  in 6 sets, 3 in 72, 4 in 38, 5 in 4.
+
+**Random search at `n = 9, 10` [computer, ChatGPT; not rerun].**
+* Method: greedy random extension with (DU) and "no second AP" enforced on every prefix, 10,000 runs
+  per orbit.
+* Result:
+  * `n = 9`: 12,824 complete 8-point prefixes over six orders, with no counterexample;
+  * `n = 10`: 58 prefixes, with no counterexample.
+* This is not uniform sampling.
+
+**Reformulation (conjecture).** For a (DU)-prefix `W₀` with `|W₀| = n − 4` and only one AP, every legal
+extension in `E(W₀)` creates a second AP. This is equivalent to the weak DU-2 by monotonicity.
+* Example: `M = 31`, `W₀ = {4, 6}`. The legal extensions are exactly `13, 15, 16` (recomputed). Each
+  gives a signed-doubling AP:
+  * `2·6 = 13 − 1`;
+  * `2·15 = −1 + 0`;
+  * `2·16 = 1 + 0`.
+
+**Status.**
+* DU-2 is open. If proved, it closes the one-AP case of S\* for every order of `y`.
+* EX turns DU-2 into a covering problem for forbidden extension values.
+* The order-15 core shows that relative uniqueness survives quotients, so it can reduce dimension.
