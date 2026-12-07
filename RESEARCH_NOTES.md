@@ -3197,7 +3197,7 @@ Programs in `experiments/mersenne_rigidity/`:
 | 9, 255 | 4,607,988 | 4,607,928 | 4,607,986 | 0 |
 
 * Only 60 prefixes have a hole in the radius-`(r + 2)` ball, and each has exactly one hole.
-* `F₁` leaves 2 of them, and `F₂` kills both. Order 85: see §6.52; order 51 is running.
+* `F₁` leaves 2 of them, and `F₂` kills both. Orders 85 and 51: see §6.52.
 
 **Diameter [computer].** Diameter of `Cay(Z/M, {±y} ∪ W₀)` over all one-AP (DU) prefixes:
 
@@ -3418,7 +3418,12 @@ Equivalently, in `K^{(d)}_{r+2}` the intersection over duplicated pairs stabilis
 
 The greedy `n = 10` run (`r12_rnd.c`, seed 7) also gives identical output with the fixed BFS.
 
-**Order 85 at `n = 9`.** `r12_rh.c` on all 6,016,774 one-AP (DU) prefixes with `y = 3`:
-* `H_{r+2} ≠ ∅` for 628 prefixes, all with a parallel pair;
-* `RH = ∅` for every prefix, so `F₀ ∪ F₁` alone gives DU-E here;
-* 0 legal extensions.
+**Orders 85 and 51 at `n = 9`.** I ran `r12_rh.c` on every one-AP (DU) prefix.
+
+| ord `y` (`y`) | prefixes | `H_{r+2} ≠ ∅` | of these with a parallel pair | `RH ≠ ∅` | legal extensions |
+|---|---:|---:|---:|---:|---:|
+| 85 (`y = 3`) | 6,016,774 | 628 | 628 | 0 | 0 |
+| 51 (`y = 5`) | 4,585,912 | 16 | 16 | 0 | 0 |
+
+* For these orders `F₀ ∪ F₁` alone gives DU-E.
+* Every hole comes with a parallel pair. Across all three orders at `n = 9`, all 702 holes with `p₂ ≥ 1` are killed by `F₁`.
