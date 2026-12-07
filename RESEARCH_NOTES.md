@@ -3921,3 +3921,115 @@ The `O_δ(1)` bookkeeping is only sketched.
 * NC removes negative cores.
 * BTM, BT2 and BT3 handle positive cores once a positive certificate exists.
 * HD handles isolated high defects.
+
+### 6.57 Round 17 (ChatGPT): an exact sieve for signed doubling paths; same-sign paths classified (2026-12-08)
+
+ChatGPT answered round 17 (identified by its `utm_source=chatgpt.com` links). The main new result closes the same-sign branch of the path classification. Scripts:
+* `r18_sgpath.c`: a rewrite of `r17_sgpath.c` with three additions:
+  * the comparator fix;
+  * a distinct-subset-sum prefilter;
+  * counts of `(w₀, ε)` pairs, `m₁` and `|H_{r+1}|`.
+  `SAME=1` restricts it to constant signs.
+* `r18_cert.py`: the SC4 certificate, the step-90 example and the minimal wrap cost.
+
+**Red team: a real bug in `r17_sgpath.c` (ChatGPT).**
+* The bug: `qsort(…, (int(*)(const void*, const void*)) memcmp)` passes a two-argument comparator to `memcmp`, which takes three. That is undefined behaviour.
+* Fixed with an explicit lexicographic comparator on the first `r` entries.
+* The fixed program gives the same counts for `n = 8` to `11`. The new `r18_sgpath.c` reproduces every count of §6.56.
+* ChatGPT's independent C++ sieve also reproduces them.
+
+**Lemma FD (formal doubling uniqueness) [proved; checked].**
+* In `Z²` let `v_i = (2^i, c_i)` with `c_{i+1} = 2c_i + 2ε_i`, together with `±(0, 1)`.
+* Then `Σ v_i` has no other representation of length `≤ r + 1`:
+  * the first coordinate forces the binary expansion of `2^r − 1`, or one split `v_i → 2v_{i−1}`;
+  * a split shifts the second coordinate by `±2` and leaves no budget to repair it.
+* So every (DU) failure of a signed path comes from the reduction mod `M`. Local sign patterns alone cannot be excluded.
+
+**Lemma CI and Theorem RS (root sieve) [proved; the counts confirm exactness].**
+* Fix the signs and write `w_i = 2^i x + c_i`.
+* Fix the binary index `h = Σ a_i 2^i` of a competitor. Its least length is `a₀(h) = wt(h mod 2^(r−1)) + ⌊h / 2^(r−1)⌋`.
+* The second coordinates reachable within length `r + 1` form one integer interval `C_h + [−R_h − A_h, R_h + B_h]`, with `R_h = r + 1 − a₀(h)`.
+  `A_h`, `B_h` come from a tree knapsack over splits.
+* Hence (DU) holds iff `x` avoids the congruences `(2^r − 1 − h)x ≡ C_h − C + t (mod M)` over that range, for `h ≠ 2^r − 1`.
+
+The count of `(w₀, ε)` pairs with distinct elements outside `{−1, 0, 1}` that satisfy (DU) is the same by brute force (`r18_sgpath.c`, sequential Lemma SB) and by ChatGPT's sieve:
+
+| `n` | 8 | 9 | 10 | 11 | 12 | 13 |
+|---|---:|---:|---:|---:|---:|---:|
+| pairs | 248 | 426 | 424 | 380 | 202 | 150 |
+| one-AP, `p₂ = 0` prefixes | 208 | 344 | 344 | 260 | 138 | 92 |
+
+ChatGPT extends the classification with its sieve:
+* `n = 14`: 70 prefixes;
+* `n = 15`: 52;
+* `n = 16`: 40;
+* `n = 17`: 34.
+
+In each case the only prefixes with `Σ m_j ≤ 0`, or with `max m_j ≤ 0`, are the binary family and its mirror. My brute-force runs for `n = 14, 15` are below.
+
+**Same-sign chains.** Normalise to `W = {d·2^i − 2 : 0 ≤ i < r}`.
+* **SI-C / SI-L [proved].** These are the same-sign form of RS: for `h ≥ r + 1` with `a₀(h) ≤ r + 1`, (DU) forces `(2^r − 1 − h)d ∉ [−2, 3(r − a₀(h)) + 1] (mod M)`.
+* **A non-unit step exists for small `n` [checked].** `{92, 182, 362, 419, 647, 722, 836}` mod 1023:
+  * it is the chain `w_{i+1} = 2w_i − 2`, with `d = 90` and `gcd(90, 1023) = 3`;
+  * it is a one-AP (DU) prefix with `p₂ = 0`.
+* **Theorem SU [proved; read].** For `r ≥ 17` a full same-sign chain satisfying (DU) has `gcd(d, M) = 1`. The two cases are:
+  * `g ≥ 9`: `h = Q − 1 − M/g`;
+  * `g = 3, 5, 7`: `h = Q − 1 + M/g` and the periodic binary expansion of `M/g`.
+* **Theorem IR [proved; read].** For `r ≥ 32`, `min(±d⁻¹ mod M) = t·2^(r−14)` with `2^14 ≤ t < 2^16`.
+* **Theorem SC4 [proved with a finite certificate; certificate rerun].**
+  * Test all `98,304` pairs `(s, t)` against SI-L with `z ∈ {−2, −1, 1, …, 13}`.
+  * Exactly `(1, 16384), (1, 24576), (1, 40960), (1, 49152)` survive.
+  * I reran the certificate at `r = 32, 33, 40` with identical survivors. That is consistent with ChatGPT's argument that the residues `h` have `r`-independent shape.
+  * So for `r ≥ 32` the step is `d ∈ {8, 16/3, 16/5, 8/3}` (mod `M`). ChatGPT extends this to `17 ≤ r ≤ 31` by a further finite check, which I have not rerun.
+* **The three non-binary steps pass PH [ChatGPT's weighted certificates; not rerun].**
+  * Multiplying by a unit gives fixed cores with tails `2^j − 6` or `2^j − 10`.
+  * A weighted-tail version of BTM (WBT) has base values `J_8 = 117, 93` and `J_9 = 232`.
+  * A coverage argument gives `|H_{r+1}| ≤ 3`, so `m₁ ≥ r`.
+
+*Same-sign enumeration [computer; reproduced].* `SAME=1 ./r18_sgpath n` gives these counts of one-AP (DU) prefixes with `p₂ = 0`:
+
+| `n` | 11 | 12 | 13 | 14 | 15 | 16 | 17 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| prefixes | 12 | 10 | 2 | 10 | 4 | 8 | 2 |
+
+These agree with ChatGPT's table, which continues to `n = 20`.
+* In each case only the binary family and its mirror have `Σ m_j ≤ 0`, `max m_j ≤ 0` or `m₁ ≤ 0`.
+* At `n = 15, 16` every non-binary chain has a step from SC4. They appear only when the denominator is invertible:
+  * `3 | M` iff `N` is even;
+  * `5 | M` iff `4 | N`.
+* At `n = 14` (`r = 10 < 17`) there is one extra pair with `d = 3162`.
+* Each non-binary chain has `m₁ ≥ r`.
+
+**Theorem SSP (same-sign paths) [proved with finite certificates; partly reproduced].** For `n ≥ 11`, a full same-sign path that is a one-AP (DU) prefix with `p₂ = 0` has `Σ m_j > 0` and `m₁ > 0`, except for the binary family and its mirror. The proof is enumeration for `n ≤ 20`, then SU, IR, SC4 and WBT.
+
+**Path-PH1 (ChatGPT's conjecture).** Every one-AP (DU) prefix with `p₂ = 0` that forms a spanning signed doubling path has `m₁ > 0`, i.e. `|H_{r+1}| < r + 3`, except for the binary family and its mirror.
+
+Data from `r18_sgpath.c` on all path-shaped prefixes. The histogram counts prefixes by `|H_{r+1}|`, with the value for BN and its mirror in bold:
+
+| `n` | `m₁ ≤ 0` | smallest `m₁` off BN | histogram of `\|H_{r+1}\|` |
+|---|---|---:|---|
+| 8 | BN pair only | 1 | 0:56 1:58 2:46 3:24 4:12 5:4 6:6 **8:2** |
+| 9 | BN pair only | 2 | 0:238 1:52 2:32 3:10 4:4 6:6 **9:2** |
+| 10 | BN pair only | 3 | 0:286 1:24 2:16 3:6 4:8 6:2 **10:2** |
+| 11 | BN pair only | 6 | 0:224 1:10 2:12 3:8 4:4 **11:2** |
+| 12 | BN pair only | 8 | 0:114 1:6 2:10 3:6 **12:2** |
+| 13 | BN pair only | 9 | 0:76 1:4 2:4 3:6 **13:2** |
+
+Off BN, `|H_{r+1}|` stays at most 6, and at most 3 from `n = 12`. So the binary family is isolated by the outer shell alone.
+
+**Theorem WC (wrap cost) [proved; checked].**
+* For the mirror of BN, with representatives in `[0, M − 1]`, each subset sum has a unique shortest word with wrap count `|U| − 1`.
+* So `E_min ≥ (r − 2)2^(r−1) + 1`. No polynomial bound holds for the minimal wrap cost in MBTM with this embedding.
+* I recomputed ChatGPT's table of exact `E_min` (shortest-path DAG with all wrap counts):
+
+| `n` | 8 | 9 | 10 | 11 | 12 |
+|---|---:|---:|---:|---:|---:|
+| BN | 6 | 6 | 6 | 6 | 6 |
+| BN4 | 12 | 12 | 12 | 12 | 12 |
+| BN mirror | 282 | 646 | 1,468 | 3,324 | 7,494 |
+
+**Related work.** ChatGPT reports that Yi Yu's preprint is now listed on aiXiv, still under the hypothesis of a valid set with `n − 1` affine doubling terms.
+
+**What is left on the path route.**
+* Mixed-sign paths: prove Path-PH1, or at least `Σ m_j > 0`, off BN.
+* SG-Path: show that a non-positive sum forces a spanning path.

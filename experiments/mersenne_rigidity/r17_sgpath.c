@@ -14,6 +14,8 @@ static int legal(int*W,int r,int x){ long s=0; for(int i=0;i<r;i++) s+=W[i]; s%=
   for(int k=1;k<=r+1;k++){ long z=((s-(long)k*x)%M+M)%M; if(D[z] <= r+1-k) return 0; } return 1; }
 static int cmp(const void*a,const void*b){return *(int*)a-*(int*)b;}
 typedef struct { int w[16]; } Set; static Set *found; static long nf=0, cap=0;
+/* round-17 red team (ChatGPT): qsort was given memcmp, which takes three arguments - undefined behaviour. Fixed comparator: */
+static int sort_r; static int cmp_set(const void*pa,const void*pb){ const Set*a=pa,*b=pb; for(int i=0;i<sort_r;i++){ if(a->w[i]<b->w[i]) return -1; if(a->w[i]>b->w[i]) return 1; } return 0; }
 int main(int c,char**v){ int n=atoi(v[1]); M=(1<<(n-1))-1; int r=n-4;
   for(int w0=2; w0<M-1; w0++) for(int sg=0; sg<(1<<(r-1)); sg++){
     int W[16]; W[0]=w0; int ok=1;
@@ -31,9 +33,9 @@ int main(int c,char**v){ int n=atoi(v[1]); M=(1<<(n-1))-1; int r=n-4;
     int P[16],pr=0; for(int i=0;i<r && ok;i++){ bfs(P,pr); if(!legal(P,pr,S[i])) ok=0; P[pr++]=S[i]; }
     if(!ok) continue;
     if(nf==cap){ cap=cap?2*cap:1024; found=realloc(found,cap*sizeof(Set)); } memcpy(found[nf].w,S,sizeof(int)*r); nf++; }
-  qsort(found,nf,sizeof(Set),(int(*)(const void*,const void*))memcmp);
+  sort_r=r; qsort(found,nf,sizeof(Set),cmp_set);
   long uniq=0,neg=0;
-  for(long i=0;i<nf;i++){ if(i && !memcmp(found[i].w,found[i-1].w,sizeof(int)*r)) continue; uniq++;
+  for(long i=0;i<nf;i++){ if(i && !cmp_set(&found[i],&found[i-1])) continue; uniq++;
     bfs(found[i].w,r); int Pc[80]={0}; for(int z=0;z<M;z++) Pc[D[z]<79?D[z]:79]++; for(int j=1;j<80;j++) Pc[j]+=Pc[j-1];
     long sm=0; int mx=-1000000; for(int j=1;j<=r+1;j++){ int m=Pc[j]+Pc[r+2-j]-M; sm+=m; if(m>mx)mx=m; }
     if(sm<=0){ neg++; printf("  sum<=0: sum=%ld max=%d W=",sm,mx); for(int k=0;k<r;k++) printf(" %d",found[i].w[k]); printf("\n"); } }
