@@ -2,7 +2,20 @@
 
 *Lean 4 kernel-verified progress on Conjecture 1 of J. A. R. Fonollosa, [arXiv:2607.08366](https://arxiv.org/abs/2607.08366).*
 
-[![Lean 4 Verification CI](https://github.com/Sun16z/min-modulus-gap/actions/workflows/lean_ci.yml/badge.svg)](https://github.com/Sun16z/min-modulus-gap/actions/workflows/lean_ci.yml)
+[![Lean 4 Verification CI](https://github.com/Sun16z/min-modulus-gap/actions/workflows/lean_ci.yml/badge.svg)](https://github.com/Sun16z/min-modulus-gap/actions/workflows/lean_ci.yml) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24926640.svg)](https://doi.org/10.5281/zenodo.24926640)
+
+**Paper (preprint, 7 Dec 2026):** C. H. Hsieh, *A 23/16 · 2^(n−1) Lower Bound and a Kernel-Checked Proof of N_min(7) = 124 for the Unique Multiset-Sum Problem*, Zenodo, [doi:10.5281/zenodo.24926640](https://doi.org/10.5281/zenodo.24926640). The DOI [10.5281/zenodo.24926639](https://doi.org/10.5281/zenodo.24926639) always points to the latest version. LaTeX source: [`paper/min_modulus_gap.tex`](paper/min_modulus_gap.tex).
+
+```bibtex
+@misc{hsieh2026minmodulus,
+  author    = {Hsieh, Chi Hsien},
+  title     = {A $\frac{23}{16}\cdot 2^{n-1}$ Lower Bound and a Kernel-Checked Proof of $N_{\min}(7) = 124$ for the Unique Multiset-Sum Problem},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.24926640},
+  url       = {https://doi.org/10.5281/zenodo.24926640}
+}
+```
 
 This repository contains complete, **Lean 4 kernel-verified** proofs (**258 audited theorems/lemmas** across **68 library targets**, **0 `sorry`**, **0 `admit`**, **0 `native_decide`**, strictly `[propext, Classical.choice, Quot.sound]`) advancing **Conjecture 1** of José A. R. Fonollosa, *Minimum modulus for the unique multiset-sum problem* ([arXiv:2607.08366](https://arxiv.org/abs/2607.08366), July 2026), formalized in Google DeepMind's [`FormalConjectures/Arxiv/2607.08366/MinModulus.lean`](https://github.com/google-deepmind/formal-conjectures).
 
