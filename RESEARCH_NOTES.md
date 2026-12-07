@@ -3197,7 +3197,7 @@ Programs in `experiments/mersenne_rigidity/`:
 | 9, 255 | 4,607,988 | 4,607,928 | 4,607,986 | 0 |
 
 * Only 60 prefixes have a hole in the radius-`(r + 2)` ball, and each has exactly one hole.
-* `F₁` leaves 2 of them, and `F₂` kills both. Orders 85 and 51 are running.
+* `F₁` leaves 2 of them, and `F₂` kills both. Order 85: see §6.52; order 51 is running.
 
 **Diameter [computer].** Diameter of `Cay(Z/M, {±y} ∪ W₀)` over all one-AP (DU) prefixes:
 
@@ -3290,3 +3290,135 @@ From `n = 12` on, greedy growth never reached the last layer in 80,000 to 600,00
 * So at large `n` the obstruction usually appears before the last layer. Last-layer prefixes are rare, but the binary family shows they exist for every `n`.
 
 **Order 5 at `n = 9`.** The exhaustive (DU)-only run for `y = 51` (order 5) finished: 82,481,525 nodes and 0 survivors. Order 5 was already closed by Q5-kill (§6.46).
+
+### 6.52 Round 12 (ChatGPT): the binary near-miss family in full; Lemma CG; the double-pair recursion (2026-12-07)
+
+ChatGPT answered round 12 (identified by its `utm_source=chatgpt.com` links). The corrected diameter
+conjecture is still open. I checked every proof below by hand, and I reran every number it reports.
+* `r13_v12.py`: the binary family for `8 ≤ n ≤ 16`, and the integer induction for `k = 4, …, 12`.
+* `r13_twopair.c`: Lemmas CG and DP and the bound GB2 on every prefix, plus the two conjectures below.
+
+**Theorem BN (binary near-miss) [proved; checked].** Let `N = n − 1 ≥ 7`, `y = 1`, `W_N = {2^k − 2 : 3 ≤ k ≤ N − 1}`. Then:
+1. `{−1, 0, 1} ⊔ W_N` satisfies (DU) and has exactly one AP;
+2. `H_{r+2} = RH = {σ + 3}` and `D(σ + 3) = r + 3`;
+3. `{k : 3 ∈ F_k} = {2}`.
+
+§6.51 had proved `D(σ ± 3)` and checked the rest for `n ≤ 15`. The new parts of the proof:
+* **(DU).** Use the σ-uniqueness form of Lemma SB and the weight fact of §6.51.
+  * A second representation of `σ` with length `≤ N − 2` gives `m = 2N + 1 + t − 2a ≥ 5`, `w = wt(m) ≥ 2 + |t|` and `m ≤ 3w − 1`.
+  * So `w ∈ {2, 3}`.
+  * If `w = 2`: `m = 5`, and `M − 5` has the bit `2¹`, which is not available.
+  * If `w = 3`: `m = 7`, parity forces `t = 0`, and the equality case of the weight fact makes the representation `W_N` itself.
+* **One AP.**
+  * Every element of `W_N` is even and lies in `[6, 2^(N−1) − 2]`. So `2w ≠ ±1 + w′` for `w′ ∈ W ∪ {0}`: compare parities, and note that `M − 1 > 2w`.
+  * An AP inside `{0} ∪ W_N` gives a second short representation of `σ`.
+  * The midpoints `±1` and `±1/2` are excluded directly.
+* **Exactly one hole, by an integer induction.**
+  * Let `Q_k` be the integers that are sums of at most `k` terms from `{±1} ∪ {2^j − 2 : 3 ≤ j ≤ k}`.
+  * Claim: `Q_k ⊇ [0, 2^(k+1) − 2] \ {h_k}`, where `h_k = 2^(k+1) − 1 − 2k`.
+  * Base case `k = 4`: the only gap in `[0, 30]` is 23. I enumerated it.
+  * Step:
+    * the spare term fills the old hole `h_{k−1}`;
+    * adding `b_k = 2^k − 2` covers `[b_k, 2b_k] \ {b_k + h_{k−1}}`, and `b_k + h_{k−1} = h_k`;
+    * the last two integers are `2b_k + 1` and `2b_k + 2`.
+  * Take `k = N − 1` and reduce mod `M`. The only possible hole is `M − 2N + 2 ≡ σ + 3`.
+* **`F_k` for `k ≥ 3`.** Here `m = 2N + 1 + 3k + t − 2a`. Then `w ≥ k + 2 + |t| ≥ 5` and `m ≤ 5w − 5`, but `2^w − 1 > 5w − 5` for `w ≥ 5`.
+
+So any proof of DU-E must use `F₂`, even if it uses every other `F_k`.
+
+**Lemma CG (cyclic gaps) [proved; checked].** Let `y = 1` and list the `2^r` subset sums in cyclic order
+`b_1, …, b_q`, with `h_i = |U_i|` and gaps `g_i = b_{i+1} − b_i`. The rank gap gives `g_i ≥ 2 + |h_{i+1} − h_i|`.
+* Let `S_L` be the residues of the form `s(U) + t` with `|U| + |t| ≤ L`, for `L ≥ r`. Every element of `W` is used at most once.
+* The left and right ends of the intervals `[b_i − (L − h_i), b_i + (L − h_i)]` both move forward by at least 2 at each step. Hence
+  `|Z/M \ S_L| = Σ_i (g_i − 2L + h_i + h_{i+1} − 1)₊`.
+* `r13_twopair.c` compares this with a direct count at `L = r` and `L = r + 2` on every one-AP (DU) prefix:
+  * `n = 7` (order 63);
+  * `n = 8` (order 127);
+  * `n = 9` (order 255).
+  * There are 0 mismatches.
+
+**Lemma DP / HK (double pairs) [proved].** Write each multiplicity as `ε + 2b`. Let `S_L^{(d)}` allow at most
+`d` duplicated pairs `2w`. Then:
+* `S_L^{(d)} = S_L^{(d−1)} ∪ ⋃_w (2w + S_{L−2}^{(d−1)})`;
+* `S_L^{(d)} = P_L` once `d ≥ ⌊L/2⌋`;
+* for the complements, `K_L^{(d)} = K_L^{(d−1)} ∩ ⋂_w (2w + K_{L−2}^{(d−1)})`.
+
+**Bound GB2 [proved; checked].** Assume `y = 1` and `p₂ = 0`. Let `T₂ = |B ∩ (B + 2)|`, the number of cyclic gaps equal to 2. Then `T₂ ≤ (3/8)·2^r`.
+* Proof outline:
+  * By the rank gap, a difference of 2 between two subset sums needs `|U| = |V|`.
+  * The reduced exchanges `(A_i, B_i)` are cross-intersecting: a disjoint `A_i, B_j` would give a second short representation of `σ`.
+  * Bollobás then gives `Σ C(2k_i, k_i)^{−1} ≤ 1`.
+  * `p₂ = 0` forces `k_i ≥ 2`, and `C(4, 2)/16 = 3/8`.
+* Consequence: `|B + {−1, 0, 1}| ≥ (21/8)·2^r`.
+* The largest observed ratio is `T₂/2^r = 0.0625` at `n = 8` and `0.1875` at `n = 9`.
+
+**Hole capacity (HCj) [proved].** If `z ∈ H_{r+2}`, then `z − P_j ⊆ Z/M \ S_{r+2−j}`. With Lemma CG and formula P2 this gives a necessary inequality (HC2) for a hole. This is only a necessary condition.
+
+**Examples, all recomputed.** Each is a one-AP (DU) prefix. The columns count holes at radius `r + 2` with at most `d` duplicated pairs.
+
+| `M` | `W₀` | `p₂` | `d = 0` | `d = 1` | `d = 2` | `d = 3` |
+|---|---|---|---:|---:|---:|---:|
+| 511 | `{60, 115, 123, 127, 192, 346}` | 0 | 84 | 0 | 0 | 0 |
+| 127 | `{17, 41, 80, 91}` | 0 | 29 | 1 | 0 | 0 |
+| 255 | `{22, 46, 136, 194, 213}` | 0 | 40 | 2 | 0 | 0 |
+| 511 | `{23, 154, 204, 257, 260, 265}` | 0 | 128 | 5 | 0 | 0 |
+| 127 | `{38, 40, 44, 65}` | 1 | 39 | 2 | 1 | 0 |
+| 127, 255, 511, 1023 | binary family | 0 | 12, 18, 27, 40 | 2 | 1 | 1 |
+
+* Subset intervals alone (`d = 0`) never cover the group, on any prefix.
+
+**Red team: a real bug in `r12_rnd.c` (and in `r12_walk.c`, `r12_dfs.c`, `r12_chk.c`, which share its BFS).**
+* The BFS used 999 as the "not visited" marker. Once `M > 1000`, 999 can be a real distance.
+* Fixed: the marker is now `UNSEEN = 1000000`.
+* No earlier conclusion changes:
+  * the extension test only compares distances with thresholds `≤ r + 3`;
+  * rerunning the walks and the greedy samples with the fixed programs gives the same output (see below).
+
+**ChatGPT's red-team point on my round-12 task 3.** A midpoint with an endpoint `±1` does not give a short enough representation for `F₂`. So the right target is:
+
+**Conjecture RH-D (ChatGPT).** For `n ≥ 8` and `z ∈ RH`, `x = z − σ` satisfies `2x = a + b` for distinct `a, b ∈ {0} ∪ W₀`. This implies `RH ⊆ σ + F₂` and hence DU-E.
+* Every `RH` point satisfies it:
+  * `n = 8`: 4 of 4;
+  * `n = 9`, order 255: 2 of 2;
+  * `n = 9`, order 85: there are no `RH` points, since `F₁` already kills every hole;
+  * the walks below.
+* It fails at `n = 7`: 12 of 54 RH points. That is expected, because `n = 7` has legal extensions.
+
+**Two-Pair Cover is false; three pairs suffice in all data.** ChatGPT conjectured `S_{r+2}^{(2)} = P_{r+2}` when `p₂ = 0`.
+The complete data refute it.
+
+| `n` | prefixes | `K^{(2)} ≠ H` with `p₂ = 0` | with `p₂ ≥ 1` | `K^{(3)} ≠ H` (any `p₂`) |
+|---|---:|---:|---:|---:|
+| 7 (ord 63) | 3,568 | 0 | 0 | 0 |
+| 8 | 160,346 | 2 | 128 | **0** |
+| 9 (ord 255) | 4,607,988 | 6 | 176 | **0** |
+
+* The `p₂ = 0` failures are `{4, 14, 30, 62}` and its mirror at `n = 8`. At `n = 9` they are:
+  * `{4, 14, 30, 62, 126}`, `{30, 58, 114, 129, 193}` and `{30, 62, 126, 141, 197}`;
+  * their mirrors.
+* Each has `H_{r+2} = ∅` but one residue that needs three duplicated pairs.
+* Note the binary family with 6 replaced by 4.
+
+**Conjecture TP3 (three pairs).** For a one-AP (DU) prefix with `y = 1` and `n ≥ 8`, `S_{r+2}^{(3)} = P_{r+2}`.
+Equivalently, in `K^{(d)}_{r+2}` the intersection over duplicated pairs stabilises at `d = 3`.
+
+*Walks.* I reran the random walks of §6.51 (`y = 1`, two seeds, the same steps) with the fixed `r12_walk.c`.
+* The first output line is identical to the old run for every `n`.
+* The walk now also tests `K^{(d)}` and RH-D at every step.
+* Counts are over steps, so revisits count again.
+
+| `n` | steps | `K^{(2)} ≠ H`, `p₂ = 0` | `K^{(2)} ≠ H`, `p₂ ≥ 1` | `K^{(3)} ≠ H` | RH points in midpoint form |
+|---|---:|---:|---:|---:|---:|
+| 10 | 600,000 | 0 | 6 | **0** | 2 of 2 |
+| 11 | 600,000 | 0 | 3 | **0** | 2 of 2 |
+| 12 | 400,000 | 1 | 40 | **0** | 3 of 3 |
+| 13 | 200,000 | 0 | 62 | **0** | 4 of 4 |
+| 14 | 100,000 | 0 | 132 | **0** | 3 of 3 |
+| 15 | 60,000 | 0 | 45 | **0** | 2 of 2 |
+
+The greedy `n = 10` run (`r12_rnd.c`, seed 7) also gives identical output with the fixed BFS.
+
+**Order 85 at `n = 9`.** `r12_rh.c` on all 6,016,774 one-AP (DU) prefixes with `y = 3`:
+* `H_{r+2} ≠ ∅` for 628 prefixes, all with a parallel pair;
+* `RH = ∅` for every prefix, so `F₀ ∪ F₁` alone gives DU-E here;
+* 0 legal extensions.
