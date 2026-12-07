@@ -4033,3 +4033,24 @@ Off BN, `|H_{r+1}|` stays at most 6, and at most 3 from `n = 12`. So the binary 
 **What is left on the path route.**
 * Mixed-sign paths: prove Path-PH1, or at least `Σ m_j > 0`, off BN.
 * SG-Path: show that a non-positive sum forces a spanning path.
+
+**The pigeonhole filter is the `j = 1` filter (follow-up computation, mine) [computer].**
+* On every one-AP (DU) prefix with `y = 1`, whenever some split `j` has `m_j > 0`, the split `j = 1` already has `m₁ > 0`. This holds at `n = 7` (3,568 prefixes), `n = 8` (160,346) and `n = 9` (4,607,988); see `r18_m1.c`.
+* §6.53 listed the split with the largest margin, which sits in the middle. The smallest working split is always `j = 1`.
+* Since `m₁ = r + 3 − |H_{r+1}|`, PH0 is equivalent, on all this data, to a statement about the outermost shell: `|H_{r+1}| ≤ r + 2`.
+
+Distribution of `|H_{r+1}|` (number of residues at distance `≥ r + 2`):
+
+| `n` | `p₂ = 0` | `p₂ ≥ 1` |
+|---|---|---|
+| 8 | 0:71130 1:29658 2:9334 3:2300 4:534 5:94 6:34 7:2 8:2 | 0:13312 … 13:4 (max 13) |
+| 9 | 0:2658642 1:110344 2:11668 3:1160 4:234 5:18 6:8 9:2 | 0:1522984 … 11:2 (max 11) |
+
+* At `n = 9`, `p₂ = 0`, the binary family and its mirror have `|H_{r+1}| = 9 = r + 4`. Every other prefix has `|H_{r+1}| ≤ 6 = r + 1`.
+* At `n = 8` the exceptions are:
+  * the binary pair, with `|H_{r+1}| = 8`;
+  * `±{14, 31, 65, 69}`, with `7 = r + 3`, so `m₁ = 0`.
+
+**Conjecture SH (outer shell).** For `n ≥ 9`, every one-AP (DU) prefix with `y = 1` and `p₂ = 0` other than the binary family and its mirror has `|H_{r+1}| ≤ r + 2` (data: `≤ r + 1`).
+* By Lemma PH with `j = 1`, SH gives `P_{r+2} = Z/M`, i.e. the `F₀` part of DU-E for `p₂ = 0`.
+* It is a statement about the residues at distance exactly `≥ r + 2`, so no middle balls or `Ξ`, `Δ` are involved.
