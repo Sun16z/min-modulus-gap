@@ -3020,3 +3020,52 @@ extension in `E(W₀)` creates a second AP. This is equivalent to the weak DU-2 
 * DU-2 is open. If proved, it closes the one-AP case of S\* for every order of `y`.
 * EX turns DU-2 into a covering problem for forbidden extension values.
 * The order-15 core shows that relative uniqueness survives quotients, so it can reduce dimension.
+
+### 6.49 The last layer is empty at `n = 8`: Conjecture DU-E (computer data, 2026-12-07)
+
+This follows ChatGPT's reformulation in §6.48.
+
+**Setting.**
+* Take a prefix `C₀ = {−y, 0, y} ⊔ W₀` with `|W₀| = n − 4`.
+* Assume `C₀` has exactly one 3-AP and satisfies (DU).
+* A legal extension is an `x` with `W₀ ∪ {x}` satisfying (DU), via Lemma EX.
+
+`experiments/mersenne_rigidity/lastlayer.c` lists every such prefix. It skips `x` already forbidden by
+the weighted EX-Gap set, which is proved, and tests the rest with the exact criterion. Its output
+with and without this filter is identical at `n = 7, 8`.
+
+| `n` | ord `y` | one-AP (DU) prefixes | legal extensions | extension with no second AP |
+|---|---|---:|---:|---:|
+| 6 | 31 | 104 | 18 | 0 |
+| 7 | 63 | 3,568 | 22 | 0 |
+| 7 | 7 | 4,902 | 0 | 0 |
+| 7 | 21 | 4,254 | 132 | 0 |
+| 8 | 127 | 160,346 | **0** | 0 |
+
+* **`n = 6, 7`.** Every legal extension creates a new AP through `x`, of one of two shapes:
+  * `2x = ±y + t` with `t ∈ W₀ ∪ {0}`;
+  * `±y + x = 2w` with `w ∈ W₀`.
+* **`n = 8`.** No one-AP prefix can be extended at all: the forbidden sets of Lemma EX cover
+  `Z/127`.
+* **Coverage at `n = 8`.**
+  * The unweighted set `B − B + {0, ±y}` covers `Z/M` for 34,936 prefixes (22%).
+  * The weighted EX-Gap set covers it for 154,310 prefixes (96.2%).
+  * Each of the other 6,036 prefixes misses between 1 and 10 positions. Full EX covers all of them,
+    almost always through `F₀`.
+  * Only 18 missed positions avoid `F₀`, and 4 of these need `F₂` alone (`r11_whichF.py`).
+
+**Conjecture DU-E.** Let `n ≥ 8`. If `{−y, 0, y} ⊔ W₀` with `|W₀| = n − 4` has exactly one AP and
+satisfies (DU), then `E(W₀) = ∅`. With the exhaustive data for `n = 6, 7`, DU-E implies DU-2, and so
+it closes the one-AP case of S\*.
+
+**Counting heuristic.** Sum the EX-Gap interval lengths `2(1 + |d − 1|) + 1` over all disjoint pairs
+`(A, B′)`, and divide by `M`.
+
+| `n` | 8 | 9 | 10 | 11 |
+|---|---:|---:|---:|---:|
+| total length / `M` | 3.85 | 6.00 | 9.34 | 14.49 |
+
+The ratio grows like `(3/2)^(n−4)`. An overlap of two intervals is a short relation on `W₀ ∪ {±y}`,
+which is exactly what (DU) restricts. A proof could take the form: total length minus overlaps ≥ `M`.
+
+Round 11 of the brief asks for this. Runs at `n = 9` (orders 255, 85, 51) are in progress.
