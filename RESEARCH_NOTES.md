@@ -3824,6 +3824,7 @@ proofs by hand. Scripts:
 | 11 | 260 | 2: the binary family and its mirror |
 | 12 | 138 | 2: the binary family and its mirror |
 | 13 | 92 | 2: the binary family and its mirror (new run; ChatGPT did not finish `n = 13`) |
+| 14 | 70 | 2: the binary family and its mirror (new run, 16 CPU-min) |
 
 **Lemma SI [proved; checked].** If `p₂ = 0`, every vertex has in-degree `≤ 1`.
 * Two edges into `v` with the same sign give `2u = 2u′`, and `M` is odd.
