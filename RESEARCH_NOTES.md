@@ -4154,7 +4154,7 @@ SDR is tested only twice per `n` (on the binary pair), because no other prefix w
   * `n = 9`: only the binary pair. Each has `|H_{r+1}| = 9`, `C = 2`, one hole, `H_{r+1} = (z − P₁) ⊔ {z + 2}` (resp. `z − 2`), and `E₊ = 4` (resp. `E₋ = 4`).
   * `n = 8`, binary pair: the same pattern.
   * `n = 8`, `±{14, 31, 65, 69}`: `|H_{r+1}| = 7 = s`, `C = 1`, `E± = 0`. The shell is exactly the shadow `z − P₁` of its single hole, with no extra point.
-* With `p₂ ≥ 1` (520 at `n = 8`, 120 at `n = 9`), most have no hole at all.
+* With `p₂ ≥ 1` (516 at `n = 8`, 120 at `n = 9`; the 520 and 122 above are the totals), most have no hole at all.
   * `n = 8`, most common: `|H_{r+1}| = 7`, `C = 4`, 0 holes (118 prefixes).
   * `n = 9`, most common: `|H_{r+1}| = 8`, `C = 2`, 1 hole whose shadow is the whole shell (14 prefixes).
   * So "a large shell contains a hole" fails once parallel pairs are allowed. Those prefixes are handled by `F₁` anyway (§6.52).
@@ -4181,3 +4181,114 @@ The `n = 10` negative-core example (§6.56) has 6 shell points, so the beam does
   * `J = 117, 93, 232` with `C = 37, 37, 73`;
   * maximum integer distance 8.
 * `r18_m1.c` and `r18_cert.py` are correct.
+
+### 6.59 Round 19 (ChatGPT): affine carry counting; at most one extra shell point when C ≤ 2; SDR+ and the binary equality; cycles of the doubling graph (2026-12-08)
+
+ChatGPT answered round 19. I checked every finite claim by computer (`experiments/mersenne_rigidity/r20_ac.c`) and the arguments by hand.
+Setting as in §6.58: one-AP (DU) prefix, `y = 1`, `p₂ = 0`, `A = P₁ = {0, ±1} ∪ W`, `s = |A| = r + 3`, a hole `z ∈ H_{r+2}`,
+`C = |H_r| − |P₂|`, and the extra shell `T_z = H_{r+1} ∖ (z − A)`, `e = |T_z|`. An offset `t` is admissible when `−t ∉ A`; `z + t ∈ T_z` iff `t` is admissible and `z + t ∈ H_{r+1}`.
+
+**Lemma AC (affine carry counting) [proved; checked].** For every admissible `t`,
+`d_t = s − 2b_t + λ_t − q_t + 2I_t`, where
+* `K_t = #{a ∈ A : a − t ∈ P₂}` and `b_t = s − K_t`;
+* `d_t = |B_t|`, `B_t = {u ∈ A : 2u + t ∈ A}` (affine doubling sources);
+* `λ_t = #{u ∈ A : u + t ∉ A − A}`, `q_t = #{u ∈ A : u + t = ±1}`, `I_t = [t ∈ A]`.
+
+Proof: count triples `a = u + v + t` in `A³` by `u` (DS: one ordered difference representation, two for `±1`) and by `a` (unique sum representation in `P₂`, three for `0`).
+Also `q_t ≤ 1`, since two elements of `A` at distance 2 must be `±1`, forcing `t = 0`.
+
+**AD [proved].** If `z + t ∈ T_z`, then `z + t − A ⊆ H_r`, and `b_t` of these points lie outside `z − P₂`. So `b_t ≤ C` and `d_t ≥ s − 2C − q_t ≥ s − 2C − 1`.
+This holds for every extra offset `t`, not only `t = ±2`.
+
+**AI and Theorem AS [proved].**
+* AI: `|B_t ∩ B_{t′}| ≤ 2` if `t − t′ = ±1`, and `≤ 1` otherwise (the two targets differ by `t − t′`; DS).
+* AS: if `s > 4C + 4`, then `e ≤ 1`.
+* **AS2:** if `n ≥ 13` and `C ≤ 2`, then `e ≤ 1`. The extra step: `q_t = 1` forces `t = ±2`. Otherwise `t = ±1 − u` with `u ∈ W`, every target `a ∈ W ∖ {u}` gives `a + u = 2b ± 1` (a DU violation of length `r + 1`), so `d_t ≤ 4 < s − 5`.
+  The three cases `(q_t, q_{t′}) = (0,0), (0,1), (1,1)` give `s ≤ 10, 11, 11`.
+* I checked the case analysis by hand. It needs only DS, the unique `P₂` representation and the DU exchange.
+
+**ACE and MH [proved; vacuous on the data].**
+* ACE: with `d = max(0, s − 2C − 1)`, Cauchy–Schwarz over the multiplicities gives `e(d² − 2s) ≤ s² − 2s`.
+* MH: two holes `z ≠ z′` give `e ≥ s − 2`, hence `C ≥ (s − 1 − √(3s))/2`.
+* No prefix with `p₂ = 0` at `n = 7, 8, 9` has two holes, so the computer test of MH is empty.
+
+**Lemma AT [proved].** For `n ≥ 13` and `C ≤ 2`, an extra offset with `−t ∈ P₂` must be `t = −2a`, `a ∈ A ∖ {0}`.
+A distinct representation `−t = u + v` caps `d_t` at 5 (two elements of `W`: `a + u + v = 2b`, length `r − 1`) or 4 (`u ∈ W`, `v = ±1`).
+So the extra offset is `±2`, `−2w` (`w ∈ W`), or lies outside `−P₂`.
+At `n = 7` (where `s = 6` is too small for AT), 8 of the 10 extra offsets do have a distinct representation.
+
+**SDR+ and the exact form SDR-E [proved; checked].**
+* `α = [4 ∈ W] + #{u ∈ W : u + 3 ∈ W} ≤ 1`, because `4 − 1 = 3` already uses the only difference-3 representation.
+* The three DT classes are disjoint, so `#{w ∈ W : w − 2 ∈ P₂} = E₊ + α`.
+* **DT+:** `#{a ∈ A : a − 2 ∉ P₂} = r − E₊ − α + β` with `β = [−3 ∉ P₂]`. This is an identity about `A` alone.
+* **SDR+:** if `z ∈ H_{r+2}` and `z + 2 ∈ H_{r+1}`, then `E₊ ≥ r − C − α + β ≥ r − C − 1` (one better than SDR).
+* **SDR-E:** `E₊ = r − C − α + β + R` with `R = |H_r ∖ ((z − P₂) ∪ (z + 2 − A))|`.
+* Binary family: `C = 2`, `α = β = 0`, `R = 1` (the point `z + 4`), so `E₊ = r − 1`.
+* Two-sided extras `z ± 2` now force `r ≤ 2C + 2` (was `2C + 4`); with `C ≤ 2` this rules them out for `n ≥ 11`.
+
+**Perfect shadow (`e = 0`) [proved].**
+* `H_{r+1} = z − A` forces a unique hole and `D(z) = r + 3`.
+* With `x = z − σ`: `C ≥ [x − 1 ∉ P₂] + [x + 1 ∉ P₂]`, because `σ ± 1 ∈ H_r`.
+* For `{14, 31, 65, 69}` mod 127 I confirm `σ = 52`, `z = 119`, `C = 1`.
+
+**Doubling-graph components; correction of my brief [proved; checked].**
+* In `u → 2u + 2` on `W` every in- and out-degree is `≤ 1`, so the components are paths and cycles, and `E₊ = r − p` with `p` the number of paths.
+* Cycles cost nothing, so SDR+ bounds only the paths: `p ≤ C + 1`. My brief's "at most 4 chains" was wrong: cycles are not counted.
+* **CY:** a cycle of length `ℓ` has sum `−2ℓ` (write `a = u + 2`, so `a ↦ 2a`). Then:
+  * subsets of cycles have distinct sums;
+  * their total lengths differ by `≥ 2` (a difference of 1 gives a word of length `r + 1`);
+  * so `2^c ≤ ⌊r/2⌋ + 1`;
+  * cycle lengths are distinct, divide `N`, and are `≤ r`.
+* Computer: at `n = 9`, 8,505 prefixes with `p₂ = 0` have a cycle, always exactly one; `n = 7`: 20; `n = 8`: none.
+
+**Theorem LCR (long chain rigidity) [ChatGPT's proof; I have not checked it line by line].**
+* Setting: a same-sign subchain `{d·2^i − 2 : i < ℓ}` with `r = ℓ + k`, `k` fixed, `K = 2^{k+3}`, and `ℓ ≥ 8K²` (not optimised).
+* Then `d` is a unit and `d ≡ 2^{k+3+2K−2}/t` with `2^{2K−2} ≤ t < (K/2)·2^{2K−2}`.
+* So the number of candidate steps depends on `k` only.
+* At `k = 0` this is IR's range: 49,152 values of `t`.
+* Limits:
+  * the `k` loose elements are not yet placed;
+  * several chains of length about `r/3` are not covered.
+
+**Computer check (`r20_ac.c`, every one-AP (DU) prefix with `p₂ = 0`).**
+
+| `n` | prefixes | AC tests (all admissible `t`) | AC / DS / DT+ / `α ≤ 1` / CY violations | hole prefixes `(C, e)` |
+|---|---:|---:|---:|---|
+| 7 | 2,706 | 154,242 | 0 | `(2,0)`: 12, `(3,1)`: 10 |
+| 8 | 113,088 | 13,570,560 | 0 | `(1,0)`: 2, `(2,1)`: 2 |
+| 9 | 2,782,076 | 687,172,772 | 0 | `(2,1)`: 2 |
+
+* For every extra point: `b_t ≤ C`, AD, ACE and the perfect-shadow bound hold.
+* SDR-E is exact on the binary family at `n = 7` to `14`: `E₊ = r − 1`, `R = 1`.
+* At `n = 10` to `14` I also ran BN plus every one-AP (DU) single `±2` shift of BN. All checks pass, and only BN has a hole.
+* The `n = 7` numbers agree with ChatGPT's independent recount (2,706 prefixes, 22 with a hole).
+* `C = 3` occurs at `n = 7`, e.g. `{4, 14, 30}` mod 63, so SC2 needs `n ≥ 8`.
+
+**New observation: shell excesses are the pigeonhole margins (mine).**
+* Since `|H_{L−j}| = M − |P_{L−j}|`, the layer excess `C_j = |H_{L−j}| − |P_j|` equals `−m_j`. In particular:
+  * `m₀ = 1 − #holes`;
+  * `m₁ = −e` (with a hole);
+  * `m₂ = −C`.
+* So SC-Shell says exactly `m₁ ≥ −1`, `m₂ ≥ −2`, and the exact sums PM, PE and PS of §6.54 bound the total excess.
+* A hole gives `z − P_j ⊆ H_{L−j}`, i.e. every `m_j ≤ 0`.
+* Margin profiles of every hole prefix:
+
+| family | margin profile `(m₀, …, m_L)` | `Σ m_j` |
+|---|---|---:|
+| binary family, `n ≥ 10` | `(0, −1, −2, −2, −1, …, −1, −2, −2, −1, 0)` | `−(r + 5)` |
+| binary family, `n = 9` | `(0, −1, −2, −2, −2, −2, −1, 0)` | `−(r + 5)` |
+| binary family, `n = 8` | `(0, −1, −2, −3, −2, −1, 0)` | `−(r + 5)` |
+| `±{14, 31, 65, 69}`, `n = 8` | `(0, 0, −1, −1, −1, 0, 0)` | `−(r + 5) + 6` |
+| `n = 7`, `C = 3` | `(0, −1, −3, −3, −1, 0)` | `−(r + 5)` |
+| `n = 7`, `C = 2` | `(0, 0, −2, −2, 0, 0)` | `−(r + 5) + 4` |
+
+* On all data with `p₂ = 0` and a hole:
+  * `m_j ≤ −1` for `2 ≤ j ≤ L − 2`;
+  * `Σ m_j ≥ −(r + 5)`.
+* With `p₂ ≥ 1` the sum drops to `−(r + 5) − 50` (`n = 9`), so the bound is special to `p₂ = 0`.
+* **Squeeze:** these two facts and symmetry would give `2e + 2(C − 1) ≤ 6`, i.e. `C ≤ 4 − e`.
+* So a proof of the sum bound alone already caps `C` at 3. One more unit is needed for SC2.
+
+**Red team.**
+* ChatGPT read `r19_shell.c`: the run count `c(T)`, the difference test `u(T)` and the hole test are correct.
+* It caught one wrong count in §6.58: the 520 prefixes at `n = 8` are the total, and 516 of them have `p₂ ≥ 1`. Fixed above.
