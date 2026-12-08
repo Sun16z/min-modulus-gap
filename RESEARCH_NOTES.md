@@ -4061,3 +4061,123 @@ Distribution of `|H_{r+1}|` (number of residues at distance `≥ r + 2`):
 * For example, at `n = 9` it is `σ + {−123, −59, −27, −11, −3, 2, 3, 4, 5}`.
 * All of them are at distance `r + 2`, except `σ + 3`, which is at distance `r + 3`.
 * For `{14, 31, 65, 69}` (`n = 8`): `H_{r+1} = σ + {−61, −60, −59, −2, 2, 36, 53}`.
+
+### 6.58 Round 18 (ChatGPT): exact outer shells of the binary family; shells of high defects; from a saturated shell to doubling edges (2026-12-08)
+
+ChatGPT answered round 18 (identified by its `utm_source=chatgpt.com` links). It attacked Conjecture SH (§6.57). Scripts:
+* `r19_shell.py`: BSH1, BSH2, the integer base cases, the HD2 shells and the non-(DU) examples;
+* `r19_shell.c`: DS, SE, M2, DT, SDR and the shell structure of every prefix with `m₁ ≤ 0`, run on all prefixes for `n = 7, 8, 9`.
+
+**Related work (ChatGPT).** Hamidoune's isoperimetric method (Ann. Inst. Fourier 2008; J. Number Theory 1996), with Klopsch–Lev, studies `|X + A| − |X|` through `k`-fragments and atoms. ChatGPT found no result that proves SH.
+
+**Theorem BSH1 (outer shell of the binary family) [proved; checked].** For `n ≥ 8`, `H_{r+1} = σ + ({2, 3, 4, 5} ∪ {3 − w : w ∈ W})`, so `|H_{r+1}| = r + 4 = n`.
+Only `σ + 3` is at distance `r + 3`.
+* *Upper bound.* An integer induction with `E_k = [0, 2^(k+1) − 2] \ Q_k(k − 1)` splits the range into `[0, b]`, `[b, 2b]` and `2b + 1, 2b + 2`.
+  * Base `k = 5`: the gaps are `{23, 39, 47, 52, 53, 54, 55}`. I enumerated them; with `S₅ = 50` they match the formula.
+* *Lower bound.* The cyclic binary weight lemma covers both kinds of point.
+  * `σ + c` for `c = 2, …, 5`: only `c = 2`, `m = 3` survives, and `M − 3` contains the missing bit `2²`.
+  * `σ − w_j + 3`: the inequality `b ≤ 3 wt(b) − 3` forces `b = 3`, so `m = 2^j + 3`, and `M − m` contains `2²`.
+* `r19_shell.py` confirms the formula for `8 ≤ n ≤ 15`.
+
+**Theorem BSH2 (second shell of the binary family) [proved; checked].** With `z* = σ + 3`: `H_r = (z* − P₂) ⊔ {σ − 1, σ + 7}`, so `|H_r| = |P₂| + 2 = C(r + 4, 2) + 1`.
+* *Upper bound.* The same induction with `e₂(6) = 29`, which I enumerated.
+* *The two extra points.*
+  * `D(σ − 1) = r + 1` by (DU).
+  * `σ + 7` by the weight lemma, which gives `2^w − 1 ≤ 3w − 9`, impossible.
+* `r19_shell.py` confirms the exact set equality for `8 ≤ n ≤ 13`, and the sizes 29, 37, 46, 56, 67, 79, 92, 106 for `n = 8, …, 15`.
+* This explains the shell difference 2 that the tables of §6.53 showed for the binary family.
+
+**Theorem HDS (shells of the high +2 defects) [proved; checked].** For the HD2 family `T_{N,ℓ}` (§6.56), `|H_{r+1}| ≤ 4` for `n ≥ 8`, and `H_{r+1} = {σ + 3}` for `n ≥ 9`, `ℓ ≥ 4`.
+* With `a = 2^(ℓ−1) − 2` and `b = 2^ℓ`, the relation `2a = b − 4` fills `σ − w + 3` (`w ≠ 6`), `σ + 4` and `σ + 5`.
+* The next tail element `c = 2b − 2` gives `2b = c + 2`, which fills three more.
+* `σ + 3` stays in the shell by the weight lemma (`m ≤ 4w − 6 < 2^w − 1`).
+
+`r19_shell.py`, `n = 8` to `14`, every `ℓ`:
+* `ℓ = 3` gives `{σ − 4, σ − 3, σ + 3}`;
+* `ℓ ≥ 4` gives `{σ + 3}`;
+* except at `n = 8`, where `ℓ = 4, 5` give 2 points.
+
+ChatGPT proved the upper bound 3 for `ℓ = 3`, but not that it is attained for every `n`.
+
+So the whole row `σ − w + 3` of the binary shell disappears after a single +2 defect.
+
+**Lemma DS (difference structure) [proved; checked].** Assume `p₂ = 0` and let `A = P₁ = {0, ±1} ∪ W`. Since the only collision of 2-sums is `−1 + 1 = 0 + 0`, `|A ∩ (A + t)|` is 2 for `t = ±1`, 1 for other `t ∈ A − A`, and 0 otherwise.
+
+**Lemma SE (shell expansion) [proved; checked].** For `T ⊆ H_{r+1}`,
+`|T − P₁| ≥ s|T| − C(|T|, 2) + u(T) − c(T)`, where:
+* `s = r + 3`;
+* `u` counts pairs in `T` whose difference is not in `A − A`;
+* `c` counts maximal runs of length `≥ 2`.
+
+Proof: exact inclusion–exclusion, `|∪| = Σ|A_i| − Σ|A_i ∩ A_j| + Σ_x C(m_x − 1, 2)`, where each consecutive triple contributes its centre. I checked the argument.
+
+**Bound M2 [proved; checked].** If `m₁ ≤ 0`, then any `T ⊆ H_{r+1}` with `|T| = s` gives `m₂ = |P₂| − |H_r| ≤ c(T) − u(T) − 1`.
+* So when one run dominates the shell, `j = 2` cannot rescue `j = 1`.
+* If `|H_{r+1}| ≥ 2s − 3`, then `m₂ ≤ 0`.
+
+**ChatGPT: the equivalence "PH ⇔ j = 1" needs (DU) [checked].** Two one-AP sets with `p₂ = 0` that fail (DU) have `m₁ = 0` but `max m_j = 1`:
+* `{77, 81, 86, 120}` mod 127, with margins `(0, −3, 1, −3, 0)`;
+* `{28, 58, 84, 101, 242}` mod 255, with margins `(0, −10, 1, 1, −10, 0)` and `σ = 3`.
+
+**Lemma DT (doubling targets) [proved; checked].** Under (DU), one AP and `p₂ = 0`, `w − 2 ∈ P₂` iff one of these holds:
+* `w = 4`;
+* `w = v + 3` for some `v ∈ W`;
+* `w = 2v + 2` for some `v ∈ W`.
+
+The other cases break down as follows:
+* two distinct elements give `σ` with `w` doubled, of length `r + 1`;
+* `v + 1` breaks the rank gap;
+* `v + 2` is a parallel pair;
+* `2` and `3` create APs.
+
+At most one pair `(v, v + 3)` exists.
+
+**Theorem SDR (shell to doubling rigidity) [proved; checked].** Suppose `z ∈ H_{r+2}`, `z + 2 ∈ H_{r+1}` and `|H_r| − |P₂| ≤ C`.
+* Then `E₊ ≥ r − C − 2`, where `E₊` counts edges `v → 2v + 2`.
+* The proof uses `(z + 2) − P₁ ⊆ H_r` and `z − P₂ ⊆ H_r`.
+* Symmetrically, `z − 2 ∈ H_{r+1}` gives `E₋ ≥ r − C − 2`.
+* Since every in-degree is `≤ 1` (SI), having both extra points forces `r ≤ 2C + 4`.
+* The binary family has `C = 2`, so the bound is `E₊ ≥ r − 4`; the true value is `E₊ = r − 1`.
+
+`r19_shell.c` checks DS, SE (with `T = H_{r+1}` and with its first `s` points), M2, DT and SDR on every one-AP (DU) prefix with `p₂ = 0`:
+
+| `n` | prefixes with `p₂ = 0` | violations |
+|---|---:|---:|
+| 7 | 2,706 | 0 |
+| 8 | 113,088 | 0 |
+| 9 | 2,782,076 | 0 |
+
+SDR is tested only twice per `n` (on the binary pair), because no other prefix with `p₂ = 0` has a hole with an extra shell point at distance 2.
+
+**Shell structure of every prefix with `m₁ ≤ 0` [computer].**
+* With `p₂ = 0`:
+  * `n = 9`: only the binary pair. Each has `|H_{r+1}| = 9`, `C = 2`, one hole, `H_{r+1} = (z − P₁) ⊔ {z + 2}` (resp. `z − 2`), and `E₊ = 4` (resp. `E₋ = 4`).
+  * `n = 8`, binary pair: the same pattern.
+  * `n = 8`, `±{14, 31, 65, 69}`: `|H_{r+1}| = 7 = s`, `C = 1`, `E± = 0`. The shell is exactly the shadow `z − P₁` of its single hole, with no extra point.
+* With `p₂ ≥ 1` (520 at `n = 8`, 120 at `n = 9`), most have no hole at all.
+  * `n = 8`, most common: `|H_{r+1}| = 7`, `C = 4`, 0 holes (118 prefixes).
+  * `n = 9`, most common: `|H_{r+1}| = 8`, `C = 2`, 1 hole whose shadow is the whole shell (14 prefixes).
+  * So "a large shell contains a hole" fails once parallel pairs are allowed. Those prefixes are handled by `F₁` anyway (§6.52).
+
+**Conjecture SC-Shell (ChatGPT).** For large `n`, a one-AP (DU) prefix with `p₂ = 0` and `|H_{r+1}| ≥ r + 3` has a hole `z` with:
+* `H_{r+1} = (z − P₁) ⊔ {z + 2}` (or the mirror);
+* `|H_r| − |P₂| ≤ 2`.
+
+With SDR this gives `E₊ ≥ r − 4`, a near-spanning family of same-sign edges. Section 6.57 then applies to same-sign chains.
+
+**Directed search (ChatGPT, not rerun).** Starting from BN and BN4, ChatGPT ran a beam search over single swaps at `n = 10` to `13` that maximises `|H_{r+1}|`:
+* it visited 4,819 prefixes;
+* off BN the maximum was 5;
+* it found no SH counterexample.
+
+The `n = 10` negative-core example (§6.56) has 6 shell points, so the beam does not reach every extreme.
+
+**Red team.**
+* `r18_sgpath.c` recognised the binary family by `w₀ = 6, w₁ = 14` only. That also matches, e.g., `{6, 14, 26, 50}` at `n = 8`.
+  * Fixed: it now compares every element, and it counts the sets the old test misread: 6, 6, 2 at `n = 8, 9, 10`, and 0 at `n = 11, 12, 13`.
+  * The minimum `m₁` off BN is unchanged: 1, 2, 3, 6, 8, 9.
+  * The `|H_{r+1}|` histogram now has an overflow bucket.
+* ChatGPT independently recomputed the WBT certificates of §6.57:
+  * `J = 117, 93, 232` with `C = 37, 37, 73`;
+  * maximum integer distance 8.
+* `r18_m1.c` and `r18_cert.py` are correct.

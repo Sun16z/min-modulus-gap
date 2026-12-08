@@ -16,6 +16,8 @@ static int legal(int*W,int r,int x){ long s=0; for(int i=0;i<r;i++) s+=W[i]; s%=
   for(int k=1;k<=r+1;k++){ long z=((s-(long)k*x)%M+M)%M; if(D[z] <= r+1-k) return 0; } return 1; }
 static int cmpi(const void*a,const void*b){return *(const int*)a-*(const int*)b;}
 typedef struct { int w[20]; int sg; } Set; static Set *found; static long nf=0, cap=0; static int sort_r;
+/* round-18 red team (ChatGPT): the old test w[0]==6 && w[1]==14 also matched e.g. {6,14,26,50}; compare every element */
+static int is_binary(const int*W,int r){ int bn=1,mi=1; for(int i=0;i<r;i++){ int ex=(1<<(i+3))-2; if(W[i]!=ex) bn=0; if(W[r-1-i]!=M-ex) mi=0; } return bn||mi; }
 static int cmp_set(const void*pa,const void*pb){ const Set*a=pa,*b=pb; for(int i=0;i<sort_r;i++){ if(a->w[i]<b->w[i]) return -1; if(a->w[i]>b->w[i]) return 1; } return 0; }
 int main(int c,char**v){ int n=atoi(v[1]); M=(1<<(n-1))-1; int r=n-4; int same=getenv("SAME")!=NULL, list=getenv("LIST")!=NULL;
   long pairs=0;
@@ -42,13 +44,13 @@ int main(int c,char**v){ int n=atoi(v[1]); M=(1<<(n-1))-1; int r=n-4; int same=g
     if(aps!=2) continue;
     if(nf==cap){ cap=cap?2*cap:1024; found=realloc(found,cap*sizeof(Set)); } memset(&found[nf],0,sizeof(Set)); memcpy(found[nf].w,S,sizeof(int)*r); found[nf].sg=sg; nf++; }
   sort_r=r; qsort(found,nf,sizeof(Set),cmp_set);
-  long uniq=0,neg=0,mxneg=0,m1neg=0; int minm1=1<<30; long hist[64]={0};
+  long loose=0; long uniq=0,neg=0,mxneg=0,m1neg=0; int minm1=1<<30; long hist[64]={0};
   for(long i=0;i<nf;i++){ if(i && !cmp_set(&found[i],&found[i-1])) continue; uniq++;
     bfs(found[i].w,r); int Pc[80]={0}; for(int z=0;z<M;z++) Pc[D[z]<79?D[z]:79]++; for(int j=1;j<80;j++) Pc[j]+=Pc[j-1];
     long sm=0; int mx=-1000000; for(int j=1;j<=r+1;j++){ int m=Pc[j]+Pc[r+2-j]-M; sm+=m; if(m>mx)mx=m; }
-    int m1=Pc[1]+Pc[r+1]-M, Hr1=M-Pc[r+1]; int isbn=(found[i].w[0]==6 && found[i].w[1]==14)||(found[i].w[r-1]==M-6 && found[i].w[r-2]==M-14);
-    if(sm<=0) neg++; if(mx<=0) mxneg++; if(m1<=0) m1neg++; if(!isbn && m1<minm1) minm1=m1; if(Hr1<64) hist[Hr1]++;
+    int m1=Pc[1]+Pc[r+1]-M, Hr1=M-Pc[r+1]; int isbn=is_binary(found[i].w,r); if(!isbn && found[i].w[0]==6 && found[i].w[1]==14) loose++; if(!isbn && found[i].w[r-1]==M-6 && found[i].w[r-2]==M-14) loose++;
+    if(sm<=0) neg++; if(mx<=0) mxneg++; if(m1<=0) m1neg++; if(!isbn && m1<minm1) minm1=m1; hist[Hr1<63?Hr1:63]++; /* 63 = overflow bucket (>= 63) */
     if(list || sm<=0 || m1<=0){ printf("  %s sum=%ld max=%d m1=%d |H_{r+1}|=%d W=", (sm<=0||m1<=0)?"FLAG":"", sm,mx,m1,Hr1); for(int k=0;k<r;k++) printf(" %d",found[i].w[k]); printf("\n"); } }
   printf("n=%d M=%d %s pairs(distinct,DU)=%ld | one-AP p2=0 prefixes %ld | sum<=0 %ld | max<=0 %ld | m1<=0 %ld | min m1 off BN %d\n",n,M,same?"SAME":"ALL",pairs,uniq,neg,mxneg,m1neg,minm1);
-  printf("  |H_{r+1}| histogram:"); for(int k=0;k<64;k++) if(hist[k]) printf(" %d:%ld",k,hist[k]); printf("\n");
+  printf("  non-binary sets the old test called binary: %ld\n",loose); printf("  |H_{r+1}| histogram (63 = 63 or more):"); for(int k=0;k<64;k++) if(hist[k]) printf(" %d:%ld",k,hist[k]); printf("\n");
   return 0; }
