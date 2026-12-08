@@ -3954,10 +3954,10 @@ ChatGPT answered round 17 (identified by its `utm_source=chatgpt.com` links). Th
 
 The count of `(w₀, ε)` pairs with distinct elements outside `{−1, 0, 1}` that satisfy (DU) is the same by brute force (`r18_sgpath.c`, sequential Lemma SB) and by ChatGPT's sieve:
 
-| `n` | 8 | 9 | 10 | 11 | 12 | 13 |
-|---|---:|---:|---:|---:|---:|---:|
-| pairs | 248 | 426 | 424 | 380 | 202 | 150 |
-| one-AP, `p₂ = 0` prefixes | 208 | 344 | 344 | 260 | 138 | 92 |
+| `n` | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| pairs | 248 | 426 | 424 | 380 | 202 | 150 | 108 | 100 |
+| one-AP, `p₂ = 0` prefixes | 208 | 344 | 344 | 260 | 138 | 92 | 70 | 52 |
 
 ChatGPT extends the classification with its sieve:
 * `n = 14`: 70 prefixes;
@@ -3965,7 +3965,7 @@ ChatGPT extends the classification with its sieve:
 * `n = 16`: 40;
 * `n = 17`: 34.
 
-In each case the only prefixes with `Σ m_j ≤ 0`, or with `max m_j ≤ 0`, are the binary family and its mirror. My brute-force runs for `n = 14, 15` are below.
+In each case the only prefixes with `Σ m_j ≤ 0`, or with `max m_j ≤ 0`, are the binary family and its mirror. My brute-force runs for `n = 14` (11 min) and `n = 15` (83 min) agree: 108 and 100 pairs, 70 and 52 prefixes.
 
 **Same-sign chains.** Normalise to `W = {d·2^i − 2 : 0 ≤ i < r}`.
 * **SI-C / SI-L [proved].** These are the same-sign form of RS: for `h ≥ r + 1` with `a₀(h) ≤ r + 1`, (DU) forces `(2^r − 1 − h)d ∉ [−2, 3(r − a₀(h)) + 1] (mod M)`.
@@ -4014,6 +4014,8 @@ Data from `r18_sgpath.c` on all path-shaped prefixes. The histogram counts prefi
 | 11 | BN pair only | 6 | 0:224 1:10 2:12 3:8 4:4 **11:2** |
 | 12 | BN pair only | 8 | 0:114 1:6 2:10 3:6 **12:2** |
 | 13 | BN pair only | 9 | 0:76 1:4 2:4 3:6 **13:2** |
+| 14 | BN pair only | 10 | 0:54 1:4 2:6 3:4 **14:2** |
+| 15 | BN pair only | 11 | 0:44 2:4 3:2 **15:2** |
 
 Off BN, `|H_{r+1}|` stays at most 6, and at most 3 from `n = 12`. So the binary family is isolated by the outer shell alone.
 
