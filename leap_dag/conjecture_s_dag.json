@@ -1,0 +1,78 @@
+{
+  "project": "Sun16z/min-modulus-gap",
+  "target": "Fonollosa Conjecture 1 & Conjecture S (arXiv:2607.08366)",
+  "schema": "leap-and-or-dag-v1",
+  "root_node": "GOAL_CONJ_1",
+  "nodes": [
+    {
+      "id": "GOAL_CONJ_1",
+      "kind": "OR",
+      "status": "OPEN",
+      "statement": "Every balanced / finite-modulus covering system satisfies the Fonollosa minimum-modulus gap bound.",
+      "children": ["BRANCH_CONJ_S", "BRANCH_DIRECT_TYPE_A"]
+    },
+    {
+      "id": "BRANCH_CONJ_S",
+      "kind": "AND",
+      "status": "IN_PROGRESS",
+      "statement": "Reduce Conjecture 1 via Conjecture S (balanced exclusion + subgroup packing).",
+      "children": ["PROVED_REDUCTION", "PROVED_EVEN_BOUNDS", "PROVED_TYPE_A", "OPEN_CONJ_S_CORE"]
+    },
+    {
+      "id": "BRANCH_DIRECT_TYPE_A",
+      "kind": "AND",
+      "status": "OPEN",
+      "statement": "Direct density/double-counting exclusion for Type A residue structures without Conjecture S.",
+      "children": ["PROVED_DOUBLE_COUNT", "PROVED_HIGH_MULT", "OPEN_COUPLED_FOLD"]
+    },
+    {
+      "id": "PROVED_REDUCTION",
+      "kind": "LEAF",
+      "status": "PROVED_LEAN",
+      "lean_file": "MinModulusGapReduction.lean",
+      "statement": "Formal reduction from general covering systems to canonical minimal gap configurations."
+    },
+    {
+      "id": "PROVED_EVEN_BOUNDS",
+      "kind": "LEAF",
+      "status": "PROVED_LEAN",
+      "lean_file": "MinModulusGapEvenBounds.lean",
+      "statement": "Pure-kernel audited even-modulus upper/lower bounds (part of 228 audited declarations)."
+    },
+    {
+      "id": "PROVED_TYPE_A",
+      "kind": "LEAF",
+      "status": "PROVED_LEAN",
+      "lean_file": "MinModulusGapTypeAStructure.lean",
+      "statement": "Structural classification of Type A configurations."
+    },
+    {
+      "id": "PROVED_DOUBLE_COUNT",
+      "kind": "LEAF",
+      "status": "PROVED_LEAN",
+      "lean_file": "MinModulusGapDoubleCount.lean",
+      "statement": "Exact double-counting and subgroup packing inequalities."
+    },
+    {
+      "id": "PROVED_HIGH_MULT",
+      "kind": "LEAF",
+      "status": "PROVED_LEAN",
+      "lean_file": "MinModulusGapHighMult.lean",
+      "statement": "High-multiplicity prime-power exclusion bounds."
+    },
+    {
+      "id": "OPEN_CONJ_S_CORE",
+      "kind": "LEAF",
+      "status": "OPEN_TARGET",
+      "reference": "BRIEF_balanced_exclusion.md",
+      "statement": "Close the balanced-exclusion gap for arbitrary prime-smooth modulus profiles."
+    },
+    {
+      "id": "OPEN_COUPLED_FOLD",
+      "kind": "LEAF",
+      "status": "OPEN_TARGET",
+      "reference": "MinModulusGapCouplingObstruction.lean",
+      "statement": "Overcome the cross-prime folding coupling obstruction."
+    }
+  ]
+}
