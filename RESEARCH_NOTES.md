@@ -4292,3 +4292,27 @@ At `n = 7` (where `s = 6` is too small for AT), 8 of the 10 extra offsets do hav
 **Red team.**
 * ChatGPT read `r19_shell.c`: the run count `c(T)`, the difference test `u(T)` and the hole test are correct.
 * It caught one wrong count in §6.58: the 520 prefixes at `n = 8` are the total, and 516 of them have `p₂ ≥ 1`. Fixed above.
+
+### 6.60 The conjecture is resolved (Renneson, 2026-12-12)
+
+Robert Renneson posted *Fonollosa's minimum-modulus conjecture for unique multiset sums*, hexagon:2612.01482v1 (https://hexagonmath.org/2612.01482v1).
+* It proves `N_min(n) = 2^n − 2^⌊log₂ n⌋` for every `n ≥ 2`.
+* It also classifies the valid sets below `2^n` for `n ≥ 6`: affine images of the powers of two, plus one even-`n` exception at `2^n − 2`.
+* The proof combines rigidity of affine doubling with counts of representations that contain a repeated label.
+* According to the paper, GPT-6.3 Astra (OpenAI) generated the proof, the Lean formalization and the text.
+
+**Lean formalization.**
+* Source: https://github.com/sidequestbob/fonollosa-minimum-modulus; archive: Zenodo 10.5281/zenodo.25136977.
+* `Fonollosa.minimum_modulus` states the conjecture with plain multiplicity vectors `Fin n → ℕ` and no project-defined predicate.
+* All 30 reported declarations depend only on `propext`, `Classical.choice` and `Quot.sound`.
+* I read the statement and the axiom report. I have not rebuilt it.
+
+**Effect on this file.**
+* The paper cites our Zenodo paper (10.5281/zenodo.24926640).
+* The open targets of §6.26–6.59 are superseded as routes to the conjecture:
+  * Mersenne rigidity;
+  * conjecture S;
+  * DU-2;
+  * SC-Shell.
+* Their "doubling cycle" and "affine doubling" lemmas are close in spirit to §6.56–6.59 (CY, LCR, AC), but I have not compared them in detail.
+* The round-20 brief was not needed.
