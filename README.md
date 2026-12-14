@@ -4,6 +4,8 @@
 
 [![Lean 4 Verification CI](https://github.com/Sun16z/min-modulus-gap/actions/workflows/lean_ci.yml/badge.svg)](https://github.com/Sun16z/min-modulus-gap/actions/workflows/lean_ci.yml) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24926640.svg)](https://doi.org/10.5281/zenodo.24926640)
 
+> **Status Update (December 2026):** Fonollosa's minimum-modulus conjecture for cyclic groups has been completely resolved and Lean 4-verified by Robert Renneson ([paper](https://hexagonmath.org/2612.01482v1), [repository](https://github.com/sidequestbob/fonollosa-minimum-modulus)). That paper cites this project's [Zenodo preprint](https://doi.org/10.5281/zenodo.24926640) for the $(23/16) \cdot 2^{n-1}$ lower bound, the kernel-checked proof of $N_{\min}(7) = 124$, and the antipodal-pair projection reduction (Section 1.2, listed among the three prior-work ideas entering the proof). This repository is preserved as a record of those intermediate results.
+
 **Paper (preprint, 7 Dec 2026):** C. H. Hsieh, *A 23/16 · 2^(n−1) Lower Bound and a Kernel-Checked Proof of N_min(7) = 124 for the Unique Multiset-Sum Problem*, Zenodo, [doi:10.5281/zenodo.24926640](https://doi.org/10.5281/zenodo.24926640). The DOI [10.5281/zenodo.24926639](https://doi.org/10.5281/zenodo.24926639) always points to the latest version. LaTeX source: [`paper/min_modulus_gap.tex`](paper/min_modulus_gap.tex).
 
 ```bibtex
